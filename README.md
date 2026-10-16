@@ -1,5 +1,4 @@
-# cmpt756-software-engineering-project
-IDeX - Inter-organization Data Exchange.
+# IDeX - Inter-organization Data Exchange.
 
 ## Intro
 We propose an application designed for convenient and safe data access.
