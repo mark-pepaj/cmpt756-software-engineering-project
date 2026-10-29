@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+
+<html>
+  <head>
+    <title>IDeX | Create Account</title>
+    <link rel="stylesheet" href="create_account_style.css">
+  </head>
+
+  <body>
+    <header>
+        <h1 id="heading">Create Account</h1>
+    </header>
+
+
+    <main class="content">
+      <form action="/create-account" method="post">
+
+        <div class="section-row">
+          <fieldset class="form-section">
+            <legend>Personal Info</legend>
+
+            <div class="form-row">
+              <div class="input-box">
+                <input type="text" id="first-name" placeholder="First Name" name="first_name" required>
+              </div>
+
+              <div class="input-box">
+                <input type="text" id="middle-name" placeholder="Middle Name" name="middle_name" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="input-box">
+                <input type="text" id="last-name" placeholder="Last Name" name="last_name" required>
+              </div>
+
+              <div class="input-box">
+                <input type="text" id="dob" name="dob" placeholder="Date of Birth"
+              onfocus="this.type='date'" onblur="if(!this.value) this.type='text'" required>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset id="contact-info" class="form-section">
+            <legend>Contact Info</legend>
+            <div class="form-row">
+              <div class="input-box">
+                <input type="text" id="phone-number" placeholder="Phone Number" name="phone_number" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="input-box">
+                <input type="text" id="email" placeholder="Email" name="email" required>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+
+        <fieldset id="address" class="form-section">
+          <legend>Address Info</legend>
+
+          <div class="form-row">
+            <div class="input-box">
+              <input type="text" id="street-address" placeholder="Street Address" name="street_address" required>
+            </div>
+
+            <div class="input-box">
+              <input type="text" id="apt-suite" placeholder="Apt/Suite" name="apt-suite">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="input-box">
+              <input type="text" id="city" placeholder="City" name="city" required>
+            </div>
+
+            <div class="input-box">
+              <input type="text" id="state" placeholder="State" name="state" required>
+            </div>
+
+            <div class="input-box">
+              <input type="text" id="postal-code" placeholder="Postal Code" name="postal-code" required>
+            </div>
+
+            <div class="input-box">
+              <input type="text" id="country" placeholder="Country" name="country" required>
+            </div>
+          </div>
+
+        </fieldset>
+
+
+        <fieldset id="review-sign" class="form-section">
+          <legend>Review and Sign</legend>
+
+          <div class="form-row">
+            <div class="input-box">
+              <input type="text" id="signature" placeholder="Sign Here" name="signature" required>
+            </div>
+
+            <div class="input-box">
+              <input type="text" id="current-date" name="current_date" placeholder="Current Date"
+            onfocus="this.type='date'" onblur="if(!this.value) this.type='text'" required>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="buttons">
+            <button type="button" id="back" class="btn">Go Back</button>
+            <button type="submit" class="btn">Submit</button>
+        </div>
+
+      </form>
+    </main>
+
+    <footer>
+    </footer>
+
+  </body>
+</html>
+

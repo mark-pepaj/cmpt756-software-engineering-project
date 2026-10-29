@@ -1,0 +1,83 @@
+body {
+  background-color: #EEEDEB;
+  margin: 0;                       
+  min-height: 100vh;              
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+    background-color: #203647;
+    padding: 0 0;
+}
+
+header,
+main,
+footer {
+  text-align: center;
+}
+
+.content {
+  flex-grow: 1;
+  display: flex;                 
+}
+
+form {                             
+  margin: auto;                   
+  padding: 1rem;
+}
+
+.input-box {
+  margin-top: 0;
+  margin-bottom: 5px;
+  color: black;
+}
+
+.input-box input {
+  border: none;
+  border-radius: 8px;
+  padding: 8px;
+  height: 36px;
+  font: inherit;
+  font-size: 0.75rem;
+}
+
+.btn {
+  background-color: #203647;
+  color: #EEEDEB;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  padding: 5px;
+  margin-bottom: 6px;
+}
+
+.btn:hover {
+  background-color: #508bbe;
+}
+
+.input-box input,
+.btn {
+  width: 200px;
+  max-width: 100%;                 
+  box-sizing: border-box;
+}
+
+#forgot-password,
+#create-account {
+  font-size: 15px;
+}
+
+#login-heading {
+  color: #EEEDEB;
+  font-size: clamp(2.5rem, 10vw, 60px);   /* changed: scales with the window */
+  margin-top: 1rem;
+  margin-bottom: 0;
+}
+
+#login-subheading {
+  color: #EEEDEB;
+  font-size: clamp(1.1rem, 4vw, 25px);    /* changed */
+  margin-top: 0;
+  margin-bottom: 1rem;
+}

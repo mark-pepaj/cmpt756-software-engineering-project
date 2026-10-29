@@ -1,0 +1,477 @@
+\documentclass[../main.tex]{subfiles}
+
+\begin{document}   % 3.
+    \subsection{User Interfaces}   % 3.1.
+        \begin{subs}
+            \subsubsection{Login Page}   % 3.1.1.
+                \begin{subs}
+                    \req{There shall be two input boxes for the username and password and an enter button}   % 3.1.1.1.
+                        \begin{subreq}
+                            \item In the center of the page there shall be a text input box for the username and beneath it a text input box for the password. In a faded font, the text "Username" shall be displayed in the username input box and "Password" shall be inside the boxes there shall be the following faded text.
+                            \item Under both text input boxes, there will be an Enter button, the same width as the username and password input boxes.
+                            \item If the user enters incorrect credentials and presses the Enter button the following message will be displayed above the username input box: "Incorrect username or password".
+                        \end{subreq}
+
+                    \req{There shall be a hyper-link to the \textbf{Reset Password} page}   % 3.1.1.3.
+                        \begin{subreq}
+                            \item The hyper-link shall be directly under the Enter button and shall be in blue text. It's text shall be "Forgot Password".
+                        \end{subreq}
+
+                    \req{There shall be a hyper-link to the \textbf{Create New Account} page}   % 3.1.1.2.
+                        \begin{subreq}
+                            \item The hyper-link shall be directly under the Forgot Password hyper-link and shall be in blue text. It's text shall be "Create Account".
+                        \end{subreq}
+
+
+                \end{subs}
+            
+        
+
+
+            \subsubsection{Create New Account Page}   % 3.1.2.
+                \begin{subs}
+                    \req{The page shall display a heading with the text "Create New Account"}
+                        \begin{subreq}
+                            \item At the top of the page, there shall be a boldface heading with the text "Create New Account".
+                        \end{subreq}
+
+                    \req{The page shall display a form consisting of input boxes organized in sections for each of the following: first name, middle name, last name, date of birth, email address, phone number, home address, signature and current date. There shall also be a button to submit the form and a button to return to the previous page.}
+                        \begin{subreq}
+                            \item There shall be a section called \textbf{Personal Info} where personal information shall be entered.
+                            \begin{subreq}
+                                \item There shall be a heading with the text "Personal Info" above the personal information section.
+                                \item Beneath the heading there shall be two rows of input boxes. Each row shall contain two input boxes arranged side by side with empty space separating them.
+                                \item There shall be a text input box for the first name, a text input box for the middle name, and a text input box for the last name.
+                                \begin{subreq}
+                                    \item The first-name input box shall be positioned on the left side of the first row.
+                                    \item The middle-name input box shall be positioned on the right side of the first row.
+                                    \item The last-name input box shall be positioned on the left side of the second row.
+                                    \item In the first-name input box there shall be the placeholder text "First Name"
+                                    \item In the middle-name input box there shall be the \\placeholder text"Middle Name"
+                                    \item In the last-name input box there shall be the placeholder text "Last Name"
+                                \end{subreq}
+
+                                \item There shall be a text input box for the date of birth.
+                                    \begin{subreq}
+                                        \item The input box shall be positioned on the right side of the second row.
+                                        \item In the input box there shall be the placeholder text "Date of Birth"
+                                    \end{subreq}
+                            \end{subreq}
+
+
+                            \item To the right of the \textbf{Personal Info} section, there shall be a section called \textbf{Contact Info} where contact information shall be entered.
+                            \begin{subreq}
+                                \item There shall be a heading with the text "Contact Info" above the contact information section.
+                                \item Beneath the heading there shall be two rows each containing one input box with empty space separating the rows.
+                                \item There shall be an input box for the phone number.
+                                    \begin{subreq}
+                                        \item The input box shall be arranged on the first row. 
+                                        \item In the input box there shall be the placeholder text\\"Phone Number"
+                                    \end{subreq}
+
+                                \item There shall be an input box for the email address.
+                                    \begin{subreq}
+                                        \item The input box shall be arranged on the second row.
+                                        \item In the input box there shall be the placeholder text\\"Email"
+                                    \end{subreq}
+                            \end{subreq}
+
+
+                            \item Under the \textbf{Contact Info} section there shall be a section called \textbf{Address Info} where information about the address will be entered.
+                                \begin{subreq}
+                                    \item There shall be a heading with the text "Address Info" above the address information section.
+                                    \item Beneath the heading there shall be two rows of input boxes where the input boxes are arranged side by side in each row with empty space separating the input boxes.
+                                    \item The first row shall contain three input boxes and the second row shall contain two input boxes.
+                                    \item There shall be a text input box for the street address.
+                                        \begin{subreq}
+                                            \item The input box shall be positioned on the left side of the first row.
+                                            \item In the input box there shall be the placeholder text\\"Street Address"
+                                        \end{subreq}
+
+                                    \item There shall be a text input box for the city.
+                                        \begin{subreq}
+                                            \item The input box shall be positioned on the first row and to the right of the street address input box.
+                                            \item In the input box there shall be the placeholder text "City"
+                                        \end{subreq}
+
+                                    \item There shall be a text input box for the state.
+                                        \begin{subreq}
+                                            \item The input box shall be positioned on the left side of the second row. 
+                                            \item In the input box there shall be the placeholder text\\"State"
+                                        \end{subreq}
+                          
+                                    \item There shall be a text input box for the postal code.
+                                        \begin{subreq}
+                                            \item The input box shall be positioned at the center of the second row, to the right of the state input box.
+                                            \item In the input box there shall be the placeholder text\\"Postal Code"
+                                        \end{subreq}
+                          
+                                    \item There shall be a text input box for the country.
+                                        \begin{subreq}
+                                            \item The input box shall be positioned on the right side of the second row.
+                                            \item In the input box there shall be the placeholder text\\"Country"
+                                        \end{subreq}
+                                \end{subreq}
+
+
+                            \item Under the \textbf{Address} section there shall be a section called \textbf{Review and Sign} where the form will be signed by the user.
+                                \begin{subreq}
+                                    \item There shall be a heading with the text "Review and Sign" above the review and sign section.
+                                    \item Beneath the heading there shall be input boxes arranged side by side with empty space between the input boxes.
+                                    \item There shall be a text input box for the signature.
+                                        \begin{subreq}
+                                            \item The input box shall be positioned on the left.
+                                            \item In the input box there shall be the placeholder text "Signature"
+                                        \end{subreq}
+
+                                    \item There shall be a text input box for the current date.
+                                        \begin{subreq}
+                                            \item The input box shall be positioned on the right side of the review and sign section.
+                                            \item In the input box there shall be the placeholder text "Current Date"
+                                        \end{subreq} 
+                                \end{subreq}
+                      
+                            \item At the bottom of the page there shall be two buttons side by side with empty space separating them.
+                                \begin{subreq}
+                                    \item There shall be a button called Go Back.
+                                        \begin{subreq}
+                                            \item The button shall be on the left.
+                                            \item When pressed, the button shall take the user back to the previous page.
+                                        \end{subreq}
+                                    \item There shall be a button called Submit.
+                                        \begin{subreq}
+                                            \item The button shall be on the right.
+                                            \item When pressed the button shall submit the form.
+                                            \item If the user left an input box empty, a message shall be displayed to notify them that a required input box has not been filled in.
+                                        \end{subreq}
+                                \end{subreq}
+                        \end{subreq}
+                    \end{subs}
+                  
+
+            \subsubsection{Home Page}
+                \begin{subs}
+                    \req{The page shall display a heading with the text "Home"}
+                        \begin{subreq}
+                            \item At the top of the page, there shall be a boldface heading with the text "Home"
+                        \end{subreq}
+                \end{subs}
+
+            \subsubsection{Account Details Page}   % 3.1.3.
+                \begin{subs}
+                    \req{The page shall display a heading with the text "Account Details"}
+                        \begin{subreq}
+                            \item At the top of the page, there shall be a boldface heading with the text "Account Details"
+                        \end{subreq}
+                    \req{The page shall display text boxes containing information about the user's account that was entered during account creation and information that was assigned by an administrator.}
+                    \req{The page shall contain a section called \textbf{Personal Info} where the user's first name, middle name, last name, and date of birth shall be found}
+                        \begin{subreq}
+                            \item The section shall have a header with the text \textbf{Personal Info}
+                            \item Beneath the header there shall be a single row of four text boxes arranged side by side with empty space separating them.
+                            \item There shall be a text box for each of the first name, middle name, last name and date of birth.
+                                \begin{subreq}
+                                    \item The text box for the first name shall be on the left side of the section.
+                                    \item The text box for the middle name shall be to the middle-left side of the section, or to the right of the first-name text box.
+                                    \item The text box for the last name shall be to the middle-right side of the section, or to the right of the middle name.
+                                    \item The text box for the date of birth shall be on the right side of the section, or to the right of the last name. 
+                                    \item Each text box shall have a subheading corresponding to the data it holds (i.e. First Name:, Middle Name:, etc., respectively). The subheading should be directly above the text box.
+                                \end{subreq}
+                        \end{subreq}
+                    \req{Beneath the \textbf{Personal Info} section there shall be a section called \textbf{Contact Info} where the user's phone number and email address shall be found}
+                        \begin{subreq}
+                            \item The section shall have a header with the text \textbf{Contact Info}.
+                            \item Beneath the header there shall be a single row of two text boxes arranged side by side with empty space separating them.
+                            \item There shall be a text box for the phone number and a text box for the email address.
+                                \begin{subreq}
+                                    \item The text box for the phone number should be on the left side of the section.
+                                    \item The text box for the email address should be on the right side of the section.
+                                    \item Each text box shall have a subheading corresponding to the data being represented (i.e. Phone Number:, Email:, respectively). The subheading should be directly above the text box.
+                                \end{subreq}
+                        \end{subreq}
+                    \req{Beneath the \textbf{Contact Info} section there shall be a section called \textbf{Address Info}}
+                        \begin{subreq}
+                            \item The section shall have a header with the text \textbf{Address Info}
+                            \item There shall be two rows of text boxes. The first row shall consist of two text boxes and the second row shall consist of four text boxes. Text boxes shall be arranged side by side with empty space separating them.
+                            \item There shall be a text box for the street address,\\apartment/suite number, city, state, country, and postal code.
+                                \begin{subreq}
+                                    \item The street address text box shall be on the left side of the first row.
+                                    \item The apartment/suite number text box shall be on the right side of the first row, or to the right of the street address text box.
+                                    \item The city text box shall be on the left side of the second row.
+                                    \item The state text box shall be on the middle-left side of the second row, or to the right of the city text box.
+                                    \item The postal code text box shall be on the middle-right side of the second row, or to the right of the state text box.
+                                    \item The country text box shall be on the right side of the second row, or to the right of the postal code text box.
+                                    \item Each text box shall have a subheading corresponding to the data being represented in the text box\\(i.e. Street:, Apt/Suite:, City:, State:, etc., respectively). The subheading should be directly above the text box.
+                                \end{subreq}
+                        \end{subreq}
+                    \req{Beneath the \textbf{Address Info} section there shall be a section called \textbf{Role and Permissions}}
+                        \begin{subreq}
+                            \item The section shall have a header with the text \textbf{Role and Permissions}
+                            \item There shall be a single row of two text boxes. 
+                            \item There shall be a text box for the role.
+                                \begin{subreq}
+                                    \item The role text box shall be on the left side of the section.
+                                \end{subreq}
+                                \begin{subreq}
+                                    \item The permissions text box shall be on the right side of the section, or to the right of the role text box.
+                                \end{subreq}
+                                \item The role text box shall have a subheading directly above it with the text "Role:" and the permissions text box shall have a subheading directly above it with the text "Permissions:"
+                        \end{subreq}
+                    \req{At the bottom of the page there shall be button to return to the home page.}
+                        \begin{subreq} 
+                            \item The button shall be beneath the \textbf{Role and Permissions} section and shall have the text "Home"
+                        \end{subreq} 
+                \end{subs}
+
+
+
+            \subsubsection{Create Data Request Page}
+                \begin{subs}
+                    \req{The page shall display a heading with the text "Create Data Request"}
+                        \begin{subreq}
+                            \item The heading shall be at the top of the page and in a bold font.
+                        \end{subreq}
+                    \req{The page shall display a form consisting of three text input boxes vertically stacked on top of each other and a selector with three options. The page shall also contain two buttons, one to return to the home page and one to submit the form}.
+                        \begin{subreq}
+                            \item The first input box shall have the following text directly above it: "Please specify the database and the specific data needed:"
+                            \item The second input box shall have the following text directly above it: "Please briefly explain the reason for the request:" 
+                            \item The third input box shall have the following text directly above it: "Please specify the duration:"
+                            \item To the right of the third input box shall be the selector. It shall have the options: days, weeks, months.
+                            \item At the bottom of the page there shall be a row of two buttons arranged side by side with empty space separating them.
+                                \begin{subreq}
+                                    \item There shall be a button with the text "Home" on the left side.
+                                    \item There shall be a button with the text "Submit" on the right side.
+                                        \begin{subreq}
+                                            \item If the user presses the submit button but an input box was left empty, a message shall appear to notify the user that an input box is required to be filled.
+                                        \end{subreq}
+                                \end{subreq}
+                        \end{subreq}
+                \end{subs}
+
+
+            \subsubsection{View Data Requests Page}
+                \begin{subs}
+                    \req{The administrative user shall use this page to view the data requests submitted by end users}
+                        \begin{subreq}
+                            \item 
+                        \end{subreq}
+
+                    \req{The end user shall use this page to view the data requests they have submitted}
+                        \begin{subreq}
+                            \item 
+                        \end{subreq}
+                \end{subs}
+
+
+            \subsubsection{View Data Access Page}
+                \begin{subs}
+                    \req{The administrative user shall use this page to view an end user's data access points}
+                        \begin{subreq}
+                            \item 
+                        \end{subreq}
+
+                    \req{The end user shall use this page to view their data access points}
+                        \begin{subreq}
+                            \item 
+                        \end{subreq}
+                \end{subs}
+
+
+            \subsubsection{Notifications Page}
+                \begin{subs}
+                    \req{Administrative users shall use this page to view notifications about incoming end user data access requests}
+                        \begin{subreq}
+                            \item 
+                        \end{subreq}
+
+                    \req{End users shall use this page to view notifications about updates to their data access requests, current data access points, or updates to their account}
+                        \begin{subreq}
+                            \item 
+                        \end{subreq}
+                \end{subs}
+        \end{subs}
+
+
+    \subsection{Account Creation}   % 1.1.
+        \begin{subs}
+            \subsubsection{Administrative Users}   % 1.1.1.
+                \begin{subs}
+                    \req{An administrator shall shall create an administrative user account}
+                        \begin{subreq}
+                            \item An administrator shall open the software application and be presented with the login screen. The administrator shall press on the cog in the bottom right corner of the application window and press "Create Admin Account" on the pop up menu.
+                                \begin{subreq}
+                                    \item The administrator shall be taken to the Create Admin Account page where they shall be presented with a form.
+                                    \item The administrator shall enter their first and last name, company name, role in the company, company email, and employee identification number.
+                                    \item The administrator shall press the "Enter" button at the bottom of the screen to complete the account creation.
+                                \end{subreq}
+                        \end{subreq}
+
+                    \req{The platform shall be configured by an administrative user}
+                        \begin{subreq}
+                            \item Before the platform is configured, an administrative user shall log in to their account and will immediately be prompted with the \textbf{Welcome} page. The page will display text in the center of the page: "Welcome, (user's name). Let's begin setting things up." Below the text there will be a button called "Begin".
+                            \item The administrative user shall press the Begin button and be taken to the \textbf{Configuration} page.
+                                \begin{subreq}
+                                    \item The \textbf{Configuration} page shall contain a heading centered at the top of the page: "Configuration"
+                                    \item Beneath the heading there will be options organized in sections. Each section will have a subheading and each section will be beneath the last section.
+                                    \item
+                                \end{subreq}
+                        \end{subreq}
+                \end{subs}
+
+            \subsubsection{End Users}   % 1.1.2.
+                \begin{subs}
+                    \req{An end user shall submit a request for an account to be created. An administrative user shall review the request and approve/deny it.}
+                        \begin{subreq}
+                            \item 
+                            \item 
+                        \end{subreq}
+
+                \end{subs}
+        \end{subs}
+
+
+    \subsection{Login and Logout}   % 1.2.
+        \begin{subs}
+            \subsubsection{Administrative Users}   % 1.2.1.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+            \subsubsection{End Users}   % 1.2.1.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+        \end{subs}
+
+    \subsection{Account Details}   % 1.3.
+        \begin{subs}
+            \subsubsection{Administrative Users}   % 1.3.1.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+            \subsubsection{End Users}   % 1.3.2.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+        \end{subs}
+
+
+    \subsection{End Users}   % 1.4.
+        \begin{subs}
+            \subsubsection{Creating a Data Request}   % 1.4.1.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+            \subsubsection{Viewing a Data Request}   % 1.4.2.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+            \subsubsection{Canceling a Data Request}   % 1.4.3.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+            \subsubsection{Data Access}   % 1.4.4.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+            \subsubsection{Viewing Access to Data}   % 1.4.5.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+            \subsubsection{Closing Access to Data}   % 1.4.6.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+        \end{subs} 
+
+    \subsection{Administrative Users}   % 1.5.
+        \begin{subs}
+            \subsubsection[Viewing End User Account Creation Requests]{\parbox[t]{0.8\linewidth}{Viewing End User \\ Account Creation Requests}}   % 1.5.1.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+            \subsubsection[Approving/Denying End User Account Creation Requests]{\parbox[t]{0.8\linewidth}{Approving/Denying End User Account \\ Creation Requests}}   % 1.5.2.
+                \begin{subs}
+                  \tbd
+                \end{subs}
+            \subsubsection{Blocking End User Account Creation Requests}   % 1.5.3.
+                \begin{subs}
+                  \tbd
+                \end{subs}
+
+            \subsubsection{Viewing End User Account Details}   % 1.5.4.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+            \subsubsection{Updating End User Account Details}   % 1.5.5.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+
+            \subsubsection{Viewing End User Data Access Requests}   % 1.5.6.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+            \subsubsection[Approving/Denying End User Data Access Requests]{\parbox[t]{0.8\linewidth}{Approving/Denying End User \\ Data Access Requests}}   % 1.5.7.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+        \end{subs}
+
+
+    \subsection{Notifications}   % 1.6.
+        \begin{subs}
+            \subsubsection{Receiving Notifications}   % 1.6.1.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+            \subsubsection{Viewing Notifications in Detail}   % 1.6.2.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+            \subsubsection{Notification Center}   % 1.6.3.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+            \subsubsection{Flagging Notifications}   % 1.6.4.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+            \subsubsection{Clearing Notifications}   % 1.6.5.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+        \end{subs}
+
+
+    \subsection{User Interfaces} % 1.7.
+        \begin{subs}
+            \subsubsection{Administrative User Interfaces}   % 1.7.1.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+            \subsubsection{End User Interfaces}   % 1.7.2.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+        \end{subs}
+
+
+    \subsection{Role Based Access Control}   % 1.8.
+        \begin{subs}
+            \subsubsection{Types of Roles}   % 1.8.1.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+            \subsubsection{Assigning Roles}   % 1.8.2.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+            \subsubsection{Modifying Roles}   % 1.8.3.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+            \subsubsection{Role Based Access}   % 1.8.4.
+                \begin{subs}
+                    \tbd
+                \end{subs}
+        \end{subs}
+\end{document}

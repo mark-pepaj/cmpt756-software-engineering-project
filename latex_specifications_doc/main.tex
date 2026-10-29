@@ -1,0 +1,153 @@
+\documentclass[a4paper, 12pt]{report}
+
+\usepackage{subfiles}
+\usepackage{tocloft}
+\usepackage[margin=1in]{geometry}
+\usepackage{titlesec}
+\usepackage{enumitem}
+
+\titlespacing*{\subsection}{0em}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing*{\subsubsection}{1.5em}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+
+\titleformat{\section}
+  {\normalfont\LARGE\bfseries\centering}
+  {\thesection.}
+  {0.35em}
+  {}
+
+\titleformat{\subsection}
+  {\normalfont\Large\bfseries}
+  {\thesubsection.}
+  {0.35em}
+  {}
+
+\titleformat{\subsubsection}
+  {\normalfont\large\bfseries}
+  {\thesubsubsection.}
+  {0.35em}
+  {}
+
+
+\newcommand{\tbd}{\textit{To be written.}}
+
+\renewcommand{\thesection}{\arabic{section}}
+
+\renewcommand{\theenumii}{\theenumi.\arabic{enumii}}
+\renewcommand{\labelenumii}{\theenumii.}
+
+
+\setcounter{tocdepth}{3}
+\setcounter{secnumdepth}{3}
+
+\renewcommand{\cftsecaftersnum}{.}              % 1.
+\renewcommand{\cftsubsecaftersnum}{.}           % 1.1.
+\renewcommand{\cftsubsubsecaftersnum}{.}        % 1.1.1.
+
+\setlength{\cftsecnumwidth}{1em}                % 1.
+\setlength{\cftsubsecnumwidth}{2em}             % 1.1.
+\setlength{\cftsubsubsecnumwidth}{2.75em}        % 1.1.1.
+
+\setlength{\cftbeforesecskip}{1em}              % 1.
+\setlength{\cftbeforesubsecskip}{1em}           % 1.1.
+\setlength{\cftbeforesubsubsecskip}{0.5em}      % 1.1.1.
+
+
+\newcounter{req}[subsubsection]
+\renewcommand{\thereq}{\thesubsubsection.\arabic{req}}
+
+\newcommand{\req}[1]{
+  \par\refstepcounter{req}
+  \noindent\hangindent=3em\hangafter=1
+  \makebox[4em][l]{\textbf{\thereq.}}#1\par\smallskip}
+
+
+\newlength{\subsindent}
+\newenvironment{subs}
+  {\par\addtolength{\leftskip}{1.75em}\addtolength{\subsindent}{2em}}
+  {\par}
+
+
+\newlist{subreq}{enumerate}{3}
+\setlist[subreq]{leftmargin=*, itemsep=2pt, topsep=2pt}
+\setlist[subreq,1]{label=\alph*., ref=\alph*,
+  labelindent=\dimexpr\subsindent+3.5em\relax,
+  before=\setlength{\leftskip}{0pt}}
+\setlist[subreq,2]{label=\alph{subreqi}.\alph*., ref=\alph{subreqi}.\alph*,
+  labelindent=0pt}
+\setlist[subreq,3]{label=\alph{subreqi}.\alph{subreqii}.\alph*.,
+  ref=\alph{subreqi}.\alph{subreqii}.\alph*, labelindent=0pt}
+
+
+\setlist[itemize,1]{leftmargin=\dimexpr\subsindent+1.5em\relax,
+  before=\setlength{\leftskip}{0pt}}
+\setlist[enumerate,1]{leftmargin=\dimexpr\subsindent+2.5em\relax,
+  before=\setlength{\leftskip}{0pt}}
+
+
+
+
+\title{
+  {\Huge\textbf{IDeX}} \\
+  {\Large\textbf{Inter-organization Data Exchange}}
+}
+
+\author{\large\textbf{Mark Pepaj, Francis Scullin, Jhon Palaguachi}}
+\date{\large\textbf{October 2026}}
+
+\begin{document}
+  \maketitle
+  \pagenumbering{roman}
+  \tableofcontents
+  \clearpage
+  
+  \input{sections/introduction}
+  \clearpage
+
+  \pagenumbering{arabic}
+
+  \section{User Functional Requirements}
+  \subfile{sections/user_functional_requirements}
+  \clearpage
+
+
+  \section{User Non-Functional Requirements}
+  \subfile{sections/user_nonfunctional_requirements}
+  \clearpage
+
+
+  \section{System Functional Requirements}
+  \subfile{sections/system_functional_requirements}
+  \clearpage
+
+
+  \section{System Non-Functional Requirements}
+  \subfile{sections/system_nonfunctional_requirements}
+  \clearpage
+  
+
+  \section{Rationale and Justification of User Functional Requirements}
+  \subfile{sections/ufr_rationale_and_justification}
+  \clearpage
+
+
+  \section{Adherence to the IEEE/ACM Principles}
+  \subfile{sections/adhering_to_ieee_acm_principles}
+  \clearpage
+
+
+  \section{Project Impact}
+  \subfile{sections/project_impact}
+  \clearpage
+
+
+  \section{Client Background and Information About Meetings}
+  \subfile{sections/client_background_and_meetings}
+  \clearpage
+
+
+  \section{Open-Source Software and A.I. Tools Used}
+  \subfile{sections/oss_and_ai_tools_used}
+  \clearpage
+
+
+\end{document}

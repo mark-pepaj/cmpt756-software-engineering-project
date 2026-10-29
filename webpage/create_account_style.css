@@ -1,0 +1,176 @@
+body {
+  background-color: #EEEDEB;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+    background-color: #203647;
+    padding: 1rem 0;
+}
+
+.content {
+  flex-grow: 1;
+  display: flex;
+  padding: 1rem;
+}
+
+.input-box {
+    margin-top: 0px;
+    margin-bottom: 5px;
+    padding: 0 1em;
+}
+.input-box input {
+  border: none;
+  border-radius: 8px;
+  padding: 6px;
+}
+
+.btn {
+  background-color: #203647;
+  color: #EEEDEB;
+
+  border: none;
+  cursor: pointer;
+
+  padding: 5px; 
+  margin-bottom: 6px;
+}
+
+.btn:hover {
+  background-color: #508bbe;
+}
+
+form {
+    margin: auto;
+    /*
+        margin-top: 1rem;
+        margin-left: auto;
+        margin-right: auto;
+    */
+
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  /*align-items: flex-start;*/
+
+  max-width: 100%;
+  padding: 0 1rem;
+  box-sizing: border-box;
+}
+
+.form-section {
+  border: 1px solid #203647;
+  border-radius: 5px;
+  margin-left: 0;
+}
+
+.form-section legend {
+  font-size: 1.5rem;
+  color: #203647;
+  font-weight: bold;
+  padding: 0 6px;
+}
+
+
+.form-row {
+  display: flex;
+  gap: 0px;
+  margin-bottom: 12px;
+  row-gap: 12px;
+  justify-content: center;
+}
+
+.section-row {
+  display: flex;
+  gap: 20px;
+  /*align-items: flex-start;*/
+
+}
+
+.section-row,
+.form-row {
+    flex-wrap: wrap;
+}
+
+.section-row,
+#address {
+    align-self: stretch;
+}
+
+
+.input-box label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.input-box input {
+  width: 200px;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.buttons {
+    align-self: center;
+}
+
+.btn {
+    margin-top: 0;
+    margin-bottom: 0;
+    margin-left: 1em;
+    margin-right: 1em;
+    width: 100px;
+    height: 40px;
+    border-radius: 8px;
+}
+
+
+
+#heading {
+    margin-bottom: 0;
+    text-align: left;
+    color: #EEEDEB;
+    font-size: clamp(2rem, 6vw, 3rem);
+    margin-top: 0;
+    margin-left: clamp(1rem, 4vw, 3rem);
+}
+
+#phone-number {
+    width: 175px;
+}
+
+#email {
+    width: 175px;
+}
+
+#review-sign {
+  align-self: center;
+}
+
+
+#street-address {
+  width: 450px;
+}
+
+#apt-suite {
+  width: 75px;
+}
+
+#city {
+  width: 125px;
+}
+
+#state {
+  width: 150px;
+}
+
+#country {
+  width: 125px;
+}
+
+#postal-code {
+  width: 100px;
+}
+

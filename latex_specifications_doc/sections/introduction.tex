@@ -1,0 +1,75 @@
+\section*{Introduction}
+\addcontentsline{toc}{section}{\Large{Introduction}}
+
+\subsection*{Purpose}
+\addcontentsline{toc}{subsection}{Purpose}
+  \begin{subs}
+    Organizations often deal with large databases that employees require access to for projects.
+External employees, such as vendors for outsourced projects, may also require access.
+Some challenges when sharing data are data safety, convenience, and the method of sharing the data.
+
+    IDeX is a platform that allows end users to request temporary access to a subset of a database and have their request reviewed by an administrative user.
+This provides data safety by only allowing end users to access the portion of the database that is required for their project.
+End users fill out and submit an account creation form which is reviewed by an administrative user who verifies their credentials.
+End users are also assigned roles by an administrator and can perform different actions based on their role.
+
+    IDeX aims to provide a simple and centralized method for both internal and external employees to access an organizations databases while maintaining the safety of the data.
+  \end{subs} 
+    
+
+\subsection*{Client Information}
+\addcontentsline{toc}{subsection}{Client Information}
+  \begin{subs}
+    The client is the Manager of Aviation Technology at the Port Authority of New York and New Jersey, and oversees technology services at four major airports (John F. Kennedy International Airport, LaGuardia Airport, Newark Liberty International Airport, Stewart International Airport)
+    
+    His team interacts with numerous external vendors who provide a variety of technology services.
+    The motivation for this project stems from a lack of a robust, streamlined, and secure method of accessing data both externally and internally.
+  \end{subs}
+
+\subsection*{Background and Problem Statement}
+\addcontentsline{toc}{subsection}{Background and Problem Statement}
+    \begin{subs}
+      Employees and external vendors of the Port Authority of New York and New Jersey regularly require access to organizational data.
+      Today, that access is handled manually through the data team: a specialist verifies the requester and dictates what data to send.
+      The process is slow, and it must be repeated whenever up-to-date information is needed.
+      
+      Existing tools such as ServiceNow offer API key sharing but lack automated output modification and temporary access and they do not provide a centralized hub for both internal and external users.
+      
+      IDeX addresses these issues by providing a centralized platform where both internal and external end users can request temporary data access, administrative users review and approve/deny requests, and approved end users receive temporary access to a subset of the database via a GraphQL API.
+    \end{subs}
+
+\subsection*{Scope Definition}
+\addcontentsline{toc}{subsection}{Scope Definition}
+  \begin{subs}
+    \subsubsection*{In Scope}
+    \addcontentsline{toc}{subsubsection}{In Scope}
+      \begin{subs}
+        \begin{itemize}
+          \item account creation, login and logout
+          \item data access request submission
+          \item request approval/denial workflow
+          \item temporary API token issuance
+        \end{itemize}
+
+      \end{subs}
+      
+    \subsubsection*{Out of Scope}
+    \addcontentsline{toc}{subsubsection}{Out of Scope}
+      \begin{subs}
+        \begin{itemize}
+          \item constructing the databases
+        \end{itemize}
+      \end{subs}
+
+    \subsubsection*{Intended Users}
+    \addcontentsline{toc}{subsubsection}{Intended Users}
+      \begin{subs}
+        \begin{itemize}
+          \item\textbf{Internal Employees:} end users within the organization who require access to data for a project
+          \item\textbf{External Vendors:} end users outside of the organization who require access to data as part of their work for the organization
+          \item\textbf{Administrative Users:} a trained professional from the organization's data team who reviews requests and makes decisions.
+        \end{itemize}
+      \end{subs}
+
+
+\end{subs}

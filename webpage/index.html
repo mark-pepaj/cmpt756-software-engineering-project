@@ -1,26 +1,39 @@
 <!DOCTYPE html>
 
 <html>
-    <head>
-        <title>IDeX - Home</title>
-        <link rel="stylesheet" href="style.css">
-    </head>
-    
-    <body>
-        <header>
-            <hr color="black">
-            <h1>Home</h1>
-            <hr color="black">
-        </header>
+  <head>
+    <title>IDeX | Login</title>
+    <link rel="stylesheet" href="login_style.css">
+  </head>
 
-        <main class="content">
-            <h1 align="center">This is the main body</h1>
-        </main>
+  <body>
+    <header>
+        <h1 id="login-heading">IDeX</h1>
+        <h2 id="login-subheading">Inter-organizational Data Exchange</h2>
+    </header>
 
 
-        <footer>
-            <hr color="black">
-            <h1>This is the footer</h1>
-            <hr color="black">
-        </footer>
-    </body>
+    <main class="content">
+        <form action="">
+          <div class="input-box">
+            <input type="text" placeholder="username" required>
+          </div>
+
+          <div class="input-box">
+            <input type="password" placeholder="password" required>
+          </div>
+        
+          <button type="submit" class="btn">Login</button>
+
+          <br> 
+          <a id="forgot-password" href="forgot_password.html">Forgot Password</a>
+          <br>
+          <a id="create-account" href="create_account.html">Create Account</a>
+        </form>
+    </main>
+
+    <footer>
+    </footer>
+  </body>
+</html>
+
