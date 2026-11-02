@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>IDeX - Request Data</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+        <link rel="stylesheet" href="request-data.css">
+        <script src="request-data.js" defer></script>
+    </head>
+
+    <body>
+        <header class="site-header">
+            <span class="site-header__logo">IDeX</span>
+            <img class="site-header__account" src="assets/account-icon.svg" alt="Account" width="40" height="40">
+        </header>
+
+        <main class="page">
+            <h1 class="page-title">Request Data</h1>
+
+            <!-- Form: covers the Form, Filled, Error and Submission Failed frames -->
+            <section class="card card--form" id="form-card">
+                <p class="required-note">* Required</p>
+
+                <form class="request-form" id="request-form" novalidate>
+                    <div class="alert" id="form-alert" role="alert" tabindex="-1" hidden>
+                        <img class="alert__icon" src="assets/error-icon.svg" alt="" width="20" height="20">
+                        <div class="alert__text">
+                            <p class="alert__title" id="form-alert-title"></p>
+                            <p class="alert__body" id="form-alert-body"></p>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <div class="field__label-group">
+                            <label class="field__label" for="data-needed"><span class="field__required" aria-hidden="true">*</span>Data Needed</label>
+                            <p class="field__help" id="data-needed-help">Name the dataset, the fields you need, and the date range.</p>
+                        </div>
+                        <textarea class="input input--textarea input--short" id="data-needed" name="dataNeeded" required aria-describedby="data-needed-help"></textarea>
+                        <p class="field__error" id="data-needed-error" hidden>
+                            <img src="assets/error-icon-sm.svg" alt="" width="16" height="16">
+                            <span class="field__error-text"></span>
+                        </p>
+                    </div>
+
+                    <div class="field">
+                        <div class="field__label-group">
+                            <label class="field__label" for="reason"><span class="field__required" aria-hidden="true">*</span>Reason for Request</label>
+                            <p class="field__help" id="reason-help">Explain how you’ll use the data. Approvers rely on this to decide.</p>
+                        </div>
+                        <textarea class="input input--textarea input--tall" id="reason" name="reason" required aria-describedby="reason-help"></textarea>
+                        <p class="field__error" id="reason-error" hidden>
+                            <img src="assets/error-icon-sm.svg" alt="" width="16" height="16">
+                            <span class="field__error-text"></span>
+                        </p>
+                    </div>
+
+                    <div class="field">
+                        <div class="field__label-group">
+                            <label class="field__label" for="duration"><span class="field__required" aria-hidden="true">*</span>Access Duration</label>
+                            <p class="field__help" id="duration-help">Your access ends automatically after this period.</p>
+                        </div>
+                        <div class="duration-row">
+                            <input class="input input--number" id="duration" name="duration" type="text" inputmode="numeric" maxlength="3" autocomplete="off" required aria-describedby="duration-help">
+                            <div class="segmented" role="radiogroup" aria-label="Duration unit">
+                                <label class="segment">
+                                    <input type="radio" name="unit" value="days" checked>
+                                    <span class="segment__label">Days</span>
+                                </label>
+                                <label class="segment">
+                                    <input type="radio" name="unit" value="weeks">
+                                    <span class="segment__label">Weeks</span>
+                                </label>
+                                <label class="segment">
+                                    <input type="radio" name="unit" value="months">
+                                    <span class="segment__label">Months</span>
+                                </label>
+                            </div>
+                        </div>
+                        <p class="field__error" id="duration-error" hidden>
+                            <img src="assets/error-icon-sm.svg" alt="" width="16" height="16">
+                            <span class="field__error-text"></span>
+                        </p>
+                    </div>
+
+                    <div class="form-footer">
+                        <button class="btn btn--danger" id="cancel-button" type="button">Cancel</button>
+                        <button class="btn btn--primary" id="submit-button" type="submit">Submit Request</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Confirmation: the Request Data - Confirmation frame -->
+            <section class="card card--confirmation" id="confirmation-card" hidden>
+                <img class="confirmation__icon" src="assets/success-icon.svg" alt="" width="64" height="64">
+
+                <div class="confirmation__text">
+                    <h2 class="confirmation__heading" id="confirmation-heading" tabindex="-1">Request Submitted</h2>
+                    <p class="confirmation__message">Your data request has been sent for review. You’ll get a notification when an approver makes a decision.</p>
+                </div>
+
+                <div class="request-id">
+                    <p class="request-id__label">Your request ID</p>
+                    <div class="request-id__box">
+                        <span class="request-id__value" id="request-id-value"></span>
+                        <button class="request-id__copy" id="copy-button" type="button" aria-label="Copy request ID">
+                            <img src="assets/copy-icon.svg" alt="" width="20" height="20">
+                        </button>
+                        <span class="request-id__copied" id="copy-status" role="status"></span>
+                    </div>
+                    <p class="request-id__hint">Copy this ID to track your request on the My Requests page.</p>
+                </div>
+
+                <div class="confirmation__actions">
+                    <button class="btn btn--secondary" id="another-button" type="button">Submit Another Request</button>
+                    <button class="btn btn--primary" id="my-requests-button" type="button">View My Requests</button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Discard dialog: the Request Data - Discard Dialog frame -->
+        <dialog class="dialog" id="discard-dialog" aria-labelledby="discard-title" aria-describedby="discard-message">
+            <div class="dialog__panel">
+                <h2 class="dialog__title" id="discard-title">Discard this request?</h2>
+                <p class="dialog__message" id="discard-message">The information you entered will be lost. This can’t be undone.</p>
+                <div class="dialog__actions">
+                    <button class="btn btn--secondary" id="keep-editing-button" type="button">Keep Editing</button>
+                    <button class="btn btn--danger" id="discard-button" type="button">Discard</button>
+                </div>
+            </div>
+        </dialog>
+
+        <div class="toast" id="toast" role="status"></div>
+
+        <!-- Demo only: not part of the Figma design. Delete this block (and the matching CSS/JS) once the backend exists. -->
+        <aside class="demo-panel" aria-label="Demo controls">
+            <p class="demo-panel__title">Demo</p>
+            <label class="demo-panel__option">
+                <input type="checkbox" id="demo-fail">
+                Simulate server failure
+            </label>
+        </aside>
+    </body>
+</html>
