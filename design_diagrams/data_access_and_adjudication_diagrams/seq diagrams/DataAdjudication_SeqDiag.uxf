@@ -1,0 +1,624 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<diagram program="umlet" version="15.1">
+  <zoom_level>5</zoom_level>
+  <element>
+    <id>UMLActor</id>
+    <coordinates>
+      <x>55</x>
+      <y>0</y>
+      <w>60</w>
+      <h>55</h>
+    </coordinates>
+    <panel_attributes>Data Approver</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLGeneric</id>
+    <coordinates>
+      <x>80</x>
+      <y>50</y>
+      <w>10</w>
+      <h>610</h>
+    </coordinates>
+    <panel_attributes/>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLGeneric</id>
+    <coordinates>
+      <x>230</x>
+      <y>10</y>
+      <w>70</w>
+      <h>15</h>
+    </coordinates>
+    <panel_attributes>Request Manager</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLGeneric</id>
+    <coordinates>
+      <x>335</x>
+      <y>10</y>
+      <w>70</w>
+      <h>15</h>
+    </coordinates>
+    <panel_attributes>Authorization
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLGeneric</id>
+    <coordinates>
+      <x>445</x>
+      <y>10</y>
+      <w>70</w>
+      <h>15</h>
+    </coordinates>
+    <panel_attributes>Database
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>260</x>
+      <y>20</y>
+      <w>15</w>
+      <h>45</h>
+    </coordinates>
+    <panel_attributes>lt=.</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;70.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLGeneric</id>
+    <coordinates>
+      <x>260</x>
+      <y>55</y>
+      <w>10</w>
+      <h>600</h>
+    </coordinates>
+    <panel_attributes/>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>85</x>
+      <y>50</y>
+      <w>185</w>
+      <h>20</h>
+    </coordinates>
+    <panel_attributes>ViewReqDetails(UID,RID)
+lt=&lt;-</panel_attributes>
+    <additional_attributes>350.0;20.0;10.0;20.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>265</x>
+      <y>55</y>
+      <w>110</w>
+      <h>20</h>
+    </coordinates>
+    <panel_attributes>Authorize(UID)
+lt=&lt;-</panel_attributes>
+    <additional_attributes>200.0;20.0;10.0;20.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLGeneric</id>
+    <coordinates>
+      <x>365</x>
+      <y>60</y>
+      <w>10</w>
+      <h>30</h>
+    </coordinates>
+    <panel_attributes/>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>365</x>
+      <y>20</y>
+      <w>15</w>
+      <h>50</h>
+    </coordinates>
+    <panel_attributes>lt=.</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;80.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>265</x>
+      <y>75</y>
+      <w>110</w>
+      <h>25</h>
+    </coordinates>
+    <panel_attributes>authorization
+lt=.&gt;
+</panel_attributes>
+    <additional_attributes>200.0;20.0;10.0;20.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLFrame</id>
+    <coordinates>
+      <x>55</x>
+      <y>95</y>
+      <w>470</w>
+      <h>570</h>
+    </coordinates>
+    <panel_attributes>alt
+--
+[Authorization OK]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+--
+[Authorization Failed]
+halign=left
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>265</x>
+      <y>130</y>
+      <w>220</w>
+      <h>20</h>
+    </coordinates>
+    <panel_attributes>getReqDetails(RID)
+lt=&lt;-</panel_attributes>
+    <additional_attributes>420.0;20.0;10.0;20.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>475</x>
+      <y>20</y>
+      <w>15</w>
+      <h>125</h>
+    </coordinates>
+    <panel_attributes>lt=.</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;230.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLGeneric</id>
+    <coordinates>
+      <x>475</x>
+      <y>135</y>
+      <w>10</w>
+      <h>30</h>
+    </coordinates>
+    <panel_attributes/>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>265</x>
+      <y>150</y>
+      <w>220</w>
+      <h>25</h>
+    </coordinates>
+    <panel_attributes>req_details
+lt=.&gt;
+</panel_attributes>
+    <additional_attributes>420.0;20.0;10.0;20.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>265</x>
+      <y>175</y>
+      <w>110</w>
+      <h>20</h>
+    </coordinates>
+    <panel_attributes>checkPII(req_details)
+lt=&lt;-</panel_attributes>
+    <additional_attributes>200.0;20.0;10.0;20.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLGeneric</id>
+    <coordinates>
+      <x>365</x>
+      <y>175</y>
+      <w>10</w>
+      <h>30</h>
+    </coordinates>
+    <panel_attributes/>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>265</x>
+      <y>190</y>
+      <w>110</w>
+      <h>25</h>
+    </coordinates>
+    <panel_attributes>contains_PII
+lt=.&gt;
+</panel_attributes>
+    <additional_attributes>200.0;20.0;10.0;20.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>365</x>
+      <y>85</y>
+      <w>15</w>
+      <h>100</h>
+    </coordinates>
+    <panel_attributes>lt=.</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;180.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>85</x>
+      <y>210</y>
+      <w>185</w>
+      <h>25</h>
+    </coordinates>
+    <panel_attributes>display(req_details,contains_PPI)
+lt=.&gt;
+</panel_attributes>
+    <additional_attributes>350.0;20.0;10.0;20.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>85</x>
+      <y>230</y>
+      <w>185</w>
+      <h>20</h>
+    </coordinates>
+    <panel_attributes>AdjudicateRequest(approve_or_deny)
+lt=&lt;-</panel_attributes>
+    <additional_attributes>350.0;20.0;10.0;20.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>85</x>
+      <y>250</y>
+      <w>185</w>
+      <h>25</h>
+    </coordinates>
+    <panel_attributes>prompt explaination
+lt=.&gt;
+</panel_attributes>
+    <additional_attributes>350.0;20.0;10.0;20.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>85</x>
+      <y>275</y>
+      <w>185</w>
+      <h>20</h>
+    </coordinates>
+    <panel_attributes>submit_decision(decision,explaination,PIIstatus)
+lt=&lt;-</panel_attributes>
+    <additional_attributes>350.0;20.0;10.0;20.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLFrame</id>
+    <coordinates>
+      <x>65</x>
+      <y>290</y>
+      <w>455</w>
+      <h>320</h>
+    </coordinates>
+    <panel_attributes>alt
+--
+[explaination missing]
+
+
+
+--
+[PII requirements unmet]
+
+
+
+
+--
+[Valid Approval]
+
+
+
+
+
+--
+[Valid Denial]
+
+
+
+
+
+
+
+halign=left
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>85</x>
+      <y>320</y>
+      <w>185</w>
+      <h>30</h>
+    </coordinates>
+    <panel_attributes>error(no_explaination)
+
+lt=.&gt;
+</panel_attributes>
+    <additional_attributes>350.0;20.0;10.0;20.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>85</x>
+      <y>355</y>
+      <w>185</w>
+      <h>25</h>
+    </coordinates>
+    <panel_attributes>error(PII_unmet)
+lt=.&gt;
+</panel_attributes>
+    <additional_attributes>350.0;20.0;10.0;20.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>85</x>
+      <y>415</y>
+      <w>185</w>
+      <h>25</h>
+    </coordinates>
+    <panel_attributes>display(decision_result)
+lt=.&gt;
+</panel_attributes>
+    <additional_attributes>350.0;20.0;10.0;20.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLGeneric</id>
+    <coordinates>
+      <x>255</x>
+      <y>395</y>
+      <w>230</w>
+      <h>15</h>
+    </coordinates>
+    <panel_attributes>Provide Data Access (see sequence diagram X)</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>475</x>
+      <y>160</y>
+      <w>15</w>
+      <h>300</h>
+    </coordinates>
+    <panel_attributes>lt=.</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;580.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLGeneric</id>
+    <coordinates>
+      <x>475</x>
+      <y>450</y>
+      <w>10</w>
+      <h>25</h>
+    </coordinates>
+    <panel_attributes/>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLGeneric</id>
+    <coordinates>
+      <x>255</x>
+      <y>495</y>
+      <w>240</w>
+      <h>15</h>
+    </coordinates>
+    <panel_attributes>Notify Requester (see sequence diagram X)</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>265</x>
+      <y>445</y>
+      <w>220</w>
+      <h>20</h>
+    </coordinates>
+    <panel_attributes>recordDecision(RID,status,explaination,UID)
+lt=&lt;-</panel_attributes>
+    <additional_attributes>420.0;20.0;10.0;20.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>265</x>
+      <y>460</y>
+      <w>220</w>
+      <h>25</h>
+    </coordinates>
+    <panel_attributes>decision_result
+lt=.&gt;
+</panel_attributes>
+    <additional_attributes>420.0;20.0;10.0;20.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>85</x>
+      <y>520</y>
+      <w>185</w>
+      <h>25</h>
+    </coordinates>
+    <panel_attributes>display(decision_result)
+lt=.&gt;
+</panel_attributes>
+    <additional_attributes>350.0;20.0;10.0;20.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLFrame</id>
+    <coordinates>
+      <x>70</x>
+      <y>480</y>
+      <w>445</w>
+      <h>125</h>
+    </coordinates>
+    <panel_attributes>alt
+--
+[Decision Saved]
+
+
+
+
+
+--
+[Request Already Decided]
+
+
+
+
+halign=left
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>85</x>
+      <y>640</y>
+      <w>185</w>
+      <h>25</h>
+    </coordinates>
+    <panel_attributes>error(invalid_access)
+lt=.&gt;
+</panel_attributes>
+    <additional_attributes>350.0;20.0;10.0;20.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>85</x>
+      <y>570</y>
+      <w>185</w>
+      <h>25</h>
+    </coordinates>
+    <panel_attributes>error(request_already_decided)
+lt=.&gt;
+</panel_attributes>
+    <additional_attributes>350.0;20.0;10.0;20.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>365</x>
+      <y>200</y>
+      <w>15</w>
+      <h>495</h>
+    </coordinates>
+    <panel_attributes>lt=.</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;970.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>80</x>
+      <y>655</y>
+      <w>15</w>
+      <h>50</h>
+    </coordinates>
+    <panel_attributes>lt=.</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;80.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>260</x>
+      <y>650</y>
+      <w>15</w>
+      <h>50</h>
+    </coordinates>
+    <panel_attributes>lt=.</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;80.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>475</x>
+      <y>470</y>
+      <w>15</w>
+      <h>225</h>
+    </coordinates>
+    <panel_attributes>lt=.</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;430.0</additional_attributes>
+  </element>
+</diagram>

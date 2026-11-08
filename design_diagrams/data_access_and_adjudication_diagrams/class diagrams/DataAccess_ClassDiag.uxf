@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<diagram program="umlet" version="15.1">
+  <zoom_level>8</zoom_level>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>48</x>
+      <y>384</y>
+      <w>136</w>
+      <h>120</h>
+    </coordinates>
+    <panel_attributes>lw=2
+DataRequest
+--
+-RequestID
+-SubmissionDateTime
+-Reason
+-RequestDuration
+-Status
+--
++ViewDetails()
++RecordDecision</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>320</x>
+      <y>384</y>
+      <w>144</w>
+      <h>128</h>
+    </coordinates>
+    <panel_attributes>lw=2
+AccessGrant
+--
+-GrantID
+-StartDateTime
+-ExpirationDateTime
+-Status
+-PIIAcess
+--
++AuthorizeAccess()
++ChckPermission()
++Expire()
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>184</x>
+      <y>208</y>
+      <w>144</w>
+      <h>128</h>
+    </coordinates>
+    <panel_attributes>lw=2
+Notifcation
+--
+-NotificationID
+-Msg
+-CreatedDateTime
+-ReadStatus
+--
++Deliver()
++MarkAsRead()
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>56</x>
+      <y>40</y>
+      <w>144</w>
+      <h>128</h>
+    </coordinates>
+    <panel_attributes>lw=2
+DataRequester
+--
+-UserID
+-Name
+-Email
+-PIINeed
+--
++ViewRequests()
++ViewTokens()
++ViewNotifications()
++QueryData()
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>320</x>
+      <y>584</y>
+      <w>144</w>
+      <h>128</h>
+    </coordinates>
+    <panel_attributes>lw=2
+APIToken
+--
+-TokenID
+-IssueDateTime
+-ExpirationDateTime
+-Status
+--
++Generate()
++Validate()
+GetRemainingDuration()
+Deactivate()
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>384</x>
+      <y>504</y>
+      <w>72</w>
+      <h>96</h>
+    </coordinates>
+    <panel_attributes>contains
+lt=&lt;&lt;&lt;&lt;&lt;-</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;100.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>176</x>
+      <y>432</y>
+      <w>160</w>
+      <h>32</h>
+    </coordinates>
+    <panel_attributes>results in
+lt=&lt;-</panel_attributes>
+    <additional_attributes>180.0;20.0;10.0;20.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>80</x>
+      <y>160</y>
+      <w>64</w>
+      <h>232</h>
+    </coordinates>
+    <panel_attributes>submits
+lt=&lt;-</panel_attributes>
+    <additional_attributes>10.0;270.0;10.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>144</x>
+      <y>328</y>
+      <w>128</w>
+      <h>72</h>
+    </coordinates>
+    <panel_attributes>concerns
+lt=&lt;-</panel_attributes>
+    <additional_attributes>10.0;70.0;10.0;40.0;140.0;40.0;140.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>136</x>
+      <y>160</y>
+      <w>272</w>
+      <h>240</h>
+    </coordinates>
+    <panel_attributes>holds
+lt=&lt;-</panel_attributes>
+    <additional_attributes>320.0;280.0;320.0;40.0;10.0;40.0;10.0;10.0</additional_attributes>
+  </element>
+</diagram>
