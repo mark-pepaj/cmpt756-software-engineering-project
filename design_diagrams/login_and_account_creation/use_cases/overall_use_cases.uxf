@@ -28,8 +28,8 @@ fontsize=20
   <element>
     <id>UMLActor</id>
     <coordinates>
-      <x>250</x>
-      <y>570</y>
+      <x>140</x>
+      <y>560</y>
       <w>100</w>
       <h>120</h>
     </coordinates>
@@ -39,8 +39,8 @@ fontsize=20
   <element>
     <id>UMLUseCase</id>
     <coordinates>
-      <x>490</x>
-      <y>510</y>
+      <x>350</x>
+      <y>580</y>
       <w>240</w>
       <h>60</h>
     </coordinates>
@@ -50,10 +50,10 @@ fontsize=20
   <element>
     <id>UMLGeneric</id>
     <coordinates>
-      <x>470</x>
-      <y>210</y>
-      <w>750</w>
-      <h>660</h>
+      <x>270</x>
+      <y>160</y>
+      <w>910</w>
+      <h>960</h>
     </coordinates>
     <panel_attributes>IDeX Software System
 halign=center</panel_attributes>
@@ -62,41 +62,41 @@ halign=center</panel_attributes>
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>720</x>
-      <y>360</y>
-      <w>530</w>
-      <h>90</h>
+      <x>690</x>
+      <y>350</y>
+      <w>550</w>
+      <h>160</h>
     </coordinates>
     <panel_attributes/>
-    <additional_attributes>10.0;70.0;510.0;10.0</additional_attributes>
+    <additional_attributes>10.0;140.0;530.0;10.0</additional_attributes>
   </element>
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>310</x>
-      <y>300</y>
-      <w>200</w>
-      <h>330</h>
+      <x>210</x>
+      <y>370</y>
+      <w>350</w>
+      <h>250</h>
     </coordinates>
     <panel_attributes/>
-    <additional_attributes>10.0;310.0;180.0;10.0</additional_attributes>
+    <additional_attributes>10.0;230.0;330.0;10.0</additional_attributes>
   </element>
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>310</x>
-      <y>420</y>
-      <w>200</w>
-      <h>210</h>
+      <x>210</x>
+      <y>480</y>
+      <w>270</w>
+      <h>140</h>
     </coordinates>
     <panel_attributes/>
-    <additional_attributes>10.0;190.0;180.0;10.0</additional_attributes>
+    <additional_attributes>10.0;120.0;250.0;10.0</additional_attributes>
   </element>
   <element>
     <id>UMLUseCase</id>
     <coordinates>
-      <x>490</x>
-      <y>390</y>
+      <x>460</x>
+      <y>450</y>
       <w>240</w>
       <h>80</h>
     </coordinates>
@@ -106,19 +106,19 @@ halign=center</panel_attributes>
   <element>
     <id>UMLUseCase</id>
     <coordinates>
-      <x>840</x>
-      <y>510</y>
+      <x>910</x>
+      <y>620</y>
       <w>240</w>
       <h>60</h>
     </coordinates>
-    <panel_attributes>Canel Data Request</panel_attributes>
+    <panel_attributes>Cancel Data Request</panel_attributes>
     <additional_attributes/>
   </element>
   <element>
     <id>UMLActor</id>
     <coordinates>
-      <x>1220</x>
-      <y>330</y>
+      <x>1200</x>
+      <y>320</y>
       <w>100</w>
       <h>120</h>
     </coordinates>
@@ -128,8 +128,8 @@ halign=center</panel_attributes>
   <element>
     <id>UMLUseCase</id>
     <coordinates>
-      <x>490</x>
-      <y>270</y>
+      <x>540</x>
+      <y>340</y>
       <w>240</w>
       <h>80</h>
     </coordinates>
@@ -140,19 +140,19 @@ Request</panel_attributes>
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>720</x>
-      <y>300</y>
-      <w>530</w>
-      <h>90</h>
+      <x>770</x>
+      <y>340</y>
+      <w>470</w>
+      <h>60</h>
     </coordinates>
     <panel_attributes/>
-    <additional_attributes>10.0;10.0;510.0;70.0</additional_attributes>
+    <additional_attributes>10.0;40.0;450.0;20.0</additional_attributes>
   </element>
   <element>
     <id>UMLUseCase</id>
     <coordinates>
-      <x>490</x>
-      <y>620</y>
+      <x>330</x>
+      <y>710</y>
       <w>240</w>
       <h>60</h>
     </coordinates>
@@ -162,76 +162,65 @@ Request</panel_attributes>
   <element>
     <id>UMLUseCase</id>
     <coordinates>
-      <x>840</x>
-      <y>620</y>
+      <x>910</x>
+      <y>830</y>
       <w>240</w>
       <h>60</h>
     </coordinates>
-    <panel_attributes>Cancel Data Access</panel_attributes>
+    <panel_attributes>Close Access to Data</panel_attributes>
     <additional_attributes/>
   </element>
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>720</x>
-      <y>510</y>
-      <w>140</w>
-      <h>50</h>
-    </coordinates>
-    <panel_attributes>lt=.&gt;
-&lt;&lt;extends&gt;&gt;</panel_attributes>
-    <additional_attributes>120.0;30.0;10.0;30.0</additional_attributes>
-  </element>
-  <element>
-    <id>Relation</id>
-    <coordinates>
-      <x>720</x>
-      <y>620</y>
-      <w>140</w>
-      <h>50</h>
-    </coordinates>
-    <panel_attributes>lt=.&gt;
-&lt;&lt;extends&gt;&gt;</panel_attributes>
-    <additional_attributes>120.0;30.0;10.0;30.0</additional_attributes>
-  </element>
-  <element>
-    <id>Relation</id>
-    <coordinates>
-      <x>310</x>
-      <y>600</y>
-      <w>200</w>
-      <h>70</h>
-    </coordinates>
-    <panel_attributes/>
-    <additional_attributes>10.0;10.0;180.0;50.0</additional_attributes>
-  </element>
-  <element>
-    <id>Relation</id>
-    <coordinates>
-      <x>310</x>
+      <x>940</x>
       <y>530</y>
-      <w>200</w>
-      <h>100</h>
+      <w>160</w>
+      <h>110</h>
     </coordinates>
-    <panel_attributes/>
-    <additional_attributes>10.0;80.0;180.0;10.0</additional_attributes>
+    <panel_attributes>lt=.&gt;
+&lt;&lt;includes&gt;&gt;</panel_attributes>
+    <additional_attributes>80.0;90.0;10.0;10.0</additional_attributes>
   </element>
   <element>
-    <id>UMLUseCase</id>
+    <id>Relation</id>
     <coordinates>
-      <x>860</x>
-      <y>720</y>
-      <w>240</w>
+      <x>560</x>
+      <y>700</y>
+      <w>200</w>
       <h>60</h>
     </coordinates>
-    <panel_attributes>View Account Status</panel_attributes>
-    <additional_attributes/>
+    <panel_attributes>lt=.&gt;
+&lt;&lt;extends&gt;&gt;</panel_attributes>
+    <additional_attributes>180.0;20.0;10.0;35.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>210</x>
+      <y>590</y>
+      <w>140</w>
+      <h>170</h>
+    </coordinates>
+    <panel_attributes/>
+    <additional_attributes>10.0;10.0;120.0;145.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>210</x>
+      <y>580</y>
+      <w>160</w>
+      <h>50</h>
+    </coordinates>
+    <panel_attributes/>
+    <additional_attributes>10.0;20.0;140.0;30.0</additional_attributes>
   </element>
   <element>
     <id>UMLUseCase</id>
     <coordinates>
-      <x>490</x>
-      <y>720</y>
+      <x>340</x>
+      <y>1020</y>
       <w>240</w>
       <h>60</h>
     </coordinates>
@@ -241,24 +230,170 @@ Request</panel_attributes>
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>310</x>
-      <y>600</y>
-      <w>200</w>
-      <h>160</h>
+      <x>210</x>
+      <y>590</y>
+      <w>150</w>
+      <h>470</h>
     </coordinates>
     <panel_attributes/>
-    <additional_attributes>10.0;10.0;180.0;140.0</additional_attributes>
+    <additional_attributes>10.0;10.0;130.0;450.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLUseCase</id>
+    <coordinates>
+      <x>340</x>
+      <y>890</y>
+      <w>240</w>
+      <h>60</h>
+    </coordinates>
+    <panel_attributes>View Notifications</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLUseCase</id>
+    <coordinates>
+      <x>830</x>
+      <y>480</y>
+      <w>240</w>
+      <h>60</h>
+    </coordinates>
+    <panel_attributes>Expand Data Request</panel_attributes>
+    <additional_attributes/>
   </element>
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>720</x>
-      <y>720</y>
-      <w>160</w>
-      <h>50</h>
+      <x>580</x>
+      <y>530</y>
+      <w>390</w>
+      <h>100</h>
     </coordinates>
     <panel_attributes>lt=.&gt;
 &lt;&lt;extends&gt;&gt;</panel_attributes>
-    <additional_attributes>140.0;30.0;10.0;30.0</additional_attributes>
+    <additional_attributes>370.0;10.0;10.0;80.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLUseCase</id>
+    <coordinates>
+      <x>740</x>
+      <y>690</y>
+      <w>240</w>
+      <h>60</h>
+    </coordinates>
+    <panel_attributes>Expand Data Request</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>850</x>
+      <y>740</y>
+      <w>200</w>
+      <h>110</h>
+    </coordinates>
+    <panel_attributes>lt=.&gt;
+&lt;&lt;includes&gt;&gt;</panel_attributes>
+    <additional_attributes>180.0;90.0;10.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLUseCase</id>
+    <coordinates>
+      <x>620</x>
+      <y>800</y>
+      <w>240</w>
+      <h>60</h>
+    </coordinates>
+    <panel_attributes>Expand Notification</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>210</x>
+      <y>590</y>
+      <w>150</w>
+      <h>350</h>
+    </coordinates>
+    <panel_attributes/>
+    <additional_attributes>10.0;10.0;130.0;330.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLUseCase</id>
+    <coordinates>
+      <x>820</x>
+      <y>930</y>
+      <w>240</w>
+      <h>60</h>
+    </coordinates>
+    <panel_attributes>Delete Notification</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>570</x>
+      <y>850</y>
+      <w>190</w>
+      <h>90</h>
+    </coordinates>
+    <panel_attributes>lt=.&gt;
+&lt;&lt;extends&gt;&gt;</panel_attributes>
+    <additional_attributes>170.0;10.0;10.0;70.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>730</x>
+      <y>850</y>
+      <w>220</w>
+      <h>100</h>
+    </coordinates>
+    <panel_attributes>lt=.&gt;
+&lt;&lt;includes&gt;&gt;</panel_attributes>
+    <additional_attributes>200.0;80.0;10.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLUseCase</id>
+    <coordinates>
+      <x>340</x>
+      <y>200</y>
+      <w>240</w>
+      <h>60</h>
+    </coordinates>
+    <panel_attributes>Login</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>210</x>
+      <y>220</y>
+      <w>150</w>
+      <h>400</h>
+    </coordinates>
+    <panel_attributes/>
+    <additional_attributes>10.0;380.0;130.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLUseCase</id>
+    <coordinates>
+      <x>510</x>
+      <y>260</y>
+      <w>240</w>
+      <h>60</h>
+    </coordinates>
+    <panel_attributes>Reset Password</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>210</x>
+      <y>280</y>
+      <w>320</w>
+      <h>340</h>
+    </coordinates>
+    <panel_attributes/>
+    <additional_attributes>10.0;320.0;300.0;10.0</additional_attributes>
   </element>
 </diagram>
