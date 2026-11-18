@@ -5,6 +5,7 @@
     "use strict";
 
     const HOME_URL = "home.html";
+    const MY_REQUESTS_URL = "view_requests.html";
     const MOCK_LATENCY_MS = 700;
 
     const formCard = document.getElementById("form-card");
@@ -22,7 +23,6 @@
     const copyStatus = document.getElementById("copy-status");
 
     const discardDialog = document.getElementById("discard-dialog");
-    const toast = document.getElementById("toast");
     const demoFail = document.getElementById("demo-fail");
 
     // Required fields, in the order they appear on the page.
@@ -172,6 +172,8 @@
                     return;
                 }
                 const saved = { ...request, id: randomRequestId(), status: "Submitted" };
+                // Share it with the mock View Requests data so it shows up in My Requests.
+                if (window.IdexMock) window.IdexMock.addRequest(saved);
                 console.info("[mock] Request submitted; a \"Request Submitted\" notification would be sent now.", saved);
                 resolve(saved);
             }, MOCK_LATENCY_MS);
@@ -253,33 +255,47 @@
         fields[0].input.focus();
     });
 
-    // TODO: point this at the Viewing Data Requests page once it exists.
     document.getElementById("my-requests-button").addEventListener("click", () => {
-        showToast("The My Requests page is coming soon.");
+        window.location.href = MY_REQUESTS_URL;
     });
 
-    let toastTimer;
-    function showToast(message) {
-        toast.textContent = message;
-        toast.classList.add("is-visible");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2500);
+    // ---- Cancel, header links and the discard dialog ----
+
+    // Where Discard goes, and what gets focus back if the user keeps editing.
+    let leaveUrl = HOME_URL;
+    let leaveTrigger = cancelButton;
+
+    function hasUnsavedEntries() {
+        return !formCard.hidden && !isFormEmpty();
     }
 
-    // ---- Cancel and the discard dialog ----
-
-    cancelButton.addEventListener("click", () => {
-        if (isFormEmpty()) {
-            window.location.href = HOME_URL;
-        } else {
-            discardDialog.showModal();
+    function leaveTo(url, trigger) {
+        if (!hasUnsavedEntries()) {
+            window.location.href = url;
+            return;
         }
+        leaveUrl = url;
+        leaveTrigger = trigger;
+        discardDialog.showModal();
+    }
+
+    cancelButton.addEventListener("click", () => leaveTo(HOME_URL, cancelButton));
+
+    // Header links ask first too, so typed entries aren't lost by accident.
+    // Ctrl/Cmd/Shift/middle clicks open a new tab or window, which keeps this page, so they go straight through.
+    document.querySelectorAll(".site-nav__link").forEach((link) => {
+        link.addEventListener("click", (event) => {
+            if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            if (!hasUnsavedEntries()) return;
+            event.preventDefault();
+            leaveTo(link.href, link);
+        });
     });
 
     document.getElementById("keep-editing-button").addEventListener("click", () => discardDialog.close());
 
     document.getElementById("discard-button").addEventListener("click", () => {
-        window.location.href = HOME_URL;
+        window.location.href = leaveUrl;
     });
 
     // Clicking the scrim counts as Keep Editing (Esc is handled by <dialog> itself).
@@ -287,5 +303,5 @@
         if (event.target === discardDialog) discardDialog.close();
     });
 
-    discardDialog.addEventListener("close", () => cancelButton.focus());
+    discardDialog.addEventListener("close", () => leaveTrigger.focus());
 })();

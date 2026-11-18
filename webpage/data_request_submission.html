@@ -9,12 +9,20 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
         <link rel="stylesheet" href="data_request_submission_style.css">
+        <script src="mock_requests.js" defer></script>
         <script src="data_request_submission.js" defer></script>
     </head>
 
     <body>
         <header class="site-header">
             <span class="site-header__logo">IDeX</span>
+            <nav class="site-nav" aria-label="Main">
+                <ul class="site-nav__list">
+                    <li><a class="site-nav__link" href="home.html">Home</a></li>
+                    <li><a class="site-nav__link" href="data_request_submission.html" aria-current="page">Data Request Form</a></li>
+                    <li><a class="site-nav__link" href="view_requests.html">View Requests</a></li>
+                </ul>
+            </nav>
             <img class="site-header__account" src="assets/account-icon.svg" alt="Account" width="40" height="40">
         </header>
 
@@ -132,8 +140,6 @@
                 </div>
             </div>
         </dialog>
-
-        <div class="toast" id="toast" role="status"></div>
 
         <!-- Demo only: not part of the Figma design. Delete this block (and the matching CSS/JS) once the backend exists. -->
         <aside class="demo-panel" aria-label="Demo controls">
