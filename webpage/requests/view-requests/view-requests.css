@@ -1,0 +1,459 @@
+/*
+ * view-requests.css
+ * Styles used only by the View Requests page: the filter card, the scrollable
+ * request window and its table, the messages shown inside the window, the ID menu
+ * and the Close Request dialog field.
+ * Shared pieces (header, buttons and button groups, inputs, alerts, badges, dialogs, toast)
+ * live in ../shared/css/common.css.
+ */
+
+
+/* ==========================================================================
+   Page layout: filter card above the requests card
+   ========================================================================== */
+
+.page--wide {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 992px;
+    margin: 0 auto;
+}
+
+/* A smaller bottom margin than on other pages, because the 24px flex gap above adds to it. */
+.page--wide .page-title {
+    margin-bottom: 16px;
+}
+
+
+/* ==========================================================================
+   Filter card
+   ========================================================================== */
+
+.filter-card {
+    padding: 24px 32px;
+}
+
+.filter-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.filter-form__fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.filter-form__field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.filter-form__field--search {
+    flex: 1 1 240px;
+}
+
+.filter-form__field--status {
+    flex: 0 0 200px;
+}
+
+.filter-form__field--date {
+    flex: 0 0 170px;
+}
+
+.filter-form__label {
+    font-size: var(--font-size-small);
+    font-weight: 600;
+}
+
+/* Pulls the date error a little closer to the date boxes above it. */
+.filter-form .field__error {
+    margin-top: -8px;
+}
+
+
+/* ==========================================================================
+   Filter inputs
+   ========================================================================== */
+
+/* Search box: magnifying glass icon inside the input on the left. */
+.search-box {
+    position: relative;
+}
+
+.search-box__icon {
+    position: absolute;
+    top: 50%;
+    left: 16px;
+    display: block;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.search-box__input {
+    padding-left: 42px;
+}
+
+/* Status dropdown: the browser arrow is replaced with the chevron icon from the design. */
+.select-input {
+    appearance: none;
+    padding-right: 44px;
+    background-image: url("../shared/icons/select-chevron-icon.svg");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    background-size: 16px 16px;
+    cursor: pointer;
+}
+
+.date-input {
+    min-height: 45px;
+}
+
+/* An empty date box shows "mm/dd/yyyy" in grey, like a placeholder. */
+.date-input:not(.has-value) {
+    color: var(--color-text-secondary);
+}
+
+
+/* ==========================================================================
+   Requests card
+   ========================================================================== */
+
+.requests-card {
+    overflow: hidden;
+}
+
+/* "Your Requests" on the left, "Showing 8 requests · Newest first" on the right. */
+.requests-card__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 18px 32px;
+}
+
+.requests-card__title {
+    font-size: var(--font-size-heading);
+    font-weight: 700;
+}
+
+.requests-card__title:focus {
+    outline: none;
+}
+
+.requests-card__count {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-small);
+}
+
+.requests-card__alert {
+    padding: 0 32px 16px;
+}
+
+
+/* ==========================================================================
+   Scrollable request window and table
+   ========================================================================== */
+
+/* Fixed height, scrolls inside. The table header stays at the top while rows scroll. */
+.request-window {
+    display: flex;
+    flex-direction: column;
+    height: 416px;
+    overflow-y: auto;
+    border-top: 1px solid var(--color-divider);
+}
+
+.request-window:focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: -2px;
+}
+
+.request-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.request-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 12px 0;
+    background-color: var(--color-table-header);
+    border-bottom: 1px solid var(--color-divider);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-small);
+    font-weight: 600;
+    text-align: left;
+}
+
+.request-table td {
+    height: 64px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--color-divider);
+    vertical-align: middle;
+}
+
+/* Column widths. ".request-table" in front makes these win over the "td" padding above. */
+.request-table .request-table__id-column {
+    width: 292px;
+    padding-left: 32px;
+}
+
+/* Lines the header text up with the ID text inside the ID button. */
+.request-table th.request-table__id-column {
+    padding-left: 42px;
+}
+
+.request-table .request-table__date-column {
+    width: 260px;
+}
+
+.request-table .request-table__status-column {
+    padding-right: 32px;
+}
+
+.request-table tbody tr:hover,
+.request-table tbody tr.is-menu-open {
+    background-color: var(--color-row-hover);
+}
+
+/* The underlined request ID that opens the ID menu. */
+.id-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 8px 8px 10px;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-control);
+    color: var(--color-navy);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.id-button__chevron {
+    display: block;
+    transition: transform 0.15s;
+}
+
+.id-button:hover,
+.id-button[aria-expanded="true"] {
+    background-color: var(--color-id-box);
+}
+
+/* The chevron points up while the menu is open. */
+.id-button[aria-expanded="true"] .id-button__chevron {
+    transform: rotate(180deg);
+}
+
+.id-button:focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+}
+
+.id-button:disabled {
+    cursor: progress;
+}
+
+
+/* ==========================================================================
+   Messages inside the window (loading, no requests, no results, no active requests, failed)
+   ========================================================================== */
+
+.window-message {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 32px 16px;
+    text-align: center;
+}
+
+.window-message__icon {
+    display: block;
+}
+
+.window-message__title {
+    font-size: var(--font-size-heading);
+    font-weight: 700;
+}
+
+.window-message__text {
+    max-width: 420px;
+    color: var(--color-text-secondary);
+}
+
+.window-message .btn {
+    margin-top: 4px;
+}
+
+
+/* ==========================================================================
+   ID menu (View More Details / Close Request). The script places it under the ID.
+   ========================================================================== */
+
+.id-menu {
+    position: fixed;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 240px;
+    padding: 6px;
+    background-color: var(--color-white);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-dialog);
+}
+
+.id-menu__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    background: none;
+    border: 0;
+    border-radius: 6px;
+    color: var(--color-text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.id-menu__icon {
+    flex-shrink: 0;
+    display: block;
+}
+
+.id-menu__item:hover,
+.id-menu__item:focus {
+    outline: none;
+    background-color: var(--color-id-box);
+}
+
+.id-menu__item--danger {
+    color: var(--color-red);
+}
+
+.id-menu__item--danger:hover,
+.id-menu__item--danger:focus {
+    background-color: var(--color-error-bg);
+}
+
+
+/* ==========================================================================
+   Close Request dialog field
+   ========================================================================== */
+
+.close-form__field {
+    margin-top: 4px;
+}
+
+.close-form__textarea {
+    height: 120px;
+}
+
+
+/* ==========================================================================
+   Phones (720px wide or less): filters stack and each row becomes a small card.
+   The filter buttons stack too (see .button-group in common.css).
+   ========================================================================== */
+
+@media (max-width: 720px) {
+    .page--wide {
+        gap: 16px;
+    }
+
+    .page--wide .page-title {
+        margin-bottom: 8px;
+    }
+
+    .filter-card {
+        padding: 20px 16px;
+    }
+
+    .filter-form__field--search,
+    .filter-form__field--status {
+        flex: 1 1 100%;
+    }
+
+    .filter-form__field--date {
+        flex: 1 1 calc(50% - 8px);
+        min-width: 0;
+    }
+
+    .date-input {
+        padding: 12px 10px;
+    }
+
+    .requests-card__top {
+        padding: 16px;
+    }
+
+    .requests-card__alert {
+        padding: 0 16px 16px;
+    }
+
+    .request-window {
+        height: 480px;
+    }
+
+    /* The column headings are hidden; each row shows ID and date on the left, status on the right. */
+    .request-table thead {
+        display: none;
+    }
+
+    .request-table,
+    .request-table tbody,
+    .request-table tr,
+    .request-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .request-table tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 4px 12px;
+        align-items: center;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--color-divider);
+    }
+
+    .request-table td,
+    .request-table .request-table__id-column,
+    .request-table .request-table__date-column,
+    .request-table .request-table__status-column {
+        width: auto;
+        height: auto;
+        padding: 0;
+        border: 0;
+    }
+
+    /* Lines the ID text up with the date below it (the ID button has its own padding). */
+    .request-table .request-table__id-column {
+        margin-left: -10px;
+    }
+
+    .request-table .request-table__date-column {
+        grid-column: 1;
+        grid-row: 2;
+        color: var(--color-text-secondary);
+        font-size: var(--font-size-small);
+    }
+
+    .request-table .request-table__status-column {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
+}
