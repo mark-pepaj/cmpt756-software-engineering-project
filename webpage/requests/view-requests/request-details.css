@@ -1,0 +1,360 @@
+/*
+ * request-details.css
+ * Styles used only by the Request Details page: the page column, the status card
+ * (loading / not found / failed), the details card, the colored note, the meta list
+ * and the Data Access card (API endpoint and token for Approved requests).
+ * Shared pieces (header, buttons including Back, alerts, badges) live in ../shared/css/common.css.
+ */
+
+
+/* ==========================================================================
+   Layout: Back button above one centered column of cards
+   ========================================================================== */
+
+.details-column {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.details-column .card {
+    align-self: stretch;
+}
+
+
+/* ==========================================================================
+   Status card (loading, request not found, load failed)
+   ========================================================================== */
+
+.status-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 40px;
+    text-align: center;
+}
+
+.status-card .alert {
+    align-self: stretch;
+}
+
+.status-card__message {
+    color: var(--color-text-secondary);
+}
+
+
+/* ==========================================================================
+   Details card
+   ========================================================================== */
+
+.details-card {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 40px;
+}
+
+/* Request ID on the left, status badge on the right. */
+.details-card__summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.details-card__id-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.details-card__label {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-small);
+}
+
+.details-card__rid {
+    color: var(--color-navy);
+    font-size: var(--font-size-large-heading);
+    font-weight: 700;
+}
+
+/* The ID gets focus so screen readers announce which request opened. */
+.details-card__rid:focus {
+    outline: none;
+}
+
+
+/* ==========================================================================
+   Note box: a colored bar on the left, an icon, a title and a message
+   ========================================================================== */
+
+.note {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px 14px 12px;
+    border-left: 4px solid;
+    border-radius: var(--radius-control);
+}
+
+.note__icon {
+    flex-shrink: 0;
+    display: block;
+}
+
+.note__text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.note__title {
+    font-weight: 600;
+}
+
+/* Approved: days of access left (green). */
+.note--approved {
+    background-color: var(--color-success-bg);
+    border-color: var(--color-success);
+}
+
+.note--approved .note__title {
+    color: var(--color-success);
+}
+
+/* Declined: the approver's reason (red). */
+.note--declined {
+    background-color: var(--color-error-bg);
+    border-color: var(--color-red);
+}
+
+.note--declined .note__title {
+    color: var(--color-red);
+}
+
+/* Completed: the user's reason for closing (grey). */
+.note--completed {
+    background-color: var(--color-page);
+    border-color: var(--color-text-secondary);
+}
+
+.note--completed .note__title {
+    color: var(--color-text-secondary);
+}
+
+
+/* ==========================================================================
+   Meta list (Date Submitted / Access Duration / Access Ends)
+   ========================================================================== */
+
+.meta-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-divider);
+}
+
+.meta-list__item {
+    flex: 1 1 160px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.meta-list__term {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-small);
+}
+
+.meta-list__value {
+    font-weight: 600;
+}
+
+
+/* ==========================================================================
+   Data Needed / Reason for Request
+   ========================================================================== */
+
+.detail-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.detail-section__heading {
+    font-size: var(--font-size-body);
+    font-weight: 600;
+}
+
+/* Keeps the user's line breaks and wraps long words so nothing overflows the card. */
+.detail-section__body {
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+
+/* ==========================================================================
+   Data Access card (Approved requests only): API endpoint and API token
+   ========================================================================== */
+
+.data-access-card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 32px 40px;
+    line-height: 1.5;
+}
+
+.data-access-card__heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--font-size-heading);
+    font-weight: 700;
+    line-height: normal;
+}
+
+.data-access-card__icon {
+    flex-shrink: 0;
+    display: block;
+}
+
+/* "Loading your API access…" */
+.data-access-card__message {
+    color: var(--color-text-secondary);
+}
+
+.data-access-card__fields {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* A label, then a light blue box with a value and its buttons (copy, show/hide). */
+.copy-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.copy-field__label {
+    font-size: var(--font-size-small);
+    font-weight: 600;
+    line-height: normal;
+}
+
+.copy-field__box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background-color: var(--color-id-box);
+    border-radius: var(--radius-control);
+}
+
+/* The endpoint or token itself, in a monospace font so every character is easy to tell apart. */
+.copy-field__value {
+    flex: 1;
+    min-width: 0;
+    color: var(--color-navy);
+    font-family: "Roboto Mono", ui-monospace, Consolas, monospace;
+    font-size: 15px;
+    line-height: normal;
+    overflow-wrap: anywhere;
+}
+
+.copy-field__help {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-small);
+    line-height: normal;
+}
+
+/* Small icon-only button (Copy), the same as the copy button on the Request Data confirmation. */
+.icon-button {
+    flex-shrink: 0;
+    display: block;
+    padding: 2px;
+    background: none;
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.icon-button img {
+    display: block;
+}
+
+/* Small text button with an icon (Show / Hide). */
+.text-button {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 4px;
+    background: none;
+    border: 0;
+    border-radius: 4px;
+    color: var(--color-navy);
+    font-size: var(--font-size-small);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.icon-button:hover,
+.text-button:hover {
+    background-color: var(--color-id-box-pressed);
+}
+
+.icon-button:focus-visible,
+.text-button:focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+}
+
+/* Small dark "Copied" tip above the box's top-right corner; fades in and out. */
+.copied-tip {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    right: 0;
+    padding: 4px 10px;
+    background-color: var(--color-text);
+    border-radius: var(--radius-control);
+    color: var(--color-white);
+    font-size: var(--font-size-small);
+    line-height: normal;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.15s;
+    pointer-events: none;
+}
+
+.copied-tip.is-visible {
+    opacity: 1;
+}
+
+
+/* ==========================================================================
+   Phones (720px wide or less)
+   ========================================================================== */
+
+@media (max-width: 720px) {
+    .details-card,
+    .status-card,
+    .data-access-card {
+        padding: 24px 16px;
+    }
+
+    /* Smaller text so a whole token fits on about two lines. */
+    .copy-field__value {
+        font-size: 13px;
+    }
+}

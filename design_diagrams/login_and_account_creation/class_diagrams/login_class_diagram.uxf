@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<diagram program="umlet" version="15.0.0">
+  <zoom_level>10</zoom_level>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>450</x>
+      <y>460</y>
+      <w>130</w>
+      <h>180</h>
+    </coordinates>
+    <panel_attributes>User
+--
+-username
+-password
+-fname
+-lname
+-email
+-phone_number
+-company
+-role</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>890</x>
+      <y>480</y>
+      <w>130</w>
+      <h>180</h>
+    </coordinates>
+    <panel_attributes>Administrator
+--
+-username
+-password
+-fname
+-lname
+-email
+-phone_number</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>630</x>
+      <y>550</y>
+      <w>130</w>
+      <h>180</h>
+    </coordinates>
+    <panel_attributes>User
+--
+-username
+-password
+-fname
+-lname
+-email
+-phone_number
+-company
+-role</panel_attributes>
+    <additional_attributes/>
+  </element>
+</diagram>

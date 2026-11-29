@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<diagram program="umlet" version="15.0.0">
+  <help_text/>
+  <zoom_level>10</zoom_level>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>280</x>
+      <y>330</y>
+      <w>240</w>
+      <h>180</h>
+    </coordinates>
+    <panel_attributes>User
+--
+-username
+-password
+--
++login()
++logout()
++viewAccountDetails()
++viewNotifications()
++submitDataRequest()
++viewDataRequests()
++viewDataAccess()</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>160</x>
+      <y>540</y>
+      <w>160</w>
+      <h>130</h>
+    </coordinates>
+    <panel_attributes>LoginRequest
+--
+-username
+-password
+--
++Login()
++CreateNewAccount()
++ResetPassword()
++LogAttempt()</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>230</x>
+      <y>500</y>
+      <w>190</w>
+      <h>60</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;&gt;&gt;</panel_attributes>
+    <additional_attributes>170.0;10.0;170.0;20.0;10.0;20.0;10.0;40.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>230</x>
+      <y>660</y>
+      <w>40</w>
+      <h>120</h>
+    </coordinates>
+    <panel_attributes>lt=-
+m1=1
+m2=1</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;100.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>130</x>
+      <y>760</y>
+      <w>220</w>
+      <h>90</h>
+    </coordinates>
+    <panel_attributes>LoginValidation
+--
+-username
+-password
+--
++validate(username, password)</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>740</x>
+      <y>330</y>
+      <w>170</w>
+      <h>120</h>
+    </coordinates>
+    <panel_attributes>AccountDetails
+--
+-username
+-password
+--
++getAccountDetails()
++displayAccountDetails()
++updateAccountDetails()</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>740</x>
+      <y>460</y>
+      <w>170</w>
+      <h>150</h>
+    </coordinates>
+    <panel_attributes>Notifications
+--
+-username
+-password
+--
++getNotifications()
++displayNotifications()
++expandNotification()
++collapseNotification()
++deleteNotification</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>490</x>
+      <y>770</y>
+      <w>170</w>
+      <h>230</h>
+    </coordinates>
+    <panel_attributes>UserDB
+--
+-username
+-password
+-fname
+-lname
+-emailaddress
+-phonenumber
+-address
+-company
+-affiliation
+-role
+-permissions
+--
++updateEntry()</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>340</x>
+      <y>780</y>
+      <w>170</w>
+      <h>40</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;&gt;&gt;
+requests</panel_attributes>
+    <additional_attributes>10.0;20.0;150.0;20.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>510</x>
+      <y>370</y>
+      <w>250</w>
+      <h>30</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;&gt;&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;230.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>650</x>
+      <y>370</y>
+      <w>660</w>
+      <h>490</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;&gt;&gt;
+requests</panel_attributes>
+    <additional_attributes>260.0;10.0;590.0;10.0;590.0;470.0;10.0;470.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>510</x>
+      <y>390</y>
+      <w>250</w>
+      <h>140</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;&gt;&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;210.0;10.0;210.0;120.0;230.0;120.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>900</x>
+      <y>500</y>
+      <w>330</w>
+      <h>490</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;&gt;&gt;
+requests</panel_attributes>
+    <additional_attributes>10.0;10.0;260.0;10.0;260.0;470.0;20.0;470.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>750</x>
+      <y>880</y>
+      <w>170</w>
+      <h>120</h>
+    </coordinates>
+    <panel_attributes>NotificationsDB
+--
+-username
+-title
+-date
+-message
+--
++updateEntry()</panel_attributes>
+    <additional_attributes/>
+  </element>
+</diagram>

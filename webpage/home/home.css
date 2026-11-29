@@ -1,0 +1,415 @@
+/*
+ * home.css
+ * Styles used only by the Home page: the welcome, the three action cards, and the overview
+ * (Your Requests at a Glance, Recent Requests and Needs Your Attention).
+ * Shared pieces (header, buttons, alerts, badges, toast) live in ../requests/shared/css/common.css.
+ */
+
+
+/* ==========================================================================
+   Page layout: one centered column, 992px wide
+   ========================================================================== */
+
+.home {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    max-width: 992px;
+    margin: 0 auto;
+}
+
+.home__welcome {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+}
+
+/* The title's usual bottom margin is replaced by the gap above. */
+.home__title {
+    margin-bottom: 0;
+}
+
+.home__subtitle {
+    color: var(--color-text-secondary);
+}
+
+.home__overview {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+}
+
+/* The "couldn't load" alert with its Try Again button. */
+.home__alert {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.home__alert .alert {
+    align-self: stretch;
+}
+
+
+/* ==========================================================================
+   Action cards (Request Data, View Requests, My Account)
+   ========================================================================== */
+
+.action-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.action-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 32px;
+}
+
+/* Light blue circle behind the card's icon. */
+.action-card__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background-color: var(--color-id-box);
+    border-radius: 50%;
+}
+
+.action-card__icon img {
+    display: block;
+}
+
+.action-card__title {
+    font-size: var(--font-size-heading);
+    font-weight: 700;
+}
+
+/* Grows to fill the card, so the three buttons line up at the bottom. */
+.action-card__text {
+    flex: 1;
+    color: var(--color-text-secondary);
+    line-height: 1.5;
+}
+
+
+/* ==========================================================================
+   Shared section heading: a title on the left, a short note on the right
+   ========================================================================== */
+
+.section-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 16px;
+}
+
+.section-top__title {
+    font-size: var(--font-size-heading);
+    font-weight: 700;
+}
+
+.section-top__note {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-small);
+}
+
+/* Underlined text link with a small arrow, used for row actions (View Details, See Reason). */
+.text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--color-navy);
+    font-size: var(--font-size-small);
+    font-weight: 600;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+}
+
+.text-link img {
+    display: block;
+}
+
+.text-link:focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+
+/* ==========================================================================
+   Your Requests at a Glance
+   ========================================================================== */
+
+.glance-card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 28px 32px;
+}
+
+.status-counts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Each count is a link to View Requests filtered to that status. */
+.status-count {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 16px 20px;
+    background-color: var(--color-table-header);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-control);
+    color: inherit;
+    text-decoration: none;
+}
+
+.status-count:hover {
+    border-color: var(--color-navy);
+}
+
+.status-count:focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+}
+
+.status-count__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    align-self: stretch;
+}
+
+.status-count__number {
+    color: var(--color-navy);
+    font-size: var(--font-size-title);
+    font-weight: 700;
+}
+
+
+/* ==========================================================================
+   Lower row: Recent Requests (wide) and Needs Your Attention (340px)
+   ========================================================================== */
+
+/* minmax(0, 1fr) lets the wide column shrink below its one-line text, so it never overflows. */
+.home__lower {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
+}
+
+/* Recent Requests */
+
+.recent-card {
+    display: flex;
+    flex-direction: column;
+    padding: 28px 0 20px;
+}
+
+.recent-card__top {
+    padding: 0 32px 16px;
+}
+
+/* Grows so the View All Requests button sits at the bottom of the card. */
+.recent-list {
+    flex: 1;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.recent-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 32px;
+    border-top: 1px solid var(--color-divider);
+}
+
+.recent-item__info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.recent-item__rid {
+    color: var(--color-navy);
+    font-weight: 600;
+}
+
+/* One line only; long text ends in "…" (the full text is in the title tooltip). */
+.recent-item__data {
+    overflow: hidden;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-small);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.recent-item__date {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+.recent-card__message,
+.recent-card__empty {
+    flex: 1;
+    padding: 24px 32px;
+    border-top: 1px solid var(--color-divider);
+    color: var(--color-text-secondary);
+}
+
+.recent-card__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.recent-card__footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 16px 32px 0;
+    border-top: 1px solid var(--color-divider);
+}
+
+/* Needs Your Attention */
+
+.attention-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 28px 32px;
+}
+
+.attention-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.attention-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 0;
+    border-top: 1px solid var(--color-divider);
+}
+
+.attention-item:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.attention-item:last-child {
+    padding-bottom: 0;
+}
+
+.attention-item__icon {
+    flex-shrink: 0;
+    display: block;
+}
+
+.attention-item__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: var(--font-size-small);
+}
+
+.attention-item__title {
+    font-weight: 600;
+}
+
+.attention-item__text {
+    color: var(--color-text-secondary);
+    line-height: 1.4;
+}
+
+/* Title colors for the three kinds of item. */
+.attention-item--expiring .attention-item__title {
+    color: var(--color-success);
+}
+
+.attention-item--declined .attention-item__title {
+    color: var(--color-red);
+}
+
+.attention-item--waiting .attention-item__title {
+    color: var(--color-navy);
+}
+
+.attention-card__message {
+    color: var(--color-text-secondary);
+}
+
+
+/* ==========================================================================
+   Phones (720px wide or less): everything stacks in one column
+   ========================================================================== */
+
+@media (max-width: 720px) {
+    .home,
+    .home__overview {
+        gap: 24px;
+    }
+
+    .action-cards,
+    .home__lower {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .action-card {
+        padding: 24px;
+    }
+
+    .status-counts {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .glance-card,
+    .attention-card {
+        padding: 24px 16px;
+    }
+
+    .recent-card {
+        padding: 24px 0 16px;
+    }
+
+    .recent-card__top,
+    .recent-item,
+    .recent-card__message,
+    .recent-card__empty,
+    .recent-card__footer {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    /* The badge and View Details move under the request's text. */
+    .recent-item {
+        flex-wrap: wrap;
+    }
+
+    .recent-item__info {
+        flex-basis: 100%;
+    }
+}
