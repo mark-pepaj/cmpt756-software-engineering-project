@@ -7,7 +7,7 @@
  *   View Requests sequence (getRequests, plus filterRequests for Completed ones):
  *     Your Requests at a Glance  how many requests have each status.
  *     Recent Requests            the three newest requests, each with View Details.
- *     Needs Your Attention       access ending soon, recent declines, and requests
+ *     Needs Your Attention       recent decisions, access ending soon, and requests
  *                                waiting for review.
  * - Manage Account is a placeholder until the account management page exists.
  *
@@ -34,7 +34,7 @@
 
     // How recent something must be to appear under Needs Your Attention.
     const EXPIRING_SOON_DAYS = 30;     // Approved requests whose access ends within this many days
-    const RECENT_DECLINE_DAYS = 30;    // Declined requests submitted within this many days
+    const RECENT_DECISION_DAYS = 30;
     const RECENT_WAITING_DAYS = 14;    // Submitted requests submitted within this many days
 
     const TOAST_DURATION_MS = 2500;
@@ -42,8 +42,9 @@
 
     const CHEVRON_ICON_URL = "../requests/shared/icons/chevron-right-icon.svg";
 
-    // The three kinds of Needs Your Attention item: CSS modifier and icon for each.
+    // CSS modifier and icon for each kind of Needs Your Attention item.
     const ATTENTION_KIND = Object.freeze({
+        APPROVED: { className: "approved", iconUrl: "../requests/shared/icons/success-icon.svg" },
         EXPIRING: { className: "expiring", iconUrl: "../requests/shared/icons/clock-icon.svg" },
         DECLINED: { className: "declined", iconUrl: "../requests/shared/icons/error-icon.svg" },
         WAITING: { className: "waiting", iconUrl: "../requests/shared/icons/hourglass-icon.svg" },
@@ -254,13 +255,30 @@
     // Needs Your Attention
     // =====================================================================
 
-    // Picks the items that need the user's attention, most urgent kind first:
-    // access ending soon, then recent declines, then requests waiting for review.
     function findAttentionItems(allRequests) {
+        const decisions = allRequests
+            .filter((request) => request.notification &&
+                request.notification.status === request.status &&
+                getDaysAgo(dateUtils.toIsoDate(new Date(request.notification.date))) <= RECENT_DECISION_DAYS)
+            .sort((first, second) => second.notification.date.localeCompare(first.notification.date))
+            .map((request) => {
+                const approved = request.status === REQUEST_STATUS.APPROVED;
+                return {
+                    kind: approved ? ATTENTION_KIND.APPROVED : ATTENTION_KIND.DECLINED,
+                    title: `${request.rid} was ${approved ? "approved" : "declined"}`,
+                    text: approved
+                        ? `Approved access ends ${dateUtils.formatDate(request.accessEndDate)}.`
+                        : "The approver left a reason.",
+                    actionLabel: approved ? "View API Token" : "See Reason",
+                    rid: request.rid,
+                };
+            });
+        const notified = new Set(decisions.map(({ rid }) => rid));
+
         const expiring = allRequests
             .filter((request) => {
                 const daysLeft = requestHelpers.getDaysLeft(request);
-                return daysLeft !== null && daysLeft <= EXPIRING_SOON_DAYS;
+                return !notified.has(request.rid) && daysLeft !== null && daysLeft <= EXPIRING_SOON_DAYS;
             })
             .map((request) => {
                 const daysLeft = requestHelpers.getDaysLeft(request);
@@ -276,7 +294,8 @@
             });
 
         const declined = allRequests
-            .filter((request) => request.status === REQUEST_STATUS.DECLINED && getDaysAgo(request.date) <= RECENT_DECLINE_DAYS)
+            .filter((request) => !notified.has(request.rid) && request.status === REQUEST_STATUS.DECLINED &&
+                getDaysAgo(request.date) <= RECENT_DECISION_DAYS)
             .map((request) => ({
                 kind: ATTENTION_KIND.DECLINED,
                 title: `${request.rid} was declined`,
@@ -295,7 +314,7 @@
                 rid: request.rid,
             }));
 
-        return expiring.concat(declined, waiting).slice(0, MAX_ATTENTION_ITEMS);
+        return decisions.concat(expiring, declined, waiting).slice(0, MAX_ATTENTION_ITEMS);
     }
 
     function renderAttentionItems(allRequests) {

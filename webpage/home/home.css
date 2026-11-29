@@ -343,7 +343,7 @@
     line-height: 1.4;
 }
 
-/* Title colors for the three kinds of item. */
+.attention-item--approved .attention-item__title,
 .attention-item--expiring .attention-item__title {
     color: var(--color-success);
 }

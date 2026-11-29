@@ -8,7 +8,7 @@
  *
  * Approved requests also get a Data Access card with the API endpoint and API token
  * (viewTokens in the Token Issuance sequence). The requester uses these in their own tools,
- * outside IDeX, to get the data. The token is hidden until the user chooses Show.
+ * or run a scoped GraphQL query from the Data Access card.
  *
  * Needs: data-request.js, request-service.js, demo-panel.js and clipboard.js.
  */
@@ -16,7 +16,7 @@
 (function (window, document) {
     "use strict";
 
-    const { requestService, REQUEST_STATUS, requestHelpers, dateUtils, demoPanel, copyText } = window.idex;
+    const { accessService, requestService, REQUEST_STATUS, requestHelpers, dateUtils, demoPanel, copyText } = window.idex;
 
     // The signed-in user. The request is looked up for this user.
     const currentUserId = requestService.currentUserId;
@@ -58,10 +58,15 @@
     const detailNoteBody = document.getElementById("detail-note-body");
     const detailDate = document.getElementById("detail-date");
     const detailDuration = document.getElementById("detail-duration");
+    const approvedDurationItem = document.getElementById("approved-duration-item");
+    const approvedDuration = document.getElementById("approved-duration");
     const detailAccessEndItem = document.getElementById("detail-access-end-item");
     const detailAccessEnd = document.getElementById("detail-access-end");
     const detailData = document.getElementById("detail-data");
     const detailReason = document.getElementById("detail-reason");
+
+    const approvalDecision = document.getElementById("approval-decision");
+    const decisionExplanation = document.getElementById("decision-explanation");
 
     // Data Access card (Approved requests only)
     const dataAccessCard = document.getElementById("data-access-card");
@@ -78,6 +83,12 @@
     const copyTokenButton = document.getElementById("copy-token-button");
     const tokenCopiedTip = document.getElementById("token-copied-tip");
     const tokenHelp = document.getElementById("token-help");
+    const dataAccessError = document.getElementById("data-access-error");
+    const queryForm = document.getElementById("query-form");
+    const queryEditor = document.getElementById("graphql-query");
+    const queryButton = document.getElementById("run-query-button");
+    const queryStatus = document.getElementById("query-status");
+    const queryResult = document.getElementById("query-result");
 
 
     // =====================================================================
@@ -143,8 +154,15 @@
         detailStatus.textContent = request.status;
         detailDate.textContent = dateUtils.formatDate(request.date);
         detailDuration.textContent = requestHelpers.formatDuration(request.duration);
+        const duration = request.accessGrant?.duration;
+        approvedDurationItem.hidden = !duration;
+        approvedDuration.textContent = duration ? requestHelpers.formatDuration(duration) : "";
         detailData.textContent = request.data;
         detailReason.textContent = request.reason;
+
+        const explanation = request.status === REQUEST_STATUS.APPROVED ? request.decision?.explanation : "";
+        approvalDecision.hidden = !explanation;
+        decisionExplanation.textContent = explanation || "";
 
         renderStatusNote(request);
 
@@ -168,8 +186,12 @@
             const accessEndText = dateUtils.formatDate(request.accessEndDate);
             detailAccessEnd.textContent = accessEndText;
             detailAccessEndItem.hidden = false;
-            showNote("approved", CLOCK_ICON_URL, getDaysLeftTitle(requestHelpers.getDaysLeft(request)),
-                `Your access ends automatically on ${accessEndText}.`);
+            const expired = request.accessGrant?.expiresAt
+                ? Date.parse(request.accessGrant.expiresAt) <= Date.now()
+                : request.accessEndDate < dateUtils.toIsoDate(dateUtils.getToday());
+            showNote("approved", CLOCK_ICON_URL,
+                expired ? "Access expired" : getDaysLeftTitle(requestHelpers.getDaysLeft(request)),
+                expired ? `Your access ended on ${accessEndText}.` : `Your access ends automatically on ${accessEndText}.`);
         } else if (request.status === REQUEST_STATUS.DECLINED && request.declineReason) {
             showNote("declined", ERROR_ICON_URL, "Reason for decline", request.declineReason);
         } else if (request.status === REQUEST_STATUS.COMPLETED && request.closeReason) {
@@ -202,6 +224,7 @@
      * @param {boolean} [options.shouldShowRetry]  Show the Try Again button.
      */
     function showStatus({ message, alertTitle, alertBody, shouldShowRetry }) {
+        ++latestTokenLoadNumber;
         detailsCard.hidden = true;
         dataAccessCard.hidden = true;
         statusCard.hidden = false;
@@ -229,6 +252,11 @@
         dataAccessMessage.hidden = false;
         dataAccessAlert.hidden = true;
         dataAccessFields.hidden = true;
+        queryForm.hidden = true;
+        queryButton.disabled = false;
+        queryStatus.textContent = "";
+        queryResult.textContent = "";
+        queryResult.hidden = true;
 
         requestService.viewTokens(currentUserId, rid)
             .then((access) => {
@@ -236,17 +264,19 @@
                     renderDataAccess(access);
                 }
             })
-            .catch(() => {
-                // error(invalidAccess): the token can't be shown.
+            .catch((error) => {
                 if (loadNumber === latestTokenLoadNumber) {
                     dataAccessMessage.hidden = true;
+                    dataAccessError.textContent = error.message === "invalidAccess" || error.status === 403
+                        ? "Access has expired or is unavailable for this request."
+                        : "Try again, or contact an admin if it keeps happening.";
                     dataAccessAlert.hidden = false;
                 }
             });
     }
 
     // Fills in the endpoint and the (hidden) token.
-    function renderDataAccess({ endpoint, token, accessEndDate }) {
+    function renderDataAccess({ endpoint, token, accessEndDate, query }) {
         apiEndpoint = endpoint;
         apiToken = token;
 
@@ -258,6 +288,37 @@
 
         dataAccessMessage.hidden = true;
         dataAccessFields.hidden = false;
+        queryForm.hidden = !query;
+        queryEditor.value = query || "";
+    }
+
+    async function runQuery(event) {
+        event.preventDefault();
+        const loadNumber = latestTokenLoadNumber;
+        queryButton.disabled = true;
+        queryStatus.textContent = "Running query…";
+        queryResult.hidden = true;
+        try {
+            const result = await accessService.queryData(apiEndpoint, apiToken, queryEditor.value);
+            if (loadNumber !== latestTokenLoadNumber) return;
+
+            const errorCode = result.errors?.[0]?.extensions?.code;
+            if (errorCode === "INVALID_TOKEN") {
+                queryStatus.textContent = "This token is invalid or has expired.";
+            } else if (errorCode === "INVALID_ACCESS") {
+                queryStatus.textContent = "This query requests data outside the approved scope.";
+            } else {
+                queryStatus.textContent = result.errors?.length ? "The query returned errors." : "Query completed.";
+            }
+            queryResult.textContent = JSON.stringify(result, null, 2);
+            queryResult.hidden = false;
+        } catch {
+            if (loadNumber === latestTokenLoadNumber) {
+                queryStatus.textContent = "We couldn’t reach the GraphQL API. Try again.";
+            }
+        } finally {
+            if (loadNumber === latestTokenLoadNumber) queryButton.disabled = false;
+        }
     }
 
     // "••••••••••••••••3f9a": only the last few characters are visible.
@@ -293,6 +354,7 @@
     // Event listeners and start
     // =====================================================================
 
+    queryForm.addEventListener("submit", runQuery);
     retryButton.addEventListener("click", loadDetails);
     toggleTokenButton.addEventListener("click", () => setTokenShown(!isTokenShown));
     copyEndpointButton.addEventListener("click", () => copyAndShowTip(apiEndpoint, endpointCopiedTip));

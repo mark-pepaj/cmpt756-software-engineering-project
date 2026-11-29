@@ -1,297 +1,145 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>Data Request Approvals</title>
-
-  <link rel="stylesheet" href="request_approval_style.css"
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Request Approvals | IDeX</title>
+    <link rel="stylesheet" href="request_approval_style.css">
+    <script defer src="requests/shared/js/data-request.js"></script>
+    <script defer src="requests/shared/js/access-service.js"></script>
+    <script defer src="requests/shared/js/request-service.js"></script>
+    <script defer src="request_approval.js"></script>
+</head>
 <body>
-  <header>
-    <h1 id="heading">Data Request Approvals</h1>
-  </header>
+    <header>
+        <a class="home-link" href="home/home.html">IDeX Home</a>
+        <h1 id="heading">Data Request Approvals</h1>
+    </header>
 
-  <main class="content">
+    <main class="content">
+        <aside class="request-panel" aria-label="Incoming data requests">
+            <h2>Incoming Requests</h2>
+            <div class="request-filters">
+                <label for="status-filter">Request status</label>
+                <select id="status-filter">
+                    <option value="Submitted">Pending</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Declined">Declined</option>
+                    <option value="Completed">Completed</option>
+                    <option value="">All requests</option>
+                </select>
+            </div>
+            <p id="list-message" class="list-message" role="status">Loading requests…</p>
+            <button type="button" id="retry-list" class="btn secondary list-retry" hidden>Retry</button>
+            <div id="request-list"></div>
+        </aside>
 
-    <aside class="request-panel" aria-label="Data requests">
-      <h2>Data Requests</h2>
+        <section class="review-panel" aria-label="Data request review">
+            <p id="selection-message" role="status">Select an incoming request to review its details.</p>
+            <button type="button" id="retry-details" class="btn secondary" hidden>Retry request details</button>
+            <form id="review-form" hidden novalidate>
+                <div class="request-heading">
+                    <div>
+                        <h2 id="request-title"></h2>
+                        <p id="request-date"></p>
+                    </div>
+                    <span id="request-status" class="status"></span>
+                </div>
 
-      <div class="request-filters">
-        <label for="status-filter">Request Status</label>
+                <fieldset class="form-section">
+                    <legend>Request Details</legend>
+                    <dl class="request-facts">
+                        <div>
+                            <dt>Requester</dt>
+                            <dd id="requester"></dd>
+                        </div>
+                        <div>
+                            <dt>Requested duration</dt>
+                            <dd id="requested-duration"></dd>
+                        </div>
+                        <div class="wide">
+                            <dt>Specific data needed</dt>
+                            <dd id="requested-data"></dd>
+                        </div>
+                        <div class="wide">
+                            <dt>Reason for request</dt>
+                            <dd id="request-reason"></dd>
+                        </div>
+                    </dl>
+                </fieldset>
 
-        <select id="status-filter" name="status-filter">
-          <option value="pending">Pending</option>
-          <option value="approved">Approved</option>
-          <option value="denied">Denied</option>
-          <option value="canceled">Canceled</option>
-          <option value="all">All Requests</option>
-        </select>
-      </div>
+                <fieldset class="form-section">
+                    <legend>Personally Identifiable Information (PII)</legend>
+                    <div class="input-box">
+                        <p id="pii-result"></p>
+                        <div id="pii-controls">
+                            <label for="pii-status">PII determination</label>
+                            <select id="pii-status">
+                                <option value="">Select a determination</option>
+                                <option value="none">No PII in approved data</option>
+                                <option value="excluded">PII identified and excluded from the scope</option>
+                                <option value="authorized">PII identified and authorized for the scope</option>
+                            </select>
+                            <label id="pii-confirmation" class="checkbox-label" hidden>
+                                <input id="pii-confirmed" type="checkbox">
+                                I verified the approved PII scope and handling requirements.
+                            </label>
+                        </div>
+                    </div>
+                </fieldset>
 
-      <div id="request-list">
-        <button
-          type="button"
-          class="request-item selected"
-          data-request-id="014"
-          aria-pressed="true"
-        >
-          <span class="request-title">Request #014</span>
-          <span>Jordan Reed</span>
-          <span>Aviation Parking Database</span>
-          <span>Submitted: November 2, 2026</span>
-          <span class="status">Pending</span>
-        </button>
+                <fieldset id="decision-summary" class="form-section" hidden>
+                    <legend>Recorded Decision</legend>
+                    <dl id="decision-facts" class="request-facts"></dl>
+                </fieldset>
 
-        <button
-          type="button"
-          class="request-item"
-          data-request-id="013"
-          aria-pressed="false"
-        >
-          <span class="request-title">Request #013</span>
-          <span>Casey Morgan</span>
-          <span>Terminal Asset Database</span>
-          <span>Submitted: November 1, 2026</span>
-          <span class="status">Pending</span>
-        </button>
-
-        <button
-          type="button"
-          class="request-item"
-          data-request-id="012"
-          aria-pressed="false"
-        >
-          <span class="request-title">Request #012</span>
-          <span>Taylor Bennett</span>
-          <span>Aviation Parking Database</span>
-          <span>Submitted: October 31, 2026</span>
-          <span class="status">Pending</span>
-        </button>
-      </div>
-    </aside>
-
-    <form id="review-form" aria-label="Data request review">
-      <div class="request-heading">
-        <div>
-          <h2 id="request-title">Request #014</h2>
-          <p id="request-date">Submitted: November 2, 2026</p>
-        </div>
-
-        <span id="request-status" class="status">Pending</span>
-      </div>
-
-      <fieldset class="form-section">
-        <legend>Requester Info</legend>
-
-        <div class="form-row">
-          <div class="input-box">
-            <label for="requester-name">Name</label>
-            <input
-              id="requester-name"
-              name="requester-name"
-              type="text"
-              value="Jordan Reed"
-              readonly
-            >
-          </div>
-
-          <div class="input-box">
-            <label for="email">Email</label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              value="jordan.reed@example.com"
-              readonly
-            >
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="input-box">
-            <label for="organization">Organization</label>
-            <input
-              id="organization"
-              name="organization"
-              type="text"
-              value="Example Mobility Services"
-              readonly
-            >
-          </div>
-
-          <div class="input-box">
-            <label for="role">Role</label>
-            <input
-              id="role"
-              name="role"
-              type="text"
-              value="External Vendor"
-              readonly
-            >
-          </div>
-        </div>
-      </fieldset>
-
-      <fieldset class="form-section">
-        <legend>Data Request</legend>
-
-        <div class="form-row">
-          <div class="input-box">
-            <label for="database">Requested Database</label>
-            <input
-              id="database"
-              name="database"
-              type="text"
-              value="Aviation Parking Database"
-              readonly
-            >
-          </div>
-
-          <div class="input-box">
-            <label for="requested-duration">Requested Duration</label>
-            <input
-              id="requested-duration"
-              name="requested-duration"
-              type="text"
-              value="2 weeks"
-              readonly
-            >
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="input-box">
-            <label for="requested-data">Specific Data Needed</label>
-            <textarea
-              id="requested-data"
-              name="requested-data"
-              readonly
-            >JFK parking lot occupancy, including lot ID, timestamp, occupied spaces, and total spaces.</textarea>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="input-box">
-            <label for="request-reason">Reason for Request</label>
-            <textarea
-              id="request-reason"
-              name="request-reason"
-              readonly
-            >Evaluate parking utilization and identify peak periods for a capacity planning project.</textarea>
-          </div>
-        </div>
-      </fieldset>
-
-      <fieldset class="form-section">
-        <legend>Approved Access</legend>
-
-        <div class="form-row">
-          <div class="input-box">
-            <label for="approved-dataset">Dataset</label>
-
-            <select id="approved-dataset" name="approved-dataset">
-              <option value="">Select a dataset</option>
-              <option value="parking-occupancy" selected>
-                Parking Occupancy
-              </option>
-              <option value="parking-transactions">
-                Parking Transactions
-              </option>
-            </select>
-          </div>
-
-          <div class="input-box">
-            <label for="airport">Airport Restriction</label>
-
-            <select id="airport" name="airport">
-              <option value="JFK" selected>JFK</option>
-              <option value="LGA">LaGuardia</option>
-              <option value="EWR">Newark Liberty</option>
-              <option value="SWF">Stewart</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="input-box">
-            <label for="approved-fields">Permitted Fields</label>
-            <textarea
-              id="approved-fields"
-              name="approved-fields"
-            >lot_id, timestamp, occupied_spaces, total_spaces</textarea>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="input-box">
-            <label for="approved-duration">Approved Duration</label>
-            <input
-              id="approved-duration"
-              name="approved-duration"
-              type="number"
-              min="1"
-              step="1"
-              value="2"
-            >
-          </div>
-
-          <div class="input-box">
-            <label for="duration-unit">Duration Unit</label>
-
-            <select id="duration-unit" name="duration-unit">
-              <option value="days">Days</option>
-              <option value="weeks" selected>Weeks</option>
-              <option value="months">Months</option>
-            </select>
-          </div>
-        </div>
-
-        <p class="help-text">
-          Approved access is limited to the specified dataset,
-          fields, airport, and duration.
-        </p>
-      </fieldset>
-
-      <fieldset class="form-section">
-        <legend>Administrative Review</legend>
-
-        <div class="input-box">
-          <label for="review-notes">Review Notes / Decision Reason</label>
-
-          <textarea
-            id="review-notes"
-            name="review-notes"
-            placeholder="Enter review notes or explain why the request is denied."
-          ></textarea>
-        </div>
-      </fieldset>
-
-      <p
-        id="review-feedback"
-        class="review-feedback"
-        role="status"
-        aria-live="polite"
-      ></p>
-
-      <div class="buttons">
-        <button type="button" id="home-button" class="btn secondary">
-          Home
-        </button>
-
-        <div class="decision-buttons">
-          <button type="button" id="deny-request" class="btn secondary">
-            Deny
-          </button>
-
-          <button type="button" id="approve-request" class="btn">
-            Approve
-          </button>
-        </div>
-      </div>
-    </form>
-
-  </main>
+                <fieldset id="decision-controls" class="form-section" hidden>
+                    <legend>Administrative Review</legend>
+                    <div class="input-box">
+                        <label for="decision">Decision</label>
+                        <select id="decision" required>
+                            <option value="">Select approval or denial</option>
+                            <option value="Approved">Approve and grant access</option>
+                            <option value="Declined">Deny access</option>
+                        </select>
+                    </div>
+                    <div id="approval-scope" hidden>
+                        <div class="form-row">
+                            <div class="input-box">
+                                <label for="approved-dataset">Approved dataset</label>
+                                <select id="approved-dataset"></select>
+                            </div>
+                        </div>
+                        <fieldset id="approved-fields" class="approved-fields">
+                            <legend>Permitted fields</legend>
+                            <div id="field-choices"></div>
+                        </fieldset>
+                        <div class="form-row">
+                            <div class="input-box">
+                                <label for="approved-duration">Approved duration</label>
+                                <input id="approved-duration" type="number" min="1" step="1">
+                            </div>
+                            <div class="input-box">
+                                <label for="duration-unit">Duration unit</label>
+                                <select id="duration-unit">
+                                    <option value="days">Days</option>
+                                    <option value="weeks">Weeks</option>
+                                    <option value="months">Months</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="explanation-control" class="input-box" hidden>
+                        <label for="review-notes">Decision explanation</label>
+                        <textarea id="review-notes" required></textarea>
+                    </div>
+                    <div id="submit-control" class="input-box" hidden>
+                        <button type="submit" id="submit-decision" class="btn">Record decision</button>
+                    </div>
+                </fieldset>
+            </form>
+            <p id="review-feedback" class="review-feedback" role="status"></p>
+        </section>
+    </main>
 </body>
 </html>

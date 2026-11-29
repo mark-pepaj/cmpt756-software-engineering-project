@@ -25,6 +25,7 @@
 
         <!-- Shared scripts first (order matters), then this page's script -->
         <script src="../shared/js/data-request.js" defer></script>
+        <script src="../shared/js/access-service.js" defer></script>
         <script src="../shared/js/request-service.js" defer></script>
         <script src="../shared/js/demo-panel.js" defer></script>
         <script src="../shared/js/clipboard.js" defer></script>
@@ -99,8 +100,12 @@
                             <dd class="meta-list__value" id="detail-date"></dd>
                         </div>
                         <div class="meta-list__item">
-                            <dt class="meta-list__term">Access Duration</dt>
+                            <dt class="meta-list__term">Requested Duration</dt>
                             <dd class="meta-list__value" id="detail-duration"></dd>
+                        </div>
+                        <div class="meta-list__item" id="approved-duration-item" hidden>
+                            <dt class="meta-list__term">Approved Duration</dt>
+                            <dd class="meta-list__value" id="approved-duration"></dd>
                         </div>
                         <div class="meta-list__item" id="detail-access-end-item" hidden>
                             <dt class="meta-list__term">Access Ends</dt>
@@ -116,6 +121,10 @@
                     <section class="detail-section" aria-labelledby="reason-heading">
                         <h3 class="detail-section__heading" id="reason-heading">Reason for Request</h3>
                         <p class="detail-section__body" id="detail-reason"></p>
+                    </section>
+                    <section class="detail-section" id="approval-decision" aria-labelledby="decision-heading" hidden>
+                        <h3 class="detail-section__heading" id="decision-heading">Approval Decision</h3>
+                        <p class="detail-section__body" id="decision-explanation"></p>
                     </section>
                 </section>
 
@@ -137,7 +146,7 @@
                         <img class="alert__icon" src="../shared/icons/error-icon.svg" alt="" width="20" height="20">
                         <div class="alert__text">
                             <p class="alert__title">We couldn’t show this token.</p>
-                            <p class="alert__body">Try again, or contact an admin if it keeps happening.</p>
+                            <p class="alert__body" id="data-access-error">Try again, or contact an admin if it keeps happening.</p>
                         </div>
                     </div>
 
@@ -171,6 +180,14 @@
                             <p class="copy-field__help" id="token-help"></p>
                         </div>
                     </div>
+                    <form class="query-form" id="query-form" hidden>
+                        <label class="copy-field__label" for="graphql-query">GraphQL query</label>
+                        <textarea class="query-editor" id="graphql-query" rows="7" required
+                            spellcheck="false" autocapitalize="off"></textarea>
+                        <button class="btn btn--primary" id="run-query-button" type="submit">Run query</button>
+                        <p id="query-status" role="status"></p>
+                        <pre class="query-result" id="query-result" aria-label="GraphQL result" tabindex="0" hidden></pre>
+                    </form>
                 </section>
             </div>
         </main>

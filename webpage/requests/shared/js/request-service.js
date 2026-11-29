@@ -19,6 +19,7 @@
     // Until login is connected, every page acts as this one signed-in user.
     const CURRENT_USER_ID = "U-1001";
     const CURRENT_USER_FIRST_NAME = "Frankie The Dumbass";
+    const DEMO_APPROVER_ID = "A-1001";
 
     // Placeholder address of the GraphQL API that approved requesters call from their own tools.
     // The backend team will provide the real one.
@@ -237,6 +238,50 @@
         return "REQ-" + String(highestNumber + 1).padStart(4, "0");
     }
 
+    function authorizeApprover(uid) {
+        if (uid !== DEMO_APPROVER_ID) {
+            throw new Error("You need a data approver account to review incoming requests.");
+        }
+    }
+
+    function containsPotentialPii(request) {
+        return /\b(?:pii|personal(?:ly identifiable)?|names?|e[- ]?mails?|phone|addresses?|salary|salaries|passport|ssn|contact|payment|license plates?)\b/i.test(request.data);
+    }
+
+    function findPendingReview(requests, rid) {
+        const request = requests.find((row) => row.rid === rid);
+        if (!request) {
+            throw new Error("This request could not be found.");
+        }
+        if (request.status !== REQUEST_STATUS.SUBMITTED) {
+            const error = new Error("This request has already been decided or closed.");
+            error.code = "ALREADY_DECIDED";
+            throw error;
+        }
+        return request;
+    }
+
+    function getReviewExpiry({ amount, unit }, now) {
+        if (!Number.isSafeInteger(amount) || amount < 1 || !["days", "weeks", "months"].includes(unit)) {
+            throw new Error("Enter a positive whole-number duration.");
+        }
+        const expiry = new Date(now);
+        if (unit === "months") {
+            const day = expiry.getDate();
+            expiry.setDate(1);
+            expiry.setMonth(expiry.getMonth() + amount + 1, 0);
+            expiry.setDate(Math.min(day, expiry.getDate()));
+        } else {
+            expiry.setDate(expiry.getDate() + amount * (unit === "weeks" ? 7 : 1));
+        }
+        if (!Number.isFinite(expiry.getTime()) || expiry.getFullYear() > 9999) {
+            throw new Error("Enter a shorter duration.");
+        }
+        return expiry;
+    }
+
+    const pendingDecisions = new Set();
+
 
     // ---------------------------------------------------------------------
     // The functions the pages call (available as window.idex.requestService).
@@ -248,6 +293,7 @@
         // and first name (for the welcome on the Home page).
         currentUserId: CURRENT_USER_ID,
         currentUserFirstName: CURRENT_USER_FIRST_NAME,
+        demoApproverId: DEMO_APPROVER_ID,
 
         /**
          * Request Data sequence: saveRequest(UID, data, reason, duration).
@@ -268,6 +314,109 @@
                 });
                 saveRequestTable(requests);
                 return rid;
+            });
+        },
+
+        viewIncomingRequests(uid) {
+            return simulateServerCall((settings) => {
+                authorizeApprover(uid);
+                return settings.simulateNoRequests ? [] : loadRequestTable()
+                    .map(({ rid, uid, data, date, status }) => ({ rid, uid, data, date, status }))
+                    .sort(compareNewestFirst);
+            });
+        },
+
+        viewReviewDetails(uid, rid) {
+            return simulateServerCall((settings) => {
+                authorizeApprover(uid);
+                const request = !settings.simulateNoRequests && loadRequestTable().find((row) => row.rid === rid);
+                if (!request) {
+                    throw new Error("This request could not be found.");
+                }
+                return { ...copyRequest(request), containsPii: containsPotentialPii(request) };
+            });
+        },
+
+        recordDecision(uid, rid, decision) {
+            return simulateServerCall(async () => {
+                authorizeApprover(uid);
+                if (pendingDecisions.has(rid)) {
+                    throw new Error("A decision is already being recorded for this request.");
+                }
+                pendingDecisions.add(rid);
+                try {
+                    let requests = loadRequestTable();
+                    let request = findPendingReview(requests, rid);
+                    const { status, piiStatus, piiConfirmed, scope, duration } = decision;
+                    const explanation = decision.explanation.trim();
+                    if (!explanation) {
+                        throw new Error("Enter a decision explanation.");
+                    }
+                    if (![REQUEST_STATUS.APPROVED, REQUEST_STATUS.DECLINED].includes(status)) {
+                        throw new Error("Select approval or denial.");
+                    }
+
+                    const now = new Date();
+                    let accessGrant;
+                    let accessEndDate;
+                    if (status === REQUEST_STATUS.APPROVED) {
+                        const piiFlagged = containsPotentialPii(request);
+                        if (!["none", "excluded", "authorized"].includes(piiStatus)
+                            || (piiFlagged && piiStatus === "none")
+                            || (piiStatus === "authorized" && !piiConfirmed)) {
+                            throw new Error("Resolve the PII requirement before approving this request.");
+                        }
+
+                        const expiry = getReviewExpiry(duration, now);
+                        const expiresAt = expiry.toISOString();
+                        const access = idex.accessService;
+                        const catalog = await access.getCatalog();
+                        const dataset = catalog.datasets.find((item) => item.id === scope.dataset);
+                        const fields = new Set(scope.fields);
+                        if (!dataset || !fields.size || [...fields].some((id) => !dataset.fields.find((field) => field.id === id))) {
+                            throw new Error("Select a dataset and at least one valid permitted field.");
+                        }
+                        const allowPii = piiStatus === "authorized";
+                        if (!allowPii && dataset.fields.some((field) => field.pii && fields.has(field.id))) {
+                            throw new Error("Remove the PII fields from the scope or authorize their inclusion.");
+                        }
+
+                        const approvedScope = { dataset: dataset.id, fields: [...fields] };
+                        const grant = catalog.live
+                            ? await access.issueAccess({ uid: request.uid, rid, expiresAt, scope: approvedScope, allowPii })
+                            : null;
+                        try {
+                            requests = loadRequestTable();
+                            request = findPendingReview(requests, rid);
+                        } catch (error) {
+                            if (grant) {
+                                await access.revokeAccess(request.uid, rid, grant.grantId);
+                            }
+                            throw error;
+                        }
+                        accessGrant = { scope: approvedScope, duration, grantId: grant?.grantId, expiresAt, allowPii };
+                        accessEndDate = dateUtils.toIsoDate(expiry);
+                    }
+
+                    request.status = status;
+                    request.decision = {
+                        explanation,
+                        approverId: uid,
+                        piiStatus: accessGrant ? piiStatus : "not-released",
+                        date: now.toISOString(),
+                    };
+                    request.notification = { uid: request.uid, rid, status, date: now.toISOString() };
+                    if (accessGrant) {
+                        request.accessGrant = accessGrant;
+                        request.accessEndDate = accessEndDate;
+                    } else {
+                        request.declineReason = explanation;
+                    }
+                    saveRequestTable(requests);
+                    return copyRequest(request);
+                } finally {
+                    pendingDecisions.delete(rid);
+                }
             });
         },
 
@@ -338,34 +487,55 @@
          * Marks the request Completed, saves the reason and resolves to the updated request.
          */
         closeRequest(uid, rid, reason) {
-            return simulateServerCall(() => {
-                const requests = loadRequestTable();
-                const row = requests.find((item) => item.uid === uid && item.rid === rid);
+            return simulateServerCall(async () => {
+                const row = loadRequestTable().find((item) => item.uid === uid && item.rid === rid);
                 if (!row || !requestHelpers.canBeClosed(row)) {
                     throw new Error("Request cannot be closed");
                 }
-                row.status = REQUEST_STATUS.COMPLETED;
-                row.closeReason = reason;
-                delete row.accessEndDate;
+                if (row.status === REQUEST_STATUS.APPROVED && (row.accessGrant?.grantId || !row.accessGrant)) {
+                    try {
+                        await idex.accessService.revokeAccess(uid, rid, row.accessGrant?.grantId);
+                    } catch (error) {
+                        // Static-server demos and grants lost on server restart have no live token to revoke.
+                        if (error.status !== 404 && (row.accessGrant || error.status !== 501)) throw error;
+                    }
+                }
+                const requests = loadRequestTable();
+                const current = requests.find((item) => item.uid === uid && item.rid === rid);
+                if (!current || !requestHelpers.canBeClosed(current)) {
+                    throw new Error("Request cannot be closed");
+                }
+                current.status = REQUEST_STATUS.COMPLETED;
+                current.closeReason = reason;
+                delete current.accessEndDate;
                 saveRequestTable(requests);
-                return copyRequest(row);
+                return copyRequest(current);
             });
         },
 
         /**
          * Token Issuance sequence: viewTokens(UID, RID) → display(token), or error(invalidAccess).
-         * Only an Approved request has an API token. Resolves to { endpoint, token, accessEndDate },
-         * or fails when the user isn't allowed to see a token for this request.
+         * An approved request must belong to the requester and have a live grant.
          */
         viewTokens(uid, rid) {
-            return simulateServerCall((settings) => {
-                const request = findUserRequests(uid, settings).find((item) => item.rid === rid);
-                if (!request || request.status !== REQUEST_STATUS.APPROVED) {
+            return simulateServerCall(async (settings) => {
+                const request = findUserRequests(uid, settings).find((item) => item.rid.toLowerCase() === rid.toLowerCase());
+                if (!request || request.status !== REQUEST_STATUS.APPROVED || (
+                    request.accessGrant?.expiresAt && Date.parse(request.accessGrant.expiresAt) <= Date.now()
+                ) || (!request.accessGrant && request.accessEndDate < dateUtils.toIsoDate(dateUtils.getToday()))) {
                     throw new Error("invalidAccess");
+                }
+                if (request.accessGrant?.grantId || !request.accessGrant) {
+                    try {
+                        const access = await idex.accessService.viewAccess(uid, request.rid, request.accessGrant?.grantId);
+                        return { ...access, accessEndDate: request.accessEndDate };
+                    } catch (error) {
+                        if (request.accessGrant?.grantId || error.status !== 404) throw error;
+                    }
                 }
                 return {
                     endpoint: API_ENDPOINT,
-                    token: createSampleToken(rid),
+                    token: createSampleToken(request.rid),
                     accessEndDate: request.accessEndDate,
                 };
             });

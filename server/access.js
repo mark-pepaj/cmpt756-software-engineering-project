@@ -1,0 +1,213 @@
+const { randomBytes, randomUUID, createHash } = require("node:crypto");
+const { buildSchema, execute, GraphQLError, parse, validate, getOperationAST } = require("graphql");
+
+const catalog = require("../webpage/requests/shared/data/access-catalog.json");
+const organizationData = require("./organization-data.json");
+
+const datasets = new Map(catalog.datasets.map((dataset) => [dataset.id, dataset]));
+const schema = buildSchema(`
+    schema { query: Query }
+    type Query {
+        ${catalog.datasets.map(({ id }) => `${id}: [${id}Row!]!`).join("\n")}
+    }
+    ${catalog.datasets.map(({ id, fields }) => `
+        type ${id}Row {
+            ${fields.map((field) => `${field.id}: ${field.type}!`).join("\n")}
+        }
+    `).join("\n")}
+`);
+
+function tokenFingerprint(token) {
+    return createHash("sha256").update(token).digest("hex");
+}
+
+function accessError(message, status = 400) {
+    return Object.assign(new Error(message), { status });
+}
+
+function createAccessService(now = Date.now) {
+    const grants = new Map();
+    const tokenRecords = new Map();
+    const sampleGrants = new Map();
+
+    function issueAccess({ uid, rid, expiresAt, scope, allowPii }) {
+        const dataset = datasets.get(scope?.dataset);
+        const fields = new Set(Array.isArray(scope?.fields) ? scope.fields : []);
+        const expiration = Date.parse(expiresAt);
+        if (typeof uid !== "string" || !uid || typeof rid !== "string" || !rid ||
+            typeof expiresAt !== "string" || !Number.isFinite(expiration) || expiration <= now() ||
+            typeof allowPii !== "boolean" || !dataset || !Array.isArray(scope.fields) || !fields.size) {
+            throw accessError("A requester, request, approved scope and future expiration are required.");
+        }
+        for (const fieldId of fields) {
+            const field = dataset.fields.find(({ id }) => id === fieldId);
+            if (!field || (field.pii && !allowPii)) {
+                throw accessError("The approved scope contains a field without permission.");
+            }
+        }
+
+        const grantId = randomUUID();
+        const token = randomBytes(32).toString("base64url");
+        const grant = {
+            grantId, token, uid, rid, expiration, allowPii, dataset: dataset.id, fields,
+            expiresAt: new Date(expiration).toISOString(), status: "active",
+            query: `query ApprovedData {\n  ${dataset.id} {\n    ${[...fields].join("\n    ")}\n  }\n}`,
+        };
+        grants.set(grantId, grant);
+        tokenRecords.set(tokenFingerprint(token), { grantId, status: "active" });
+        return describeGrant(grant);
+    }
+
+    function describeGrant({ grantId, token, expiresAt, query }) {
+        return { grantId, token, expiresAt, query };
+    }
+
+    function deactivate(grant, status) {
+        grant.status = status;
+        tokenRecords.get(tokenFingerprint(grant.token)).status = status;
+    }
+
+    function expireAccess(currentTime = now()) {
+        for (const grant of grants.values()) {
+            if (grant.status === "active" && grant.expiration <= currentTime) {
+                deactivate(grant, "expired");
+            }
+        }
+    }
+
+    function findOwnedGrant(uid, rid, grantId) {
+        const grant = grants.get(grantId);
+        if (!grant || grant.uid !== uid || grant.rid !== rid) {
+            throw accessError("invalid_access", 403);
+        }
+        return grant;
+    }
+
+    function viewAccess(uid, rid, grantId) {
+        expireAccess();
+        const grant = findOwnedGrant(uid, rid, grantId);
+        if (grant.status !== "active") {
+            throw accessError("invalid_access", 403);
+        }
+        return describeGrant(grant);
+    }
+
+    function revokeAccess(uid, rid, grantId) {
+        if (!grants.has(grantId)) {
+            throw accessError("Grant not found.", 404);
+        }
+        const grant = findOwnedGrant(uid, rid, grantId);
+        deactivate(grant, "revoked");
+    }
+
+    function viewSampleAccess(uid, rid) {
+        const samples = {
+            "REQ-0417": { dataset: "supportTickets", days: 27 },
+            "REQ-0362": { dataset: "warehouseInventory", days: 50 },
+            "REQ-0331": { dataset: "productReturns", days: 112 },
+        };
+        const sample = Object.hasOwn(samples, rid) && samples[rid];
+        if (uid !== "U-1001" || !sample) {
+            throw accessError("invalid_access", 403);
+        }
+        if (!sampleGrants.has(rid)) {
+            const expiration = new Date(now());
+            expiration.setDate(expiration.getDate() + sample.days + 1);
+            expiration.setHours(0, 0, 0, 0);
+            const scope = {
+                dataset: sample.dataset,
+                fields: datasets.get(sample.dataset).fields.filter((field) => !field.pii).map(({ id }) => id),
+            };
+            const { grantId } = issueAccess({ uid, rid, scope, expiresAt: expiration.toISOString(), allowPii: false });
+            sampleGrants.set(rid, grantId);
+        }
+        return viewAccess(uid, rid, sampleGrants.get(rid));
+    }
+
+    function validateToken(authorization) {
+        const token = /^Bearer ([A-Za-z0-9_-]+)$/i.exec(authorization ?? "")?.[1];
+        const record = token && tokenRecords.get(tokenFingerprint(token));
+        const grant = record && grants.get(record.grantId);
+        if (!grant || record.status !== "active" || grant.status !== "active") {
+            return null;
+        }
+        if (grant.expiration <= now()) {
+            deactivate(grant, "expired");
+            return null;
+        }
+        return grant;
+    }
+
+    function authorizeAccess(grant, document, operation) {
+        // Check field names, not aliases. Walk fragments (including on the query root)
+        // and check even conditional selections before giving the resolver any data.
+        const fragments = new Map(document.definitions.filter(({ kind }) => kind === "FragmentDefinition")
+            .map((fragment) => [fragment.name.value, fragment.selectionSet]));
+        const checkedFragments = new Set();
+
+        function allows(selectionSet, parent) {
+            return selectionSet.selections.every((selection) => {
+                if (selection.kind === "FragmentSpread") {
+                    const key = `${parent}:${selection.name.value}`;
+                    if (checkedFragments.has(key)) return true;
+                    checkedFragments.add(key);
+                    return allows(fragments.get(selection.name.value), parent);
+                }
+                if (selection.kind === "InlineFragment") {
+                    return allows(selection.selectionSet, parent);
+                }
+                const field = selection.name.value;
+                if (field === "__typename") return true;
+                if (parent === "root") {
+                    return field === grant.dataset && allows(selection.selectionSet, "row");
+                }
+                return grant.fields.has(field);
+            });
+        }
+
+        return allows(operation.selectionSet, "root");
+    }
+
+    function queryData(authorization, { query, operationName, variables }) {
+        const grant = validateToken(authorization);
+        if (!grant) {
+            return { errors: [new GraphQLError("invalid_token", { extensions: { code: "INVALID_TOKEN" } })] };
+        }
+        if (typeof query !== "string" || (operationName != null && typeof operationName !== "string") ||
+            (variables != null && (typeof variables !== "object" || Array.isArray(variables)))) {
+            return { errors: [new GraphQLError("Expected a GraphQL query and optional operationName and variables.")] };
+        }
+
+        let document;
+        try {
+            document = parse(query, { maxTokens: 750 });
+        } catch (error) {
+            return { errors: [error] };
+        }
+        const errors = validate(schema, document);
+        if (errors.length) return { errors };
+        const operation = getOperationAST(document, operationName);
+        if (!operation) {
+            return { errors: [new GraphQLError("Select one GraphQL operation with operationName.")] };
+        }
+        if (!authorizeAccess(grant, document, operation)) {
+            return { errors: [new GraphQLError("invalid_access", { extensions: { code: "INVALID_ACCESS" } })] };
+        }
+
+        // Only expose fields in the grant to GraphQL, even after validating the selection.
+        const rows = organizationData[grant.dataset].map((row) =>
+            Object.fromEntries([...grant.fields].map((field) => [field, row[field]]))
+        );
+        return execute({
+            schema, document, operationName, variableValues: variables,
+            rootValue: { [grant.dataset]: rows },
+        });
+    }
+
+    return { issueAccess, viewAccess, viewSampleAccess, revokeAccess, revokeSampleAccess(uid, rid) {
+        const grantId = sampleGrants.get(rid);
+        if (grantId) revokeAccess(uid, rid, grantId);
+    }, expireAccess, queryData };
+}
+
+module.exports = { createAccessService };

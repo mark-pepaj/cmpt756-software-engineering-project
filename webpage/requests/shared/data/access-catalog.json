@@ -1,0 +1,66 @@
+{
+    "datasets": [
+        {
+            "id": "regionalOrders", "label": "Regional order totals",
+            "fields": [
+                { "id": "month", "label": "Month", "type": "String" },
+                { "id": "region", "label": "Region", "type": "String" },
+                { "id": "category", "label": "Product category", "type": "String" },
+                { "id": "revenue", "label": "Revenue", "type": "Float" }
+            ]
+        },
+        {
+            "id": "supportTickets", "label": "Weekly support ticket counts",
+            "fields": [
+                { "id": "week", "label": "Week", "type": "String" },
+                { "id": "product", "label": "Product", "type": "String" },
+                { "id": "count", "label": "Tickets", "type": "Int" }
+            ]
+        },
+        {
+            "id": "warehouseInventory", "label": "Warehouse inventory",
+            "fields": [
+                { "id": "sku", "label": "SKU", "type": "String" },
+                { "id": "location", "label": "Location", "type": "String" },
+                { "id": "date", "label": "Date", "type": "String" },
+                { "id": "quantity", "label": "Quantity", "type": "Int" }
+            ]
+        },
+        {
+            "id": "productReturns", "label": "Product returns",
+            "fields": [
+                { "id": "productLine", "label": "Product line", "type": "String" },
+                { "id": "reason", "label": "Return reason", "type": "String" },
+                { "id": "refund", "label": "Refund amount", "type": "Float" },
+                { "id": "date", "label": "Return date", "type": "String" }
+            ]
+        },
+        {
+            "id": "websiteTraffic", "label": "Website sessions and sign-ups",
+            "fields": [
+                { "id": "date", "label": "Date", "type": "String" },
+                { "id": "source", "label": "Traffic source", "type": "String" },
+                { "id": "sessions", "label": "Sessions", "type": "Int" },
+                { "id": "signUps", "label": "Sign-ups", "type": "Int" }
+            ]
+        },
+        {
+            "id": "deliveryTimes", "label": "Delivery times",
+            "fields": [
+                { "id": "carrier", "label": "Carrier", "type": "String" },
+                { "id": "region", "label": "Region", "type": "String" },
+                { "id": "averageDays", "label": "Average days", "type": "Float" }
+            ]
+        },
+        {
+            "id": "customerAccounts", "label": "Customer accounts",
+            "fields": [
+                { "id": "createdOn", "label": "Account creation date", "type": "String" },
+                { "id": "region", "label": "Region", "type": "String" },
+                { "id": "name", "label": "Customer name", "type": "String", "pii": true },
+                { "id": "email", "label": "Customer email", "type": "String", "pii": true },
+                { "id": "phone", "label": "Customer phone", "type": "String", "pii": true }
+            ]
+        }
+    ]
+}
