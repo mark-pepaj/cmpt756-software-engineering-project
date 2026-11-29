@@ -4,8 +4,8 @@
   <element>
     <id>UMLClass</id>
     <coordinates>
-      <x>70</x>
-      <y>210</y>
+      <x>370</x>
+      <y>100</y>
       <w>210</w>
       <h>70</h>
     </coordinates>
@@ -18,8 +18,8 @@ Data Exchchange
   <element>
     <id>UMLClass</id>
     <coordinates>
-      <x>380</x>
-      <y>210</y>
+      <x>150</x>
+      <y>240</y>
       <w>210</w>
       <h>70</h>
     </coordinates>
@@ -30,14 +30,38 @@ Database System
     <additional_attributes/>
   </element>
   <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>590</x>
+      <y>240</y>
+      <w>210</w>
+      <h>70</h>
+    </coordinates>
+    <panel_attributes>&lt;&lt;system&gt;&gt;
+Cloud Platform 
+to host web server</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
     <id>Relation</id>
     <coordinates>
-      <x>270</x>
-      <y>220</y>
-      <w>130</w>
-      <h>40</h>
+      <x>510</x>
+      <y>160</y>
+      <w>100</w>
+      <h>130</h>
     </coordinates>
     <panel_attributes/>
-    <additional_attributes>10.0;20.0;110.0;20.0</additional_attributes>
+    <additional_attributes>10.0;10.0;10.0;110.0;80.0;110.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>350</x>
+      <y>160</y>
+      <w>110</w>
+      <h>130</h>
+    </coordinates>
+    <panel_attributes/>
+    <additional_attributes>90.0;10.0;90.0;110.0;10.0;110.0</additional_attributes>
   </element>
 </diagram>

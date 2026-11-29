@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<diagram program="umlet" version="15.1">
+  <zoom_level>7</zoom_level>
+  <element>
+    <id>UMLState</id>
+    <coordinates>
+      <x>392</x>
+      <y>21</y>
+      <w>147</w>
+      <h>77</h>
+    </coordinates>
+    <panel_attributes>Token Issued
+--
+Do: Notify Requester
+Do: Update Requester display
+
+
+halign=center
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>455</x>
+      <y>91</y>
+      <w>154</w>
+      <h>84</h>
+    </coordinates>
+    <panel_attributes>Requester Calls GraphQL API
+lt=-&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;100.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>399</x>
+      <y>399</y>
+      <w>112</w>
+      <h>126</h>
+    </coordinates>
+    <panel_attributes>Token Invalid
+lt=-&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;90.0;160.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLState</id>
+    <coordinates>
+      <x>392</x>
+      <y>511</y>
+      <w>147</w>
+      <h>98</h>
+    </coordinates>
+    <panel_attributes>Token Invalid
+--
+Do: Reject Query
+Do: Notify Requester
+Do: Update Requester Page 
+
+halign=center
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>455</x>
+      <y>602</y>
+      <w>21</w>
+      <h>70</h>
+    </coordinates>
+    <panel_attributes>
+lt=-&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;80.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLSpecialState</id>
+    <coordinates>
+      <x>455</x>
+      <y>658</y>
+      <w>14</w>
+      <h>14</h>
+    </coordinates>
+    <panel_attributes>type=final</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>245</x>
+      <y>399</y>
+      <w>112</w>
+      <h>126</h>
+    </coordinates>
+    <panel_attributes>Token Valid
+lt=-&gt;</panel_attributes>
+    <additional_attributes>110.0;10.0;10.0;160.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLState</id>
+    <coordinates>
+      <x>182</x>
+      <y>511</y>
+      <w>154</w>
+      <h>98</h>
+    </coordinates>
+    <panel_attributes>Token Valid
+--
+Do: Execute Query
+Do: Return Data
+Do: Update Requester Page 
+
+
+halign=center
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>245</x>
+      <y>602</y>
+      <w>21</w>
+      <h>70</h>
+    </coordinates>
+    <panel_attributes>
+lt=-&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;80.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLSpecialState</id>
+    <coordinates>
+      <x>245</x>
+      <y>658</y>
+      <w>14</w>
+      <h>14</h>
+    </coordinates>
+    <panel_attributes>type=final</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLState</id>
+    <coordinates>
+      <x>392</x>
+      <y>161</y>
+      <w>147</w>
+      <h>77</h>
+    </coordinates>
+    <panel_attributes>GraphQL API Called
+--
+Do: Authorize User
+
+
+halign=center
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>357</x>
+      <y>231</y>
+      <w>105</w>
+      <h>91</h>
+    </coordinates>
+    <panel_attributes>Authorized
+lt=-&gt;</panel_attributes>
+    <additional_attributes>110.0;10.0;10.0;110.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLState</id>
+    <coordinates>
+      <x>287</x>
+      <y>308</y>
+      <w>154</w>
+      <h>98</h>
+    </coordinates>
+    <panel_attributes>Authorized User Called API
+--
+Do: Validate Token
+
+
+halign=center
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>490</x>
+      <y>231</y>
+      <w>112</w>
+      <h>98</h>
+    </coordinates>
+    <panel_attributes>Unuthorized
+lt=-&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;100.0;120.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLState</id>
+    <coordinates>
+      <x>497</x>
+      <y>315</y>
+      <w>147</w>
+      <h>77</h>
+    </coordinates>
+    <panel_attributes>Unauthorized User Called API
+--
+Do: Throw Error
+
+
+halign=center
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>560</x>
+      <y>385</y>
+      <w>21</w>
+      <h>63</h>
+    </coordinates>
+    <panel_attributes>
+lt=-&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;70.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLSpecialState</id>
+    <coordinates>
+      <x>560</x>
+      <y>434</y>
+      <w>14</w>
+      <h>14</h>
+    </coordinates>
+    <panel_attributes>type=final</panel_attributes>
+    <additional_attributes/>
+  </element>
+</diagram>

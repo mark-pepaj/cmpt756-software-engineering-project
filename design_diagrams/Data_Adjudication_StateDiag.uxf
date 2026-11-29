@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<diagram program="umlet" version="15.1">
+  <zoom_level>7</zoom_level>
+  <element>
+    <id>UMLSpecialState</id>
+    <coordinates>
+      <x>182</x>
+      <y>105</y>
+      <w>14</w>
+      <h>14</h>
+    </coordinates>
+    <panel_attributes>type=initial</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>189</x>
+      <y>105</y>
+      <w>63</w>
+      <h>21</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;70.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>357</x>
+      <y>98</y>
+      <w>161</w>
+      <h>28</h>
+    </coordinates>
+    <panel_attributes>Approver Selects Request
+lt=-&gt;</panel_attributes>
+    <additional_attributes>10.0;20.0;210.0;20.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLState</id>
+    <coordinates>
+      <x>504</x>
+      <y>77</y>
+      <w>147</w>
+      <h>70</h>
+    </coordinates>
+    <panel_attributes>Request Selected
+--
+Do: Display details 
+for that request
+halign=center</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLState</id>
+    <coordinates>
+      <x>238</x>
+      <y>77</y>
+      <w>126</w>
+      <h>77</h>
+    </coordinates>
+    <panel_attributes>Waiting
+--
+Do: Display 
+Incoming Requests
+halign=center
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>567</x>
+      <y>140</y>
+      <w>105</w>
+      <h>70</h>
+    </coordinates>
+    <panel_attributes>Approver seclects 
+"make decision"
+lt=-&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;80.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLState</id>
+    <coordinates>
+      <x>490</x>
+      <y>196</y>
+      <w>175</w>
+      <h>70</h>
+    </coordinates>
+    <panel_attributes>Decision Made
+--
+Do: Display Form
+halign=center</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>448</x>
+      <y>259</y>
+      <w>84</w>
+      <h>70</h>
+    </coordinates>
+    <panel_attributes>Approves
+lt=-&gt;</panel_attributes>
+    <additional_attributes>100.0;10.0;10.0;80.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>623</x>
+      <y>259</y>
+      <w>77</w>
+      <h>70</h>
+    </coordinates>
+    <panel_attributes>Denies
+lt=-&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;90.0;80.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLState</id>
+    <coordinates>
+      <x>399</x>
+      <y>315</y>
+      <w>126</w>
+      <h>77</h>
+    </coordinates>
+    <panel_attributes>Approved
+--
+Do: Generate Token
+Do: Notify Requester
+Do: Record Decision
+valign=top
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>455</x>
+      <y>385</y>
+      <w>98</w>
+      <h>84</h>
+    </coordinates>
+    <panel_attributes>Token Generated
+lt=-&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;100.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLState</id>
+    <coordinates>
+      <x>392</x>
+      <y>455</y>
+      <w>154</w>
+      <h>77</h>
+    </coordinates>
+    <panel_attributes>Token Generated
+--
+Do: Issue Token to Requester
+
+valign=center
+valign=top
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLState</id>
+    <coordinates>
+      <x>630</x>
+      <y>315</y>
+      <w>126</w>
+      <h>77</h>
+    </coordinates>
+    <panel_attributes>Denied
+--
+Do: Notify Requester
+Do: Record Decision
+valign=top
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLSpecialState</id>
+    <coordinates>
+      <x>455</x>
+      <y>588</y>
+      <w>14</w>
+      <h>14</h>
+    </coordinates>
+    <panel_attributes>type=final</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>455</x>
+      <y>525</y>
+      <w>21</w>
+      <h>77</h>
+    </coordinates>
+    <panel_attributes>
+lt=-&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;90.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLSpecialState</id>
+    <coordinates>
+      <x>686</x>
+      <y>448</y>
+      <w>14</w>
+      <h>14</h>
+    </coordinates>
+    <panel_attributes>type=final</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>686</x>
+      <y>385</y>
+      <w>21</w>
+      <h>77</h>
+    </coordinates>
+    <panel_attributes>
+lt=-&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;90.0</additional_attributes>
+  </element>
+</diagram>
