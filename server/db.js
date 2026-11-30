@@ -16,7 +16,7 @@ async function findUserByEmail(email) {
          FROM users WHERE lower(email) = lower($1) LIMIT 2`,
         [email],
     );
-    // users.email has no unique constraint, so refuse to guess between duplicates.
+    // users_email_unique (on lower(email)) should prevent duplicates; if one slips in, refuse to guess.
     return rows.length === 1 ? rows[0] : null;
 }
 

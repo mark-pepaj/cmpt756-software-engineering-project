@@ -18,7 +18,6 @@
 
     // Until login is connected, every page acts as this one signed-in user.
     const CURRENT_USER_ID = "U-1001";
-    const CURRENT_USER_FIRST_NAME = "Frankie The Dumbass";
     const DEMO_APPROVER_ID = "A-1001";
 
     // Placeholder address of the GraphQL API that approved requesters call from their own tools.
@@ -295,7 +294,6 @@
         // The signed-in user's ID (for the pages to pass into the functions below)
         // and first name (for the welcome on the Home page).
         currentUserId: CURRENT_USER_ID,
-        currentUserFirstName: CURRENT_USER_FIRST_NAME,
         demoApproverId: DEMO_APPROVER_ID,
 
         /**

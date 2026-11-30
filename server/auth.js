@@ -38,9 +38,8 @@ function validateSignup(input, today) {
     if (!parsed || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== dateOfBirth) {
         throw authError("Enter your date of birth.", 400);
     }
-    if (dateOfBirth < "1900-01-01" || dateOfBirth >= today) {
-        throw authError("Enter a date of birth in the past.", 400);
-    }
+    if (dateOfBirth < "1900-01-01") throw authError("Enter a date of birth in 1900 or later.", 400);
+    if (dateOfBirth >= today) throw authError("Enter a date of birth in the past.", 400);
 
     const phoneNumber = requiredText(input.phoneNumber, "phone number", 20);
     if (!phonePattern.test(phoneNumber) || phoneNumber.replace(/\D/g, "").length < 7) {
@@ -54,7 +53,8 @@ function validateSignup(input, today) {
     const department = requiredText(input.department, "department");
 
     const { password } = input;
-    if (typeof password !== "string" || password.length < minPasswordLength) {
+    if (typeof password !== "string" || !password.trim()) throw authError("Enter a password.", 400);
+    if (password.length < minPasswordLength) {
         throw authError(`Use a password of at least ${minPasswordLength} characters.`, 400);
     }
     if (password.length > maxPasswordLength) throw authError("That password is too long.", 400);

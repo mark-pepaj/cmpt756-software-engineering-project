@@ -21,7 +21,11 @@
 
     function getCurrentUser() {
         currentUser ??= window.fetch("/auth/me", { cache: "no-store" })
-            .then(async (response) => (response.ok ? (await response.json()).user : null))
+            .then(async (response) => {
+                // Read the body even on a 401 so the browser can finish the request.
+                const body = await response.json().catch(() => null);
+                return response.ok ? body?.user ?? null : null;
+            })
             .catch(() => null);
         return currentUser;
     }

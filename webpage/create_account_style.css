@@ -147,13 +147,6 @@ form {
     margin-left: clamp(1rem, 4vw, 3rem);
 }
 
-#phone-number {
-    width: 175px;
-}
-
-#email {
-    width: 175px;
-}
 
 .input-box label {
   color: #203647;
@@ -167,12 +160,14 @@ form {
 
 .hint {
   margin: 0 1em;
+  text-align: center;
   font-size: 14px;
   color: #6b6966;
 }
 
 .form-error {
   align-self: center;
+  outline: none;
   margin: 0;
   color: #950000;
   font-size: 14px;

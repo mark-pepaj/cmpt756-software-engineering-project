@@ -7,6 +7,8 @@
   const password = document.getElementById("password");
   const confirmPassword = document.getElementById("confirm-password");
   const dateOfBirth = document.getElementById("dob");
+  // Same rule the server uses (server/auth.js), so "a@b" is caught before submitting.
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   dateOfBirth.max = new Date().toISOString().slice(0, 10);
 
@@ -24,7 +26,7 @@
         return { field, message: `Enter your ${label.toLowerCase()}.` };
       }
     }
-    if (!form.elements.email.checkValidity()) {
+    if (!emailPattern.test(form.elements.email.value.trim())) {
       return { field: form.elements.email, message: "Enter a valid email address." };
     }
     if (password.value.length < 12) {

@@ -159,6 +159,8 @@ test("signup rejects missing or invalid fields", async () => {
         [{ role: "Admin" }, "Choose a role."],
         [{ department: "" }, "Enter your department."],
         [{ password: "pass123" }, "Use a password of at least 12 characters."],
+        [{ password: " ".repeat(12) }, "Enter a password."],
+        [{ dateOfBirth: "1899-12-31" }, "Enter a date of birth in 1900 or later."],
     ]) {
         await assert.rejects(auth.signup({ ...signupForm, ...change }), { status: 400, message });
     }

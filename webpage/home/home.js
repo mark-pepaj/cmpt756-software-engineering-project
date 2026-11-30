@@ -17,11 +17,11 @@
 (function (window, document) {
     "use strict";
 
-    const { requestService, REQUEST_STATUS, requestHelpers, dateUtils, demoPanel } = window.idex;
+    const { requestService, REQUEST_STATUS, requestHelpers, dateUtils, demoPanel, session } = window.idex;
 
-    // The signed-in user (until login is connected, the fake backend's sample user).
+    // Request data still comes from the fake backend's sample user; the greeting uses the real
+    // signed-in user from the server session.
     const currentUserId = requestService.currentUserId;
-    const currentUserFirstName = requestService.currentUserFirstName;
 
     const DETAILS_PAGE_URL = "../requests/view-requests/request-details.html";
 
@@ -376,7 +376,10 @@
 
     retryButton.addEventListener("click", loadHome);
 
-    welcomeTitle.textContent = currentUserFirstName ? `Welcome back, ${currentUserFirstName}` : "Welcome back";
+    welcomeTitle.textContent = "Welcome back";
+    session.getCurrentUser().then((user) => {
+        if (user?.firstName) welcomeTitle.textContent = `Welcome back, ${user.firstName}`;
+    });
     loadHome();
 
     demoPanel.init({
