@@ -6,7 +6,8 @@
   "name": "idex-prototype",
   "private": true,
   "scripts": {
-    "start": "node server/index.js",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "set-password": "node --env-file-if-exists=.env server/set-password.js",
     "test": "node --test",
     "test:system": "playwright test"
   },
