@@ -11,7 +11,7 @@ const schema = buildSchema(`
     }
     ${catalog.datasets.map(({ id, fields }) => `
         type ${id}Row {
-            ${fields.map((field) => `${field.id}: ${field.type}!`).join("\n")}
+            ${fields.map((field) => `${field.id}: ${field.type}${field.nullable ? "" : "!"}`).join("\n")}
         }
     `).join("\n")}
 `);
@@ -101,9 +101,9 @@ function createAccessService(now = Date.now, readOrganizationData) {
 
     function viewSampleAccess(uid, rid) {
         const samples = {
-            "REQ-0417": { dataset: "supportTickets", days: 27 },
-            "REQ-0362": { dataset: "warehouseInventory", days: 50 },
-            "REQ-0331": { dataset: "productReturns", days: 112 },
+            "REQ-0417": { fields: ["date", "subwaysRidership"], days: 27 },
+            "REQ-0362": { fields: ["date", "busesRidership"], days: 50 },
+            "REQ-0331": { fields: ["date", "lirrRidership", "metroNorthRidership"], days: 112 },
         };
         const sample = Object.hasOwn(samples, rid) && samples[rid];
         if (uid !== "U-1001" || !sample) {
@@ -114,8 +114,8 @@ function createAccessService(now = Date.now, readOrganizationData) {
             expiration.setDate(expiration.getDate() + sample.days + 1);
             expiration.setHours(0, 0, 0, 0);
             const scope = {
-                dataset: sample.dataset,
-                fields: datasets.get(sample.dataset).fields.filter((field) => !field.pii).map(({ id }) => id),
+                dataset: "mtaDailyRidership",
+                fields: sample.fields,
             };
             const { grantId } = issueAccess({ uid, rid, scope, expiresAt: expiration.toISOString(), allowPii: false });
             sampleGrants.set(rid, grantId);

@@ -15,9 +15,13 @@ function createOrganizationReader(database) {
         if (!columns || fields.some((field) => !columns.has(field))) {
             throw new Error("Unknown organization dataset or field.");
         }
-        const projection = fields.map(quoteIdentifier).join(", ") || "1";
+        const projection = fields.map((field) => {
+            const column = quoteIdentifier(field.replace(/[A-Z]/g, (letter) => "_" + letter.toLowerCase()));
+            const expression = field === "date" ? `to_char(${column}, 'YYYY-MM-DD')` : column;
+            return `${expression} AS ${quoteIdentifier(field)}`;
+        }).join(", ") || "1";
         const { rows } = await database.query(
-            `SELECT ${projection} FROM organization_data.${quoteIdentifier(dataset)} ORDER BY id`
+            `SELECT ${projection} FROM public.mta_daily_ridership ORDER BY date`
         );
         return rows;
     };

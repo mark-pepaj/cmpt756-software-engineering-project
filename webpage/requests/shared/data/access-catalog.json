@@ -1,65 +1,24 @@
 {
     "datasets": [
         {
-            "id": "regionalOrders", "label": "Regional order totals",
-            "fields": [
-                { "id": "month", "label": "Month", "type": "String" },
-                { "id": "region", "label": "Region", "type": "String" },
-                { "id": "category", "label": "Product category", "type": "String" },
-                { "id": "revenue", "label": "Revenue", "type": "Float" }
-            ]
-        },
-        {
-            "id": "supportTickets", "label": "Weekly support ticket counts",
-            "fields": [
-                { "id": "week", "label": "Week", "type": "String" },
-                { "id": "product", "label": "Product", "type": "String" },
-                { "id": "count", "label": "Tickets", "type": "Int" }
-            ]
-        },
-        {
-            "id": "warehouseInventory", "label": "Warehouse inventory",
-            "fields": [
-                { "id": "sku", "label": "SKU", "type": "String" },
-                { "id": "location", "label": "Location", "type": "String" },
-                { "id": "date", "label": "Date", "type": "String" },
-                { "id": "quantity", "label": "Quantity", "type": "Int" }
-            ]
-        },
-        {
-            "id": "productReturns", "label": "Product returns",
-            "fields": [
-                { "id": "productLine", "label": "Product line", "type": "String" },
-                { "id": "reason", "label": "Return reason", "type": "String" },
-                { "id": "refund", "label": "Refund amount", "type": "Float" },
-                { "id": "date", "label": "Return date", "type": "String" }
-            ]
-        },
-        {
-            "id": "websiteTraffic", "label": "Website sessions and sign-ups",
+            "id": "mtaDailyRidership",
+            "label": "MTA Daily Ridership",
             "fields": [
                 { "id": "date", "label": "Date", "type": "String" },
-                { "id": "source", "label": "Traffic source", "type": "String" },
-                { "id": "sessions", "label": "Sessions", "type": "Int" },
-                { "id": "signUps", "label": "Sign-ups", "type": "Int" }
-            ]
-        },
-        {
-            "id": "deliveryTimes", "label": "Delivery times",
-            "fields": [
-                { "id": "carrier", "label": "Carrier", "type": "String" },
-                { "id": "region", "label": "Region", "type": "String" },
-                { "id": "averageDays", "label": "Average days", "type": "Float" }
-            ]
-        },
-        {
-            "id": "customerAccounts", "label": "Customer accounts",
-            "fields": [
-                { "id": "createdOn", "label": "Account creation date", "type": "String" },
-                { "id": "region", "label": "Region", "type": "String" },
-                { "id": "name", "label": "Customer name", "type": "String", "pii": true },
-                { "id": "email", "label": "Customer email", "type": "String", "pii": true },
-                { "id": "phone", "label": "Customer phone", "type": "String", "pii": true }
+                { "id": "subwaysRidership", "label": "Subway ridership", "type": "Int", "nullable": true },
+                { "id": "subwaysPctPrepandemic", "label": "Subway ridership (% of pre-pandemic)", "type": "Int", "nullable": true },
+                { "id": "busesRidership", "label": "Bus ridership", "type": "Int", "nullable": true },
+                { "id": "busesPctPrepandemic", "label": "Bus ridership (% of pre-pandemic)", "type": "Int", "nullable": true },
+                { "id": "lirrRidership", "label": "Long Island Rail Road ridership", "type": "Int", "nullable": true },
+                { "id": "lirrPctPrepandemic", "label": "Long Island Rail Road ridership (% of pre-pandemic)", "type": "Int", "nullable": true },
+                { "id": "metroNorthRidership", "label": "Metro-North ridership", "type": "Int", "nullable": true },
+                { "id": "metroNorthPctPrepandemic", "label": "Metro-North ridership (% of pre-pandemic)", "type": "Int", "nullable": true },
+                { "id": "accessARideTrips", "label": "Access-A-Ride trips", "type": "Int", "nullable": true },
+                { "id": "accessARidePctPrepandemic", "label": "Access-A-Ride trips (% of pre-pandemic)", "type": "Int", "nullable": true },
+                { "id": "bridgesTunnelsTraffic", "label": "Bridges and tunnels traffic", "type": "Int", "nullable": true },
+                { "id": "bridgesTunnelsPctPrepandemic", "label": "Bridges and tunnels traffic (% of pre-pandemic)", "type": "Int", "nullable": true },
+                { "id": "sirRidership", "label": "Staten Island Railway ridership", "type": "Int", "nullable": true },
+                { "id": "sirPctPrepandemic", "label": "Staten Island Railway ridership (% of pre-pandemic)", "type": "Int", "nullable": true }
             ]
         }
     ]

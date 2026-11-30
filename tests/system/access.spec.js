@@ -1,7 +1,7 @@
 const { test, expect } = require("@playwright/test");
 
-const allowedQuery = "{ supportTickets { count } }";
-const approvalExplanation = "Aggregate ticket counts are approved for this report.";
+const allowedQuery = "{ mtaDailyRidership { subwaysRidership } }";
+const approvalExplanation = "Daily subway ridership are approved for this report.";
 
 async function submitAndOpenReview(page, requestedData) {
     await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -29,11 +29,11 @@ async function openDecisionFromHome(page, requestId, decision, linkName) {
     await expect(page.locator("#detail-rid")).toHaveText(requestId);
 }
 
-async function approveTicketCounts(page) {
-    const requestId = await submitAndOpenReview(page, "Support ticket counts for the operations report.");
+async function approveSubwayRidership(page) {
+    const requestId = await submitAndOpenReview(page, "Daily subway ridership for the operations report.");
     await page.getByLabel("Decision", { exact: true }).selectOption("Approved");
-    await page.getByLabel("Approved dataset").selectOption("supportTickets");
-    await page.getByLabel("Tickets", { exact: true }).check();
+    await page.getByLabel("Approved dataset").selectOption("mtaDailyRidership");
+    await page.getByLabel("Subway ridership", { exact: true }).check();
     await page.getByLabel("PII determination").selectOption("none");
     await page.getByLabel("Decision explanation").fill(approvalExplanation);
     await page.getByRole("button", { name: "Record decision" }).click();
@@ -53,13 +53,13 @@ async function runQuery(page, query, expectedStatus) {
 }
 
 test("approval grants access to the selected GraphQL field only", async ({ page }) => {
-    await approveTicketCounts(page);
+    await approveSubwayRidership(page);
     await expect(page.locator("#decision-explanation")).toHaveText(approvalExplanation);
 
     const allowed = await runQuery(page, allowedQuery, "Query completed.");
-    expect(allowed).toEqual({ data: { supportTickets: [{ count: 18 }, { count: 9 }] } });
+    expect(allowed).toEqual({ data: { mtaDailyRidership: [{ subwaysRidership: 100 }, { subwaysRidership: 200 }] } });
 
-    const denied = await runQuery(page, "{ supportTickets { count product } }",
+    const denied = await runQuery(page, "{ mtaDailyRidership { subwaysRidership busesRidership } }",
         "This query requests data outside the approved scope.");
     expect(denied.errors[0].extensions.code).toBe("INVALID_ACCESS");
     expect(denied).not.toHaveProperty("data");
@@ -81,7 +81,7 @@ test("requester sees the denial explanation without receiving API access", async
 });
 
 test("closing a request revokes a previously working token", async ({ page, request }) => {
-    const requestId = await approveTicketCounts(page);
+    const requestId = await approveSubwayRidership(page);
     await page.getByRole("button", { name: "Show API token" }).click();
     const token = await page.locator("#token-value").innerText();
     const endpoint = await page.locator("#endpoint-value").innerText();
@@ -96,7 +96,7 @@ test("closing a request revokes a previously working token", async ({ page, requ
     }
 
     const active = await queryWithToken();
-    expect(active.data.supportTickets).not.toHaveLength(0);
+    expect(active.data.mtaDailyRidership).not.toHaveLength(0);
 
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "View Requests" }).click();
     await page.getByRole("button", { name: `${requestId} options` }).click();
