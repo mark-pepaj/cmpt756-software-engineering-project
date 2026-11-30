@@ -2,7 +2,6 @@ const { randomBytes, randomUUID, createHash } = require("node:crypto");
 const { buildSchema, execute, GraphQLError, parse, validate, getOperationAST } = require("graphql");
 
 const catalog = require("../webpage/requests/shared/data/access-catalog.json");
-const organizationData = require("./organization-data.json");
 
 const datasets = new Map(catalog.datasets.map((dataset) => [dataset.id, dataset]));
 const schema = buildSchema(`
@@ -25,7 +24,7 @@ function accessError(message, status = 400) {
     return Object.assign(new Error(message), { status });
 }
 
-function createAccessService(now = Date.now) {
+function createAccessService(now = Date.now, readOrganizationData) {
     const grants = new Map();
     const tokenRecords = new Map();
     const sampleGrants = new Map();
@@ -144,6 +143,7 @@ function createAccessService(now = Date.now) {
         const fragments = new Map(document.definitions.filter(({ kind }) => kind === "FragmentDefinition")
             .map((fragment) => [fragment.name.value, fragment.selectionSet]));
         const checkedFragments = new Set();
+        const fields = new Set();
 
         function allows(selectionSet, parent) {
             return selectionSet.selections.every((selection) => {
@@ -161,11 +161,13 @@ function createAccessService(now = Date.now) {
                 if (parent === "root") {
                     return field === grant.dataset && allows(selection.selectionSet, "row");
                 }
-                return grant.fields.has(field);
+                if (!grant.fields.has(field)) return false;
+                fields.add(field);
+                return true;
             });
         }
 
-        return allows(operation.selectionSet, "root");
+        return allows(operation.selectionSet, "root") ? fields : null;
     }
 
     function queryData(authorization, { query, operationName, variables }) {
@@ -190,17 +192,27 @@ function createAccessService(now = Date.now) {
         if (!operation) {
             return { errors: [new GraphQLError("Select one GraphQL operation with operationName.")] };
         }
-        if (!authorizeAccess(grant, document, operation)) {
+        const fields = authorizeAccess(grant, document, operation);
+        if (!fields) {
             return { errors: [new GraphQLError("invalid_access", { extensions: { code: "INVALID_ACCESS" } })] };
         }
 
-        // Only expose fields in the grant to GraphQL, even after validating the selection.
-        const rows = organizationData[grant.dataset].map((row) =>
-            Object.fromEntries([...grant.fields].map((field) => [field, row[field]]))
-        );
+        let rows;
         return execute({
             schema, document, operationName, variableValues: variables,
-            rootValue: { [grant.dataset]: rows },
+            rootValue: {
+                [grant.dataset]: () => {
+                    rows ??= Promise.resolve().then(() => {
+                        if (!readOrganizationData) throw new Error("Organization database unavailable");
+                        return readOrganizationData(grant.dataset, [...fields]);
+                    }).catch(() => {
+                        throw new GraphQLError("Organization database unavailable.", {
+                            extensions: { code: "ORGANIZATION_DATABASE_UNAVAILABLE" },
+                        });
+                    });
+                    return rows;
+                },
+            },
         });
     }
 

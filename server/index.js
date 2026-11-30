@@ -4,6 +4,7 @@ const { createReadStream } = require("node:fs");
 const { resolve, extname, sep } = require("node:path");
 const { pipeline } = require("node:stream/promises");
 const { createAccessService } = require("./access");
+const { connectOrganizationDatabase, createOrganizationReader } = require("./organization-database");
 const catalog = require("../webpage/requests/shared/data/access-catalog.json");
 
 const siteRoot = resolve(__dirname, "../webpage");
@@ -157,7 +158,12 @@ function createApp(access = createAccessService()) {
 
 if (require.main === module) {
     const port = process.env.PORT || 8000;
-    createApp().listen(port, "127.0.0.1", () => {
+    const database = connectOrganizationDatabase(process.env.ORG_DATABASE_URL);
+    database.on("error", () => console.error("An idle organization database connection failed."));
+    const access = createAccessService(Date.now, createOrganizationReader(database));
+    const server = createApp(access);
+    server.on("close", () => database.end());
+    server.listen(port, "127.0.0.1", () => {
         console.log(`IDeX running at http://127.0.0.1:${port}`);
     });
 }

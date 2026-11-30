@@ -1,6 +1,7 @@
 {
   "dependencies": {
-    "graphql": "16.11.0"
+    "graphql": "16.11.0",
+    "pg": "^8.23.1"
   },
   "name": "idex-prototype",
   "private": true,
