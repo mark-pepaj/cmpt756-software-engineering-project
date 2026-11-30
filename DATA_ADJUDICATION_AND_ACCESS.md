@@ -22,5 +22,6 @@ This branch connects the existing data request flow to approver review and tempo
 
 ## Verification
 
-- Five automated tests cover grant issuance, token ownership, GraphQL scope enforcement, PII restrictions, expiration, and revocation.
-- Chrome verification covered required fields, simulated submission failure, discard, approval, denial, requester notifications, GraphQL queries, and token revocation on request closure.
+- Run `npm ci` and `npm test` for the adjudication and access unit tests and the GraphQL HTTP integration test.
+- Run `npx playwright install chromium` and `npm run test:system` for the browser suite. It starts the local Node server and exercises the approval, denial, and token revocation flows.
+- GitHub Actions runs these checks on pushes and pull requests and retains browser diagnostics on failure.
