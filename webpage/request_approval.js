@@ -120,7 +120,7 @@
         const grant = request.accessGrant;
         if (saved) {
             appendDecisionFact("Recorded by", saved.approverId);
-            appendDecisionFact("Decision date", new Date(saved.date).toLocaleString());
+            if (saved.date) appendDecisionFact("Decision date", new Date(saved.date).toLocaleString());
             const piiDeterminations = {
                 none: "No PII in approved data",
                 excluded: "PII excluded from approved data",
@@ -341,5 +341,12 @@
     datasetSelect.addEventListener("change", renderFields);
     form.addEventListener("submit", submitDecision);
 
-    loadList();
+    const isDemo = new URLSearchParams(window.location.search).get("demo") === "1";
+    window.idex.session.getCurrentUser().then((user) => {
+        if (!user && !isDemo) {
+            window.location.assign("/");
+            return;
+        }
+        loadList();
+    });
 })(window, document);

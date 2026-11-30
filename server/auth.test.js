@@ -157,6 +157,7 @@ test("signup rejects missing or invalid fields", async () => {
         [{ phoneNumber: "call me" }, "Enter a valid phone number."],
         [{ email: "not-an-email" }, "Enter a valid email address."],
         [{ role: "Admin" }, "Choose a role."],
+        [{ role: "Approver" }, "Choose a role."],
         [{ department: "" }, "Enter your department."],
         [{ password: "pass123" }, "Use a password of at least 12 characters."],
         [{ password: " ".repeat(12) }, "Enter a password."],

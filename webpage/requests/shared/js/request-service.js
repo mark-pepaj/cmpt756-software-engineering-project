@@ -232,6 +232,25 @@
     }
 
     // Makes the next ID after the highest one in use, for example REQ-0422 after REQ-0421.
+    function filterRequestRows(allRequests, options) {
+        const searchText = (options.searchRid || "").trim().toLowerCase();
+
+        const matchingRequests = allRequests.filter((request) => {
+            const isStatusMatch = options.statusFilter
+                ? request.status === options.statusFilter
+                : request.status !== REQUEST_STATUS.COMPLETED;
+            const isIdMatch = !searchText || request.rid.toLowerCase().includes(searchText);
+            const isAfterStart = !options.startDate || request.date >= options.startDate;
+            const isBeforeEnd = !options.endDate || request.date <= options.endDate;
+            return isStatusMatch && isIdMatch && isAfterStart && isBeforeEnd;
+        });
+
+        return {
+            requests: matchingRequests.sort(compareNewestFirst),
+            totalCount: allRequests.length,
+        };
+    }
+
     function generateRequestId(requests) {
         const highestNumber = requests.reduce((highest, request) => {
             const number = Number(request.rid.replace(/\D/g, ""));
@@ -438,22 +457,7 @@
         filterRequests(uid, options) {
             return simulateServerCall((settings) => {
                 const allRequests = findUserRequests(uid, settings);
-                const searchText = (options.searchRid || "").trim().toLowerCase();
-
-                const matchingRequests = allRequests.filter((request) => {
-                    const isStatusMatch = options.statusFilter
-                        ? request.status === options.statusFilter
-                        : request.status !== REQUEST_STATUS.COMPLETED;
-                    const isIdMatch = !searchText || request.rid.toLowerCase().includes(searchText);
-                    const isAfterStart = !options.startDate || request.date >= options.startDate;
-                    const isBeforeEnd = !options.endDate || request.date <= options.endDate;
-                    return isStatusMatch && isIdMatch && isAfterStart && isBeforeEnd;
-                });
-
-                return {
-                    requests: matchingRequests.sort(compareNewestFirst),
-                    totalCount: allRequests.length,
-                };
+                return filterRequestRows(allRequests, options);
             });
         },
 
@@ -550,6 +554,60 @@
         updateDemoSettings,
         resetDemoData,
     };
+
+    async function requestApi(path, body) {
+        const options = body === undefined ? {} : {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+        };
+        const response = await window.fetch(path, options);
+        const result = await response.json().catch(() => null);
+        if (!response.ok) {
+            throw Object.assign(new Error(result?.error || "Could not reach the request service."),
+                { status: response.status, code: result?.code });
+        }
+        return result;
+    }
+
+    const pathFor = (rid) => `/api/requests/${encodeURIComponent(rid)}`;
+    const reviewPath = "/api/review/requests";
+    function getReviewPath(rid) {
+        return `${reviewPath}/${encodeURIComponent(rid)}`;
+    }
+
+    const signedInMethods = {
+        saveRequest: async (data, reason, duration) => (await requestApi("/api/requests", { data, reason, duration })).rid,
+        filterRequests: async (options) => filterRequestRows((await requestApi("/api/requests")).requests, options),
+        async getDetails(rid) {
+            try {
+                return await requestApi(pathFor(rid));
+            } catch (error) {
+                if (error.status === 404) return null;
+                throw error;
+            }
+        },
+        async canCloseRequest(rid) {
+            const request = await requestApi(pathFor(rid));
+            return { isAllowed: requestHelpers.canBeClosed(request), status: request.status };
+        },
+        closeRequest: (rid, reason) => requestApi(`${pathFor(rid)}/close`, { reason }),
+        async viewTokens(rid) {
+            const result = await requestApi(`${pathFor(rid)}/token`);
+            return { ...result, endpoint: new URL(result.endpoint, window.location.origin).href };
+        },
+        viewIncomingRequests: async () => (await requestApi(reviewPath)).requests,
+        viewReviewDetails: (rid) => requestApi(getReviewPath(rid)),
+        recordDecision: (rid, decision) => requestApi(`${getReviewPath(rid)}/decision`, decision),
+    };
+
+    for (const [name, signedIn] of Object.entries(signedInMethods)) {
+        const demo = requestService[name];
+        requestService[name] = async (uid, ...args) => {
+            const user = await idex.session?.getCurrentUser();
+            return user ? signedIn(...args) : demo(uid, ...args);
+        };
+    }
 
     idex.requestService = requestService;
 })(window);

@@ -1,0 +1,176 @@
+const { createCipheriv, createDecipheriv, randomBytes } = require("node:crypto");
+const { getPool } = require("./db");
+
+const columns = `request_id, user_id, status, data, reason, duration_amount, duration_unit,
+    date_of_request::text, access_end_date::text, decline_reason, close_reason,
+    assigned_approver_id, api_token`;
+const units = new Set(["days", "weeks", "months"]);
+
+function requestError(status, message, code) {
+    return Object.assign(new Error(message), { status, code });
+}
+
+function text(value, message) {
+    if (typeof value !== "string" || !value.trim()) throw requestError(400, message);
+    return value.trim();
+}
+
+function validDuration(duration) {
+    if (!Number.isInteger(duration?.amount) || duration.amount < 1 || duration.amount > 999 || !units.has(duration.unit)) {
+        throw requestError(400, "Enter a duration between 1 and 999 days, weeks, or months.");
+    }
+    return duration;
+}
+
+function expiresOn({ amount, unit }, now) {
+    const expiry = new Date(now);
+    if (unit === "months") {
+        const day = expiry.getUTCDate();
+        expiry.setUTCDate(1);
+        expiry.setUTCMonth(expiry.getUTCMonth() + amount + 1, 0);
+        expiry.setUTCDate(Math.min(day, expiry.getUTCDate()));
+    } else {
+        expiry.setUTCDate(expiry.getUTCDate() + amount * (unit === "weeks" ? 7 : 1));
+    }
+    return expiry.toISOString();
+}
+
+function containsPii(data) {
+    return /\b(?:pii|personal(?:ly identifiable)?|names?|e[- ]?mails?|phone|addresses?|salary|salaries|passport|ssn|contact|payment|license plates?)\b/i.test(data);
+}
+
+// The existing schema stores the bearer in api_token. Seal the approved scope with it
+// so GraphQL can recover it after a restart without trusting client-supplied fields.
+function encodeGrant(saved, key) {
+    const iv = randomBytes(12);
+    const cipher = createCipheriv("aes-256-gcm", key, iv);
+    const payload = Buffer.concat([cipher.update(JSON.stringify(saved), "utf8"), cipher.final()]);
+    return "idex_" + Buffer.concat([iv, cipher.getAuthTag(), payload]).toString("base64url");
+}
+
+function decodeGrant(token, key) {
+    if (!key || !token?.startsWith("idex_")) return null;
+    try {
+        const buffer = Buffer.from(token.slice(5), "base64url");
+        const decipher = createDecipheriv("aes-256-gcm", key, buffer.subarray(0, 12));
+        decipher.setAuthTag(buffer.subarray(12, 28));
+        const payload = Buffer.concat([decipher.update(buffer.subarray(28)), decipher.final()]);
+        return JSON.parse(payload.toString("utf8"));
+    } catch {
+        return null;
+    }
+}
+
+function createRequestService(query = (sql, params) => getPool().query(sql, params), tokenKey = process.env.REQUEST_TOKEN_KEY) {
+    const key = /^[a-f0-9]{64}$/i.test(tokenKey ?? "") ? Buffer.from(tokenKey, "hex") : null;
+
+    function serialize(row) {
+        const saved = decodeGrant(row.api_token, key);
+        const decision = saved?.decision ?? (row.decline_reason ? {
+            explanation: row.decline_reason, approverId: row.assigned_approver_id, piiStatus: "not-released",
+        } : null);
+        return {
+            rid: row.request_id, uid: row.user_id, status: row.status, data: row.data, reason: row.reason,
+            date: row.date_of_request, duration: { amount: row.duration_amount, unit: row.duration_unit },
+            accessEndDate: row.access_end_date, declineReason: row.decline_reason, closeReason: row.close_reason,
+            containsPii: containsPii(row.data), decision, accessGrant: saved?.grant,
+            notification: saved && { rid: row.request_id, uid: row.user_id, status: row.status, date: decision.date },
+        };
+    }
+
+    async function list(uid, review) {
+        const filter = review
+            ? "(assigned_approver_id IS NULL OR assigned_approver_id = $1)"
+            : "user_id = $1";
+        const { rows } = await query(`SELECT ${columns} FROM public.requests WHERE ${filter}
+            ORDER BY date_of_request DESC, request_id DESC`, [uid]);
+        return rows.map(serialize);
+    }
+
+    async function details(uid, rid, review) {
+        const rows = await find(uid, rid, review);
+        return rows[0] ? serialize(rows[0]) : null;
+    }
+
+    async function find(uid, rid, review) {
+        const filter = review
+            ? "(assigned_approver_id IS NULL OR assigned_approver_id = $1)"
+            : "user_id = $1";
+        const { rows } = await query(`SELECT ${columns} FROM public.requests
+            WHERE ${filter} AND request_id = $2`, [uid, rid]);
+        return rows;
+    }
+
+    async function submit(uid, input) {
+        const data = text(input.data, "Enter the requested data.");
+        const reason = text(input.reason, "Enter a reason for the request.");
+        const duration = validDuration(input.duration);
+        const { rows: [row] } = await query(`INSERT INTO public.requests
+            (user_id, data, reason, duration_amount, duration_unit)
+            VALUES ($1, $2, $3, $4, $5) RETURNING request_id`, [uid, data, reason, duration.amount, duration.unit]);
+        return row.request_id;
+    }
+
+    async function decide(uid, rid, input, access) {
+        const request = await details(uid, rid, true);
+        if (!request) throw requestError(404, "This request could not be found.");
+        if (request.status !== "Submitted") throw requestError(409, "This request has already been decided or closed.", "ALREADY_DECIDED");
+        const explanation = text(input.explanation, "Enter a decision explanation.");
+        const { status, piiStatus, scope } = input;
+        if (status !== "Approved" && status !== "Declined") throw requestError(400, "Select approval or denial.");
+
+        const now = new Date();
+        const approved = status === "Approved";
+        const saved = { status, decision: { explanation, approverId: uid, piiStatus: approved ? piiStatus : "not-released", date: now.toISOString() } };
+        let token = null;
+        if (approved) {
+            if (!["none", "excluded", "authorized"].includes(piiStatus) ||
+                (request.containsPii && piiStatus === "none") ||
+                (piiStatus === "authorized" && input.piiConfirmed !== true)) {
+                throw requestError(400, "Resolve the PII requirement before approving this request.");
+            }
+            if (!key) throw requestError(503, "The request token key is not configured.");
+            if (Buffer.byteLength(explanation) > 1000) throw requestError(400, "Enter a shorter approval explanation.");
+            const duration = validDuration(input.duration);
+            const expiresAt = expiresOn(duration, now);
+            const allowPii = piiStatus === "authorized";
+            const approvedScope = access.validateScope(scope, allowPii);
+            saved.grant = { scope: approvedScope, duration, expiresAt, allowPii };
+            token = encodeGrant(saved, key);
+        }
+
+        const { rows: [row] } = await query(`UPDATE public.requests SET status = $3, assigned_approver_id = $1,
+            decline_reason = $4, access_end_date = $5, api_endpoint = $6, api_token = $7
+            WHERE request_id = $2 AND status = 'Submitted'
+                AND (assigned_approver_id IS NULL OR assigned_approver_id = $1)
+            RETURNING ${columns}`, [uid, rid, status, approved ? null : explanation,
+            saved.grant?.expiresAt.slice(0, 10) ?? null, approved ? "/graphql" : null, token]);
+        if (!row) throw requestError(409, "This request has already been decided or closed.", "ALREADY_DECIDED");
+        return serialize(row);
+    }
+
+    async function close(uid, rid, input) {
+        const reason = text(input.reason, "Enter a reason for closing the request.");
+        const { rows: [row] } = await query(`UPDATE public.requests SET status = 'Completed',
+            close_reason = $3, access_end_date = NULL, api_endpoint = NULL, api_token = NULL
+            WHERE user_id = $1 AND request_id = $2 AND status IN ('Submitted', 'Approved')
+            RETURNING ${columns}`, [uid, rid, reason]);
+        if (!row) throw requestError(409, "This request cannot be closed.");
+        return serialize(row);
+    }
+
+    async function findGrant(token, uid, rid) {
+        const owned = uid != null;
+        const filter = owned ? "user_id = $1 AND request_id = $2" : "api_token = $1";
+        const { rows: [row] } = await query(`SELECT api_token, api_endpoint, access_end_date::text FROM public.requests
+            WHERE ${filter} AND status = 'Approved' AND api_token IS NOT NULL`,
+        owned ? [uid, rid] : [token]);
+        const grant = decodeGrant(row?.api_token, key)?.grant;
+        if (!grant || !(Date.parse(grant.expiresAt) > Date.now())) return null;
+        return { ...grant, token: row.api_token, endpoint: row.api_endpoint, accessEndDate: row.access_end_date };
+    }
+
+    return { list, details, submit, decide, close, findGrant };
+}
+
+module.exports = { createRequestService };

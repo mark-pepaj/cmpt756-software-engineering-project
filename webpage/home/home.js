@@ -378,7 +378,12 @@
 
     welcomeTitle.textContent = "Welcome back";
     session.getCurrentUser().then((user) => {
-        if (user?.firstName) welcomeTitle.textContent = `Welcome back, ${user.firstName}`;
+        if (!user) return;
+        if (user.firstName) welcomeTitle.textContent = `Welcome back, ${user.firstName}`;
+        const approvalsLink = document.getElementById("approvals-link");
+        approvalsLink.hidden = user.role !== "Approver";
+        approvalsLink.href = "../request_approval.html";
+        approvalsLink.textContent = "Data Request Approvals";
     });
     loadHome();
 

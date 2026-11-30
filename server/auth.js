@@ -5,7 +5,7 @@ const sessionLifetimeMs = 8 * 60 * 60 * 1000;
 const maxFailures = 5;
 const lockoutMs = 15 * 60 * 1000;
 const maxPasswordLength = 1024;
-const roles = ["Internal Requester", "External Requester", "Approver"];
+const roles = ["Internal Requester", "External Requester"];
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^\+?[\d\s().-]{7,20}$/;
 

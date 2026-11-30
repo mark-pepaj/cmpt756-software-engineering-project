@@ -24,33 +24,40 @@ function accessError(message, status = 400) {
     return Object.assign(new Error(message), { status });
 }
 
-function createAccessService(now = Date.now, readOrganizationData) {
+function validateScope(scope, allowPii) {
+    const dataset = datasets.get(scope?.dataset);
+    const fields = new Set(Array.isArray(scope?.fields) ? scope.fields : []);
+    if (!dataset || !fields.size) throw accessError("Select a dataset and at least one valid permitted field.");
+    for (const fieldId of fields) {
+        const field = dataset.fields.find(({ id }) => id === fieldId);
+        if (!field || (field.pii && !allowPii)) {
+            throw accessError("The approved scope contains a field without permission.");
+        }
+    }
+    return { dataset: dataset.id, fields: [...fields] };
+}
+
+function createAccessService(now = Date.now, readOrganizationData, findStoredGrant) {
     const grants = new Map();
     const tokenRecords = new Map();
     const sampleGrants = new Map();
 
     function issueAccess({ uid, rid, expiresAt, scope, allowPii }) {
-        const dataset = datasets.get(scope?.dataset);
-        const fields = new Set(Array.isArray(scope?.fields) ? scope.fields : []);
         const expiration = Date.parse(expiresAt);
         if (typeof uid !== "string" || !uid || typeof rid !== "string" || !rid ||
             typeof expiresAt !== "string" || !Number.isFinite(expiration) || expiration <= now() ||
-            typeof allowPii !== "boolean" || !dataset || !Array.isArray(scope.fields) || !fields.size) {
+            typeof allowPii !== "boolean") {
             throw accessError("A requester, request, approved scope and future expiration are required.");
         }
-        for (const fieldId of fields) {
-            const field = dataset.fields.find(({ id }) => id === fieldId);
-            if (!field || (field.pii && !allowPii)) {
-                throw accessError("The approved scope contains a field without permission.");
-            }
-        }
+        const approvedScope = validateScope(scope, allowPii);
+        const fields = new Set(approvedScope.fields);
 
         const grantId = randomUUID();
         const token = randomBytes(32).toString("base64url");
         const grant = {
-            grantId, token, uid, rid, expiration, allowPii, dataset: dataset.id, fields,
+            grantId, token, uid, rid, expiration, allowPii, dataset: approvedScope.dataset, fields,
             expiresAt: new Date(expiration).toISOString(), status: "active",
-            query: `query ApprovedData {\n  ${dataset.id} {\n    ${[...fields].join("\n    ")}\n  }\n}`,
+            query: `query ApprovedData {\n  ${approvedScope.dataset} {\n    ${[...fields].join("\n    ")}\n  }\n}`,
         };
         grants.set(grantId, grant);
         tokenRecords.set(tokenFingerprint(token), { grantId, status: "active" });
@@ -170,8 +177,19 @@ function createAccessService(now = Date.now, readOrganizationData) {
         return allows(operation.selectionSet, "root") ? fields : null;
     }
 
-    function queryData(authorization, { query, operationName, variables }) {
+    function queryData(authorization, input) {
         const grant = validateToken(authorization);
+        const token = /^Bearer (idex_[A-Za-z0-9_-]{40,2400})$/i.exec(authorization ?? "")?.[1];
+        if (grant || !token || !findStoredGrant) return runQuery(grant, input);
+        return findStoredGrant(token).then((saved) => {
+            const active = saved && Date.parse(saved.expiresAt) > now();
+            if (!active) return runQuery(null, input);
+            const scope = validateScope(saved.scope, saved.allowPii);
+            return runQuery({ dataset: scope.dataset, fields: new Set(scope.fields) }, input);
+        });
+    }
+
+    function runQuery(grant, { query, operationName, variables }) {
         if (!grant) {
             return { errors: [new GraphQLError("invalid_token", { extensions: { code: "INVALID_TOKEN" } })] };
         }
@@ -219,7 +237,7 @@ function createAccessService(now = Date.now, readOrganizationData) {
     return { issueAccess, viewAccess, viewSampleAccess, revokeAccess, revokeSampleAccess(uid, rid) {
         const grantId = sampleGrants.get(rid);
         if (grantId) revokeAccess(uid, rid, grantId);
-    }, expireAccess, queryData };
+    }, expireAccess, queryData, validateScope };
 }
 
 module.exports = { createAccessService };

@@ -6,6 +6,7 @@ const { pipeline } = require("node:stream/promises");
 const { createAccessService } = require("./access");
 const { connectOrganizationDatabase, createOrganizationReader } = require("./organization-database");
 const { createAuthService } = require("./auth");
+const { createRequestService } = require("./requests");
 const db = require("./db");
 const catalog = require("../webpage/requests/shared/data/access-catalog.json");
 
@@ -186,7 +187,50 @@ async function handleDemo(request, response, url, access) {
     throw httpError(404, "Not found.");
 }
 
-function createApp(access = createAccessService(), auth = createAuthService({ findUserByEmail: db.findUserByEmail, createUser: db.createUser })) {
+async function handleRequests(request, response, url, auth, requests, access) {
+    const user = requireUser(request, auth);
+    const review = url.pathname.startsWith("/api/review/requests");
+    if (review && user.role !== "Approver") throw httpError(403, "You need an approver account.");
+    const base = review ? "/api/review/requests" : "/api/requests";
+    const suffix = url.pathname.slice(base.length);
+    const { method } = request;
+    if (method !== "GET") requireSameOrigin(request);
+
+    if (!suffix && method === "GET") {
+        return json(response, 200, { requests: await requests.list(user.userId, review) });
+    }
+    if (!suffix && method === "POST" && !review) {
+        return json(response, 201, { rid: await requests.submit(user.userId, await readJson(request)) });
+    }
+    const match = /^\/([a-zA-Z0-9_-]+)(?:\/(decision|close|token))?$/.exec(suffix);
+    if (!match) throw httpError(404, "Not found.");
+    const [, rid, action] = match;
+    if (!action && method === "GET") {
+        const result = await requests.details(user.userId, rid, review);
+        if (!result) throw httpError(404, "This request could not be found.");
+        return json(response, 200, result);
+    }
+    if (review && action === "decision" && method === "POST") {
+        return json(response, 200, await requests.decide(user.userId, rid, await readJson(request), access));
+    }
+    if (!review && action === "close" && method === "POST") {
+        return json(response, 200, await requests.close(user.userId, rid, await readJson(request)));
+    }
+    if (!review && action === "token" && method === "GET") {
+        const grant = await requests.findGrant(null, user.userId, rid);
+        if (!grant) throw httpError(404, "No active API access for this request.");
+        const { endpoint, token, expiresAt, accessEndDate, scope } = grant;
+        const query = `query ApprovedData {\n  ${scope.dataset} {\n    ${scope.fields.join("\n    ")}\n  }\n}`;
+        return json(response, 200, { endpoint, token, expiresAt, accessEndDate, query });
+    }
+    throw httpError(404, "Not found.");
+}
+
+function createApp(
+    access = createAccessService(),
+    auth = createAuthService({ findUserByEmail: db.findUserByEmail, createUser: db.createUser }),
+    requests = createRequestService(),
+) {
     const server = createServer(async (request, response) => {
         let url;
         try {
@@ -200,6 +244,8 @@ function createApp(access = createAccessService(), auth = createAuthService({ fi
                 json(response, 200, result);
             } else if (url.pathname.startsWith("/auth/")) {
                 await handleAuth(request, response, url, auth);
+            } else if (/^\/api\/(?:review\/)?requests(?:\/|$)/.test(url.pathname)) {
+                await handleRequests(request, response, url, auth, requests, access);
             } else if (url.pathname.startsWith("/demo/access/")) {
                 await handleDemo(request, response, url, access);
             } else {
@@ -213,7 +259,8 @@ function createApp(access = createAccessService(), auth = createAuthService({ fi
             const status = error.status ?? 500;
             if (status === 500) console.error(error);
             const message = error.status ? error.message : "Internal server error.";
-            json(response, status, url?.pathname === "/graphql" ? { errors: [{ message }] } : { error: message });
+            json(response, status, url?.pathname === "/graphql" ? { errors: [{ message }] } :
+                { error: message, ...(status === 409 && error.code === "ALREADY_DECIDED" ? { code: error.code } : {}) });
         }
     });
     const expirationScheduler = setInterval(() => {
@@ -229,9 +276,14 @@ if (require.main === module) {
     const port = process.env.PORT || 8000;
     const database = connectOrganizationDatabase(process.env.ORG_DATABASE_URL);
     database.on("error", () => console.error("An idle organization database connection failed."));
-    const access = createAccessService(Date.now, createOrganizationReader(database));
-    const server = createApp(access);
-    server.on("close", () => database.end());
+    const requests = createRequestService();
+    const access = createAccessService(Date.now, createOrganizationReader(database),
+        process.env.DATABASE_URL ? requests.findGrant : undefined);
+    const server = createApp(access, undefined, requests);
+    server.on("close", () => {
+        database.end();
+        db.closePool();
+    });
     server.listen(port, "127.0.0.1", () => {
         console.log(`IDeX running at http://127.0.0.1:${port}`);
     });

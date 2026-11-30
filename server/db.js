@@ -52,4 +52,4 @@ async function closePool() {
     pool = undefined;
 }
 
-module.exports = { findUserByEmail, setPassword, createUser, closePool };
+module.exports = { getPool, findUserByEmail, setPassword, createUser, closePool };
