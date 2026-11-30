@@ -5,6 +5,8 @@ const { resolve, extname, sep } = require("node:path");
 const { pipeline } = require("node:stream/promises");
 const { createAccessService } = require("./access");
 const { connectOrganizationDatabase, createOrganizationReader } = require("./organization-database");
+const { createAuthService } = require("./auth");
+const db = require("./db");
 const catalog = require("../webpage/requests/shared/data/access-catalog.json");
 
 const siteRoot = resolve(__dirname, "../webpage");
@@ -90,6 +92,67 @@ function authorizeDemoOrigin(request) {
     }
 }
 
+const sessionCookie = "idex_session";
+
+function readSessionId(request) {
+    for (const part of (request.headers.cookie ?? "").split(";")) {
+        const [name, ...value] = part.trim().split("=");
+        if (name === sessionCookie) return value.join("=");
+    }
+    return null;
+}
+
+function sessionCookieHeader(value, maxAgeSeconds) {
+    const secure = process.env.COOKIE_SECURE === "true" ? "; Secure" : "";
+    return `${sessionCookie}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAgeSeconds}${secure}`;
+}
+
+function requireSameOrigin(request) {
+    const { host, origin, "sec-fetch-site": fetchSite } = request.headers;
+    if ((origin && origin !== `http://${host}` && origin !== `https://${host}`) ||
+        (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none")) {
+        throw httpError(403, "Cross-site requests are not allowed.");
+    }
+}
+
+// Returns the signed-in user ({ userId, firstName, lastName, role, department, email }) or
+// throws a 401. Routes that query the users or requests tables should take the user ID from
+// here, never from the request body or URL, so nobody can ask for another user's records.
+function requireUser(request, auth) {
+    const user = auth.getUser(readSessionId(request));
+    if (!user) throw httpError(401, "Not signed in.");
+    return user;
+}
+
+async function handleAuth(request, response, url, auth) {
+    const { method } = request;
+    if (url.pathname === "/auth/login" && method === "POST") {
+        requireSameOrigin(request);
+        const { sessionId, user, maxAgeSeconds } = await auth.login(await readJson(request));
+        response.setHeader("Set-Cookie", sessionCookieHeader(sessionId, maxAgeSeconds));
+        json(response, 200, { user });
+        return;
+    }
+    if (url.pathname === "/auth/signup" && method === "POST") {
+        requireSameOrigin(request);
+        const { sessionId, user, maxAgeSeconds } = await auth.signup(await readJson(request));
+        response.setHeader("Set-Cookie", sessionCookieHeader(sessionId, maxAgeSeconds));
+        json(response, 201, { user });
+        return;
+    }
+    if (url.pathname === "/auth/logout" && method === "POST") {
+        requireSameOrigin(request);
+        auth.logout(readSessionId(request));
+        response.writeHead(204, { "Set-Cookie": sessionCookieHeader("", 0), "Cache-Control": "no-store" }).end();
+        return;
+    }
+    if (url.pathname === "/auth/me" && method === "GET") {
+        json(response, 200, { user: requireUser(request, auth) });
+        return;
+    }
+    throw httpError(404, "Not found.");
+}
+
 async function handleDemo(request, response, url, access) {
     authorizeDemoOrigin(request);
     const { method } = request;
@@ -123,7 +186,7 @@ async function handleDemo(request, response, url, access) {
     throw httpError(404, "Not found.");
 }
 
-function createApp(access = createAccessService()) {
+function createApp(access = createAccessService(), auth = createAuthService({ findUserByEmail: db.findUserByEmail, createUser: db.createUser })) {
     const server = createServer(async (request, response) => {
         let url;
         try {
@@ -135,6 +198,8 @@ function createApp(access = createAccessService()) {
                 }
                 const result = await access.queryData(request.headers.authorization, await readJson(request));
                 json(response, 200, result);
+            } else if (url.pathname.startsWith("/auth/")) {
+                await handleAuth(request, response, url, auth);
             } else if (url.pathname.startsWith("/demo/access/")) {
                 await handleDemo(request, response, url, access);
             } else {
@@ -146,11 +211,15 @@ function createApp(access = createAccessService()) {
                 return;
             }
             const status = error.status ?? 500;
+            if (status === 500) console.error(error);
             const message = error.status ? error.message : "Internal server error.";
             json(response, status, url?.pathname === "/graphql" ? { errors: [{ message }] } : { error: message });
         }
     });
-    const expirationScheduler = setInterval(() => access.expireAccess(), 60_000);
+    const expirationScheduler = setInterval(() => {
+        access.expireAccess();
+        auth.pruneExpired();
+    }, 60_000);
     expirationScheduler.unref();
     server.on("close", () => clearInterval(expirationScheduler));
     return server;

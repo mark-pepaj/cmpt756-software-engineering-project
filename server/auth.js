@@ -1,0 +1,146 @@
+const { randomBytes, createHash } = require("node:crypto");
+const { hashPassword, verifyPassword, minPasswordLength } = require("./passwords");
+
+const sessionLifetimeMs = 8 * 60 * 60 * 1000;
+const maxFailures = 5;
+const lockoutMs = 15 * 60 * 1000;
+const maxPasswordLength = 1024;
+const roles = ["Internal Requester", "External Requester", "Approver"];
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const phonePattern = /^\+?[\d\s().-]{7,20}$/;
+
+function fingerprint(value) {
+    return createHash("sha256").update(value).digest("hex");
+}
+
+function authError(message, status) {
+    return Object.assign(new Error(message), { status });
+}
+
+function publicUser({ user_id, first_name, last_name, role, department, email }) {
+    return { userId: user_id, firstName: first_name, lastName: last_name, role, department, email };
+}
+
+function requiredText(value, label, maxLength = 100) {
+    const text = typeof value === "string" ? value.trim() : "";
+    if (!text) throw authError(`Enter your ${label}.`, 400);
+    if (text.length > maxLength) throw authError(`Your ${label} must be ${maxLength} characters or fewer.`, 400);
+    return text;
+}
+
+// Checks the account-creation form and returns the cleaned fields, or throws a 400.
+function validateSignup(input, today) {
+    const firstName = requiredText(input.firstName, "first name");
+    const lastName = requiredText(input.lastName, "last name");
+
+    const dateOfBirth = typeof input.dateOfBirth === "string" ? input.dateOfBirth : "";
+    const parsed = /^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) ? new Date(`${dateOfBirth}T00:00:00Z`) : null;
+    if (!parsed || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== dateOfBirth) {
+        throw authError("Enter your date of birth.", 400);
+    }
+    if (dateOfBirth < "1900-01-01" || dateOfBirth >= today) {
+        throw authError("Enter a date of birth in the past.", 400);
+    }
+
+    const phoneNumber = requiredText(input.phoneNumber, "phone number", 20);
+    if (!phonePattern.test(phoneNumber) || phoneNumber.replace(/\D/g, "").length < 7) {
+        throw authError("Enter a valid phone number.", 400);
+    }
+
+    const email = requiredText(input.email, "email address", 320);
+    if (!emailPattern.test(email)) throw authError("Enter a valid email address.", 400);
+
+    if (!roles.includes(input.role)) throw authError("Choose a role.", 400);
+    const department = requiredText(input.department, "department");
+
+    const { password } = input;
+    if (typeof password !== "string" || password.length < minPasswordLength) {
+        throw authError(`Use a password of at least ${minPasswordLength} characters.`, 400);
+    }
+    if (password.length > maxPasswordLength) throw authError("That password is too long.", 400);
+
+    return { firstName, lastName, dateOfBirth, phoneNumber, email, role: input.role, department, password };
+}
+
+// findUserByEmail(email) resolves to a users row (including password) or null.
+// createUser(fields) inserts a users row and resolves to it; it rejects with status 409 for a taken email.
+function createAuthService({ findUserByEmail, createUser, now = Date.now }) {
+    const sessions = new Map();
+    const failures = new Map();
+    // Hash a throwaway password once so unknown emails cost the same time as wrong passwords.
+    const dummyHash = hashPassword(randomBytes(16).toString("hex"));
+
+    function recordFailure(key) {
+        const entry = failures.get(key);
+        const current = entry && entry.resetAt > now() ? entry : { count: 0, resetAt: now() + lockoutMs };
+        current.count += 1;
+        failures.set(key, current);
+    }
+
+    async function login({ email, password }) {
+        if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password ||
+            email.length > 320 || password.length > maxPasswordLength) {
+            throw authError("Enter your email and password.", 400);
+        }
+        const key = email.trim().toLowerCase();
+        const entry = failures.get(key);
+        if (entry && entry.resetAt > now() && entry.count >= maxFailures) {
+            throw authError("Too many failed sign-in attempts. Try again in 15 minutes.", 429);
+        }
+
+        const user = await findUserByEmail(key);
+        const valid = await verifyPassword(password, user?.password ?? await dummyHash);
+        if (!user || !user.password || !valid) {
+            recordFailure(key);
+            throw authError("Incorrect username or password", 401);
+        }
+        failures.delete(key);
+        return startSession(user);
+    }
+
+    function startSession(user) {
+        const sessionId = randomBytes(32).toString("base64url");
+        const session = { user: publicUser(user), expiresAt: now() + sessionLifetimeMs };
+        sessions.set(fingerprint(sessionId), session);
+        return { sessionId, user: session.user, maxAgeSeconds: sessionLifetimeMs / 1000 };
+    }
+
+    // Creates the account and signs the new user in.
+    async function signup(input) {
+        if (!input || typeof input !== "object") throw authError("Fill in every field.", 400);
+        const today = new Date(now()).toISOString().slice(0, 10);
+        const { password, ...fields } = validateSignup(input, today);
+        const user = await createUser({ ...fields, email: fields.email.toLowerCase(), passwordHash: await hashPassword(password) });
+        return startSession(user);
+    }
+
+    function getUser(sessionId) {
+        if (!sessionId) return null;
+        const key = fingerprint(sessionId);
+        const session = sessions.get(key);
+        if (!session) return null;
+        if (session.expiresAt <= now()) {
+            sessions.delete(key);
+            return null;
+        }
+        return session.user;
+    }
+
+    function logout(sessionId) {
+        if (sessionId) sessions.delete(fingerprint(sessionId));
+    }
+
+    function pruneExpired() {
+        const current = now();
+        for (const [key, session] of sessions) {
+            if (session.expiresAt <= current) sessions.delete(key);
+        }
+        for (const [key, entry] of failures) {
+            if (entry.resetAt <= current) failures.delete(key);
+        }
+    }
+
+    return { login, signup, logout, getUser, pruneExpired };
+}
+
+module.exports = { createAuthService, roles };
