@@ -2,7 +2,6 @@ const { randomBytes, randomUUID, createHash } = require("node:crypto");
 const { buildSchema, execute, GraphQLError, parse, validate, getOperationAST } = require("graphql");
 
 const catalog = require("../webpage/requests/shared/data/access-catalog.json");
-const organizationData = require("./organization-data.json");
 
 const datasets = new Map(catalog.datasets.map((dataset) => [dataset.id, dataset]));
 const schema = buildSchema(`
@@ -12,7 +11,7 @@ const schema = buildSchema(`
     }
     ${catalog.datasets.map(({ id, fields }) => `
         type ${id}Row {
-            ${fields.map((field) => `${field.id}: ${field.type}!`).join("\n")}
+            ${fields.map((field) => `${field.id}: ${field.type}${field.nullable ? "" : "!"}`).join("\n")}
         }
     `).join("\n")}
 `);
@@ -25,7 +24,7 @@ function accessError(message, status = 400) {
     return Object.assign(new Error(message), { status });
 }
 
-function createAccessService(now = Date.now) {
+function createAccessService(now = Date.now, readOrganizationData) {
     const grants = new Map();
     const tokenRecords = new Map();
     const sampleGrants = new Map();
@@ -102,9 +101,9 @@ function createAccessService(now = Date.now) {
 
     function viewSampleAccess(uid, rid) {
         const samples = {
-            "REQ-0417": { dataset: "supportTickets", days: 27 },
-            "REQ-0362": { dataset: "warehouseInventory", days: 50 },
-            "REQ-0331": { dataset: "productReturns", days: 112 },
+            "REQ-0417": { fields: ["date", "subwaysRidership"], days: 27 },
+            "REQ-0362": { fields: ["date", "busesRidership"], days: 50 },
+            "REQ-0331": { fields: ["date", "lirrRidership", "metroNorthRidership"], days: 112 },
         };
         const sample = Object.hasOwn(samples, rid) && samples[rid];
         if (uid !== "U-1001" || !sample) {
@@ -115,8 +114,8 @@ function createAccessService(now = Date.now) {
             expiration.setDate(expiration.getDate() + sample.days + 1);
             expiration.setHours(0, 0, 0, 0);
             const scope = {
-                dataset: sample.dataset,
-                fields: datasets.get(sample.dataset).fields.filter((field) => !field.pii).map(({ id }) => id),
+                dataset: "mtaDailyRidership",
+                fields: sample.fields,
             };
             const { grantId } = issueAccess({ uid, rid, scope, expiresAt: expiration.toISOString(), allowPii: false });
             sampleGrants.set(rid, grantId);
@@ -144,6 +143,7 @@ function createAccessService(now = Date.now) {
         const fragments = new Map(document.definitions.filter(({ kind }) => kind === "FragmentDefinition")
             .map((fragment) => [fragment.name.value, fragment.selectionSet]));
         const checkedFragments = new Set();
+        const fields = new Set();
 
         function allows(selectionSet, parent) {
             return selectionSet.selections.every((selection) => {
@@ -161,11 +161,13 @@ function createAccessService(now = Date.now) {
                 if (parent === "root") {
                     return field === grant.dataset && allows(selection.selectionSet, "row");
                 }
-                return grant.fields.has(field);
+                if (!grant.fields.has(field)) return false;
+                fields.add(field);
+                return true;
             });
         }
 
-        return allows(operation.selectionSet, "root");
+        return allows(operation.selectionSet, "root") ? fields : null;
     }
 
     function queryData(authorization, { query, operationName, variables }) {
@@ -190,17 +192,27 @@ function createAccessService(now = Date.now) {
         if (!operation) {
             return { errors: [new GraphQLError("Select one GraphQL operation with operationName.")] };
         }
-        if (!authorizeAccess(grant, document, operation)) {
+        const fields = authorizeAccess(grant, document, operation);
+        if (!fields) {
             return { errors: [new GraphQLError("invalid_access", { extensions: { code: "INVALID_ACCESS" } })] };
         }
 
-        // Only expose fields in the grant to GraphQL, even after validating the selection.
-        const rows = organizationData[grant.dataset].map((row) =>
-            Object.fromEntries([...grant.fields].map((field) => [field, row[field]]))
-        );
+        let rows;
         return execute({
             schema, document, operationName, variableValues: variables,
-            rootValue: { [grant.dataset]: rows },
+            rootValue: {
+                [grant.dataset]: () => {
+                    rows ??= Promise.resolve().then(() => {
+                        if (!readOrganizationData) throw new Error("Organization database unavailable");
+                        return readOrganizationData(grant.dataset, [...fields]);
+                    }).catch(() => {
+                        throw new GraphQLError("Organization database unavailable.", {
+                            extensions: { code: "ORGANIZATION_DATABASE_UNAVAILABLE" },
+                        });
+                    });
+                    return rows;
+                },
+            },
         });
     }
 

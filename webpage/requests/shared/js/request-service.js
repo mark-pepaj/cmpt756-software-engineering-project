@@ -18,7 +18,6 @@
 
     // Until login is connected, every page acts as this one signed-in user.
     const CURRENT_USER_ID = "U-1001";
-    const CURRENT_USER_FIRST_NAME = "Frankie The Dumbass";
     const DEMO_APPROVER_ID = "A-1001";
 
     // Placeholder address of the GraphQL API that approved requesters call from their own tools.
@@ -48,15 +47,16 @@
         const samples = [
             {
                 rid: "REQ-0421", date: dateUtils.addDaysToToday(-5), status: REQUEST_STATUS.SUBMITTED,
-                data: "Monthly order totals by region (order date, region, product category, revenue) from Jan 2025 to Oct 2026.",
-                reason: "I’m building the quarterly sales forecast and need two years of regional order history to model seasonal trends.",
+                data: "Daily subway and bus ridership by date.",
+                reason: "To compare seasonal travel patterns across subway and bus routes.",
                 duration: { amount: 30, unit: "days" },
             },
             {
                 rid: "REQ-0417", date: dateUtils.addDaysToToday(-12), status: REQUEST_STATUS.APPROVED,
-                data: "Weekly support ticket counts by product, Jan to Oct 2026.",
-                reason: "To find which products create the most support work before the Q1 roadmap review.",
+                data: "Daily subway ridership by date.",
+                reason: "To track changes in subway ridership over time.",
                 duration: { amount: 4, unit: "weeks" },
+                sampleDataset: "mtaDailyRidership",
                 accessEndDate: dateUtils.addDaysToToday(27),
             },
             {
@@ -68,15 +68,16 @@
             },
             {
                 rid: "REQ-0384", date: dateUtils.addDaysToToday(-29), status: REQUEST_STATUS.SUBMITTED,
-                data: "Daily website sessions and sign-ups by traffic source for the last 12 months.",
-                reason: "To measure how the spring campaign affected sign-ups compared with last year.",
+                data: "Daily Access-A-Ride trip counts by date.",
+                reason: "To understand changes in paratransit demand.",
                 duration: { amount: 2, unit: "weeks" },
             },
             {
                 rid: "REQ-0362", date: dateUtils.addDaysToToday(-42), status: REQUEST_STATUS.APPROVED,
-                data: "Warehouse inventory levels by SKU and location, updated daily, from Jul to Oct 2026.",
-                reason: "To build a restocking model that flags items likely to run out.",
+                data: "Daily bus ridership by date.",
+                reason: "To compare weekday and weekend bus demand.",
                 duration: { amount: 3, unit: "months" },
+                sampleDataset: "mtaDailyRidership",
                 accessEndDate: dateUtils.addDaysToToday(50),
             },
             {
@@ -88,15 +89,16 @@
             },
             {
                 rid: "REQ-0331", date: dateUtils.addDaysToToday(-68), status: REQUEST_STATUS.APPROVED,
-                data: "Product return reasons and refund amounts by product line, Jan to Sep 2026.",
-                reason: "To find which product lines have the most quality-related returns.",
+                data: "Daily Long Island Rail Road and Metro-North ridership by date.",
+                reason: "To compare ridership trends across the commuter rail systems.",
                 duration: { amount: 6, unit: "months" },
+                sampleDataset: "mtaDailyRidership",
                 accessEndDate: dateUtils.addDaysToToday(112),
             },
             {
                 rid: "REQ-0310", date: dateUtils.addDaysToToday(-82), status: REQUEST_STATUS.SUBMITTED,
-                data: "Average delivery times by carrier and region for 2026.",
-                reason: "To prepare for the carrier contract renewal meeting.",
+                data: "Daily bridges and tunnels traffic by date.",
+                reason: "To identify seasonal traffic patterns.",
                 duration: { amount: 10, unit: "days" },
             },
             {
@@ -292,7 +294,6 @@
         // The signed-in user's ID (for the pages to pass into the functions below)
         // and first name (for the welcome on the Home page).
         currentUserId: CURRENT_USER_ID,
-        currentUserFirstName: CURRENT_USER_FIRST_NAME,
         demoApproverId: DEMO_APPROVER_ID,
 
         /**
@@ -492,7 +493,7 @@
                 if (!row || !requestHelpers.canBeClosed(row)) {
                     throw new Error("Request cannot be closed");
                 }
-                if (row.status === REQUEST_STATUS.APPROVED && (row.accessGrant?.grantId || !row.accessGrant)) {
+                if (row.status === REQUEST_STATUS.APPROVED && (row.accessGrant?.grantId || row.sampleDataset === "mtaDailyRidership")) {
                     try {
                         await idex.accessService.revokeAccess(uid, rid, row.accessGrant?.grantId);
                     } catch (error) {
@@ -525,7 +526,10 @@
                 ) || (!request.accessGrant && request.accessEndDate < dateUtils.toIsoDate(dateUtils.getToday()))) {
                     throw new Error("invalidAccess");
                 }
-                if (request.accessGrant?.grantId || !request.accessGrant) {
+                if (!request.accessGrant && request.sampleDataset !== "mtaDailyRidership") {
+                    throw new Error("invalidAccess");
+                }
+                if (request.accessGrant?.grantId || request.sampleDataset === "mtaDailyRidership") {
                     try {
                         const access = await idex.accessService.viewAccess(uid, request.rid, request.accessGrant?.grantId);
                         return { ...access, accessEndDate: request.accessEndDate };

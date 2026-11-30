@@ -1,0 +1,55 @@
+const { Pool } = require("pg");
+
+let pool;
+
+function getPool() {
+    if (!process.env.DATABASE_URL) {
+        throw Object.assign(new Error("The user database is not configured."), { status: 503 });
+    }
+    pool ??= new Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
+    return pool;
+}
+
+async function findUserByEmail(email) {
+    const { rows } = await getPool().query(
+        `SELECT user_id, first_name, last_name, role, department, email, password
+         FROM users WHERE lower(email) = lower($1) LIMIT 2`,
+        [email],
+    );
+    // users_email_unique (on lower(email)) should prevent duplicates; if one slips in, refuse to guess.
+    return rows.length === 1 ? rows[0] : null;
+}
+
+// Resolves to false when no single user has that email.
+async function setPassword(email, passwordHash) {
+    const user = await findUserByEmail(email);
+    if (!user) return false;
+    await getPool().query("UPDATE users SET password = $2 WHERE user_id = $1", [user.user_id, passwordHash]);
+    return true;
+}
+
+// Inserts a user and resolves to the new row (without the password hash).
+// Rejects with status 409 when the email is already taken (users_email_unique on lower(email)).
+async function createUser({ firstName, lastName, dateOfBirth, phoneNumber, email, role, department, passwordHash }) {
+    try {
+        const { rows } = await getPool().query(
+            `INSERT INTO users (first_name, last_name, date_of_birth, phone_number, email, role, department, password)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+             RETURNING user_id, first_name, last_name, role, department, email`,
+            [firstName, lastName, dateOfBirth, phoneNumber, email, role, department, passwordHash],
+        );
+        return rows[0];
+    } catch (error) {
+        if (error.code === "23505") {
+            throw Object.assign(new Error("An account with that email already exists."), { status: 409 });
+        }
+        throw error;
+    }
+}
+
+async function closePool() {
+    await pool?.end();
+    pool = undefined;
+}
+
+module.exports = { findUserByEmail, setPassword, createUser, closePool };

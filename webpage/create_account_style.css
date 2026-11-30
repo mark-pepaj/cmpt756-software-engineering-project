@@ -1,5 +1,8 @@
 body {
   background-color: #EEEDEB;
+  color: #1f1f1f;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
   margin: 0;
   min-height: 100vh;
   display: flex;
@@ -22,10 +25,14 @@ header {
     margin-bottom: 5px;
     padding: 0 1em;
 }
-.input-box input {
+.input-box input,
+.input-box select {
   border: none;
   border-radius: 8px;
   padding: 6px;
+  font: inherit;
+  background-color: #ffffff;
+  height: 32px;
 }
 
 .btn {
@@ -68,9 +75,9 @@ form {
 }
 
 .form-section legend {
-  font-size: 1.5rem;
+  font-size: 20px;
   color: #203647;
-  font-weight: bold;
+  font-weight: 700;
   padding: 0 6px;
 }
 
@@ -95,8 +102,7 @@ form {
     flex-wrap: wrap;
 }
 
-.section-row,
-#address {
+.section-row {
     align-self: stretch;
 }
 
@@ -106,7 +112,8 @@ form {
   margin-bottom: 4px;
 }
 
-.input-box input {
+.input-box input,
+.input-box select {
   width: 200px;
   box-sizing: border-box;
   max-width: 100%;
@@ -114,6 +121,8 @@ form {
 
 .buttons {
     align-self: center;
+    display: flex;
+    align-items: center;
 }
 
 .btn {
@@ -133,44 +142,55 @@ form {
     text-align: left;
     color: #EEEDEB;
     font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 700;
     margin-top: 0;
     margin-left: clamp(1rem, 4vw, 3rem);
 }
 
-#phone-number {
-    width: 175px;
+
+.input-box label {
+  color: #203647;
+  font-size: 14px;
+  font-weight: 600;
 }
 
-#email {
-    width: 175px;
+.section-row > .form-section {
+  flex: 1;
 }
 
-#review-sign {
+.hint {
+  margin: 0 1em;
+  text-align: center;
+  font-size: 14px;
+  color: #6b6966;
+}
+
+.form-error {
   align-self: center;
+  outline: none;
+  margin: 0;
+  color: #950000;
+  font-size: 14px;
+  font-weight: 600;
 }
 
-
-#street-address {
-  width: 450px;
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  text-decoration: none;
+  vertical-align: middle;
 }
 
-#apt-suite {
-  width: 75px;
+.btn {
+  width: 144px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
 }
 
-#city {
-  width: 125px;
+.btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
-
-#state {
-  width: 150px;
-}
-
-#country {
-  width: 125px;
-}
-
-#postal-code {
-  width: 100px;
-}
-

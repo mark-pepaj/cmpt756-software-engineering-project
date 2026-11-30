@@ -25,6 +25,19 @@ jobs:
     name: Chromium system tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: idex_organization
+          POSTGRES_PASSWORD: idex-ci
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d idex_organization"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v6
         with:
@@ -34,10 +47,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Seed the organization database
+        run: docker exec -i "${{ job.services.postgres.id }}" psql -v ON_ERROR_STOP=1 -U postgres -d idex_organization < server/sql/organization-data.sql
       - run: npx playwright install --with-deps chromium
       - name: Run system tests
         id: playwright
         run: npm run test:system
+        env:
+          ORG_DATABASE_URL: postgresql://postgres:idex-ci@127.0.0.1:${{ job.services.postgres.ports[5432] }}/idex_organization
       - name: Upload browser failure diagnostics
         if: ${{ failure() && steps.playwright.outcome == 'failure' }}
         uses: actions/upload-artifact@v6
