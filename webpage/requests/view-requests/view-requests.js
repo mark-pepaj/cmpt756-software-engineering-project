@@ -36,8 +36,8 @@
     const SAVED_FILTERS_STORAGE_KEY = "idex-view-requests-filters";
     const TOAST_DURATION_MS = 2500;
 
-    // How long the toast takes to fade out (the .toast transition in common.css).
-    // Only used as a backup wait in hideToast().
+    // How long the toast takes to fade out. Must match the .toast transition
+    // time in common.css. Only used as a backup wait in hideToast().
     const TOAST_FADE_MS = 200;
 
     // Only mention the "can it be closed?" check if it takes longer than this,

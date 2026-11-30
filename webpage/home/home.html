@@ -1,33 +1,17 @@
 <!DOCTYPE html>
-<!--
-    home.html
-    The Home page for the data requester: the page the user lands on after logging in
-    (Login activity: "User is Taken to the Home Page"). It welcomes the user by name
-    (Login sequence: "Load Home Page w/ User Data") and leads to Request Data, View Requests
-    and account management, followed by an overview of the user's requests.
-
-    It lives at webpage/home/home.html, next to its own styles (home.css) and script (home.js),
-    and shares the styles, scripts and icons in ../requests/shared/.
-    Other pages link here as ../../home/home.html (from requests/request-data/ and requests/view-requests/).
-
-    Matching Figma frame: Home (on the Home page of the Figma file).
--->
 <html lang="en">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>IDeX - Home</title>
 
-        <!-- Inter font -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
 
-        <!-- Shared styles first, then the styles only this page uses -->
         <link rel="stylesheet" href="../requests/shared/css/common.css">
         <link rel="stylesheet" href="home.css">
 
-        <!-- Shared scripts first (order matters), then this page's script -->
         <script src="../requests/shared/js/data-request.js" defer></script>
         <script src="../requests/shared/js/request-service.js" defer></script>
         <script src="../requests/shared/js/demo-panel.js" defer></script>
@@ -35,7 +19,6 @@
     </head>
 
     <body>
-        <!-- Site header -->
         <header class="site-header">
             <span class="site-header__logo">IDeX</span>
             <nav class="site-nav" aria-label="Main">
@@ -51,16 +34,11 @@
 
         <main class="page">
             <div class="home">
-                <!-- Welcome, with the signed-in user's first name (filled in by home.js) -->
                 <div class="home__welcome">
                     <h1 class="page-title home__title" id="welcome-title">Welcome back</h1>
                     <p class="home__subtitle">What would you like to do today?</p>
                 </div>
 
-                <!-- ========================================================
-                     Action cards: the three main things a requester can do.
-                     Each card is its own area, so each has one blue (primary) button.
-                     ======================================================== -->
                 <section class="action-cards" aria-label="What would you like to do?">
                     <article class="card action-card">
                         <span class="action-card__icon"><img src="../requests/shared/icons/file-plus-icon.svg" alt="" width="24" height="24"></span>
@@ -80,12 +58,10 @@
                         <span class="action-card__icon"><img src="../requests/shared/icons/user-icon.svg" alt="" width="24" height="24"></span>
                         <h2 class="action-card__title">My Account</h2>
                         <p class="action-card__text">Update your name, email, phone number and other account information.</p>
-                        <!-- Placeholder: the account management page doesn't exist yet (see ACCOUNT_PAGE_URL in home.js) -->
                         <a class="btn btn--primary" id="manage-account-link" href="#">Manage Account</a>
                     </article>
                 </section>
 
-                <!-- Shown instead of the overview below if the user's requests can't be loaded -->
                 <div class="home__alert" id="home-alert" hidden>
                     <div class="alert" role="alert">
                         <img class="alert__icon" src="../requests/shared/icons/error-icon.svg" alt="" width="20" height="20">
@@ -98,10 +74,6 @@
                 </div>
 
                 <div class="home__overview" id="home-overview" aria-busy="true">
-                    <!-- ====================================================
-                         Your Requests at a Glance: one count per status.
-                         Each count opens View Requests filtered to that status.
-                         ==================================================== -->
                     <section class="card glance-card" aria-labelledby="glance-heading">
                         <div class="section-top">
                             <h2 class="section-top__title" id="glance-heading">Your Requests at a Glance</h2>
@@ -148,15 +120,11 @@
                     </section>
 
                     <div class="home__lower">
-                        <!-- ================================================
-                             Recent Requests: the three newest, each with View Details
-                             ================================================ -->
                         <section class="card recent-card" aria-labelledby="recent-heading">
                             <div class="section-top recent-card__top">
                                 <h2 class="section-top__title" id="recent-heading">Recent Requests</h2>
                                 <p class="section-top__note">Newest first</p>
                             </div>
-                            <!-- One row per request, added by home.js -->
                             <ul class="recent-list" id="recent-list"></ul>
                             <div class="recent-card__empty" id="recent-empty" hidden>
                                 <p>You haven’t made any requests yet.</p>
@@ -168,10 +136,6 @@
                             </div>
                         </section>
 
-                        <!-- ================================================
-                             Needs Your Attention: access ending soon, recent declines,
-                             and requests waiting for review (added by home.js)
-                             ================================================ -->
                         <section class="card attention-card" aria-labelledby="attention-heading">
                             <h2 class="section-top__title" id="attention-heading">Needs Your Attention</h2>
                             <ul class="attention-list" id="attention-list"></ul>
@@ -182,10 +146,8 @@
             </div>
         </main>
 
-        <!-- Short messages at the bottom of the screen, for example "Account management is coming soon." -->
         <div class="toast" id="toast" role="status"></div>
 
-        <!-- Demo only (not in the Figma design). Delete with demo-panel.js once the backend exists. -->
         <aside class="demo-panel" aria-label="Demo controls">
             <p class="demo-panel__title">Demo</p>
             <label class="demo-panel__option">

@@ -1,29 +1,17 @@
 <!DOCTYPE html>
-<!--
-    request-details.html
-    The Request Details page ("Request Details" state in the View Requests state diagram).
-    Opened from View More Details as request-details.html?id=REQ-0421.
-    The Back button returns to the View Requests page.
-
-    Matching Figma frames: Request Details - Submitted, Approved (with the Data Access card),
-    Approved Token Shown, and Declined.
--->
 <html lang="en">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>IDeX - Request Details</title>
 
-        <!-- Inter font, plus Roboto Mono for the API endpoint and token -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Roboto+Mono&display=swap">
 
-        <!-- Shared styles first, then the styles only this page uses -->
         <link rel="stylesheet" href="../shared/css/common.css">
         <link rel="stylesheet" href="request-details.css">
 
-        <!-- Shared scripts first (order matters), then this page's script -->
         <script src="../shared/js/data-request.js" defer></script>
         <script src="../shared/js/access-service.js" defer></script>
         <script src="../shared/js/request-service.js" defer></script>
@@ -33,7 +21,6 @@
     </head>
 
     <body>
-        <!-- Site header. Request Details belongs to View Requests, so that link stays highlighted. -->
         <header class="site-header">
             <span class="site-header__logo">IDeX</span>
             <nav class="site-nav" aria-label="Main">
@@ -50,15 +37,11 @@
             <h1 class="page-title">Request Details</h1>
 
             <div class="details-column">
-                <!-- Back to the View Requests page -->
                 <a class="btn btn--secondary" href="view-requests.html">
                     <img class="btn__icon" src="../shared/icons/arrow-left-icon.svg" alt="" width="16" height="16">
                     Back
                 </a>
 
-                <!-- ========================================================
-                     Status card: loading, request not found, or load failed
-                     ======================================================== -->
                 <section class="card status-card" id="status-card" aria-live="polite">
                     <div class="alert" id="status-alert" role="alert" hidden>
                         <img class="alert__icon" src="../shared/icons/error-icon.svg" alt="" width="20" height="20">
@@ -71,11 +54,7 @@
                     <button class="btn btn--primary" id="retry-button" type="button" hidden>Try Again</button>
                 </section>
 
-                <!-- ========================================================
-                     Details card: filled in by request-details.js
-                     ======================================================== -->
                 <section class="card details-card" id="details-card" aria-labelledby="detail-rid" hidden>
-                    <!-- Request ID and status badge -->
                     <div class="details-card__summary">
                         <div class="details-card__id-group">
                             <p class="details-card__label">Request ID</p>
@@ -84,7 +63,6 @@
                         <span class="badge" id="detail-status"></span>
                     </div>
 
-                    <!-- Note: days left (Approved), reason for decline (Declined) or reason for closing (Completed) -->
                     <div class="note" id="detail-note" hidden>
                         <img class="note__icon" id="detail-note-icon" src="" alt="" width="20" height="20">
                         <div class="note__text">
@@ -93,7 +71,6 @@
                         </div>
                     </div>
 
-                    <!-- Date submitted, access duration and (when Approved) when access ends -->
                     <dl class="meta-list">
                         <div class="meta-list__item">
                             <dt class="meta-list__term">Date Submitted</dt>
@@ -128,11 +105,6 @@
                     </section>
                 </section>
 
-                <!-- ========================================================
-                     Data Access card: API endpoint and token, for Approved requests only.
-                     The requester uses these in their own tools, outside IDeX.
-                     Filled in by request-details.js (viewTokens in the Token Issuance sequence).
-                     ======================================================== -->
                 <section class="card data-access-card" id="data-access-card" aria-labelledby="data-access-heading" hidden>
                     <h2 class="data-access-card__heading" id="data-access-heading">
                         <img class="data-access-card__icon" src="../shared/icons/key-icon.svg" alt="" width="20" height="20">
@@ -140,7 +112,6 @@
                     </h2>
                     <p>Use this API endpoint and token in your own tools, such as a script or a spreadsheet, to get the data in this request. Keep the token private: anyone with it can see this data.</p>
 
-                    <!-- Shown while the token loads, or if it can't be shown -->
                     <p class="data-access-card__message" id="data-access-message">Loading your API access…</p>
                     <div class="alert" id="data-access-alert" role="alert" hidden>
                         <img class="alert__icon" src="../shared/icons/error-icon.svg" alt="" width="20" height="20">
@@ -151,7 +122,6 @@
                     </div>
 
                     <div class="data-access-card__fields" id="data-access-fields" hidden>
-                        <!-- API endpoint -->
                         <div class="copy-field">
                             <p class="copy-field__label" id="endpoint-label">API Endpoint</p>
                             <div class="copy-field__box">
@@ -163,7 +133,6 @@
                             </div>
                         </div>
 
-                        <!-- API token: hidden by default, with Show/Hide and Copy -->
                         <div class="copy-field">
                             <p class="copy-field__label" id="token-label">API Token</p>
                             <div class="copy-field__box">
@@ -192,7 +161,6 @@
             </div>
         </main>
 
-        <!-- Demo only (not in the Figma design). Delete with demo-panel.js once the backend exists. -->
         <aside class="demo-panel" aria-label="Demo controls">
             <p class="demo-panel__title">Demo</p>
             <label class="demo-panel__option">

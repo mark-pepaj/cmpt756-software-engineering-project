@@ -1,29 +1,17 @@
 <!DOCTYPE html>
-<!--
-    request-data.html
-    The Request Data page. Follows the Request Data activity, sequence and state diagrams:
-    Display Form -> Validating -> (Incomplete -> Validating) -> Saving -> Confirmation,
-    with Cancel returning to the home page.
-
-    Matching Figma frames: Request Data - Form, Filled, Error, Submission Failed,
-    Discard Dialog and Confirmation.
--->
 <html lang="en">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>IDeX - Request Data</title>
 
-        <!-- Inter font -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
 
-        <!-- Shared styles first, then the styles only this page uses -->
         <link rel="stylesheet" href="../shared/css/common.css">
         <link rel="stylesheet" href="request-data.css">
 
-        <!-- Shared scripts first (order matters), then this page's script -->
         <script src="../shared/js/data-request.js" defer></script>
         <script src="../shared/js/request-service.js" defer></script>
         <script src="../shared/js/demo-panel.js" defer></script>
@@ -32,7 +20,6 @@
     </head>
 
     <body>
-        <!-- Site header -->
         <header class="site-header">
             <span class="site-header__logo">IDeX</span>
             <nav class="site-nav" aria-label="Main">
@@ -48,15 +35,11 @@
         <main class="page">
             <h1 class="page-title">Request Data</h1>
 
-            <!-- ============================================================
-                 Request form ("Display Form" and "Incomplete" states)
-                 ============================================================ -->
             <section class="card form-card" id="form-card" aria-labelledby="form-heading">
                 <h2 class="visually-hidden" id="form-heading">Data request form</h2>
                 <p class="form-card__required-note">* Required</p>
 
                 <form class="request-form" id="request-form" novalidate>
-                    <!-- Red banner: says how many required fields are empty, or that saving failed. Filled in by request-data.js. -->
                     <div class="alert" id="form-alert" role="alert" tabindex="-1" hidden>
                         <img class="alert__icon" src="../shared/icons/error-icon.svg" alt="" width="20" height="20">
                         <div class="alert__text">
@@ -65,7 +48,6 @@
                         </div>
                     </div>
 
-                    <!-- Section 1: Data Needed -->
                     <div class="field" data-section="data">
                         <div class="field__label-group">
                             <label class="field__label" for="data-input"><span class="field__required" aria-hidden="true">*</span>Data Needed</label>
@@ -78,7 +60,6 @@
                         </p>
                     </div>
 
-                    <!-- Section 2: Reason for Request -->
                     <div class="field" data-section="reason">
                         <div class="field__label-group">
                             <label class="field__label" for="reason-input"><span class="field__required" aria-hidden="true">*</span>Reason for Request</label>
@@ -91,7 +72,6 @@
                         </p>
                     </div>
 
-                    <!-- Section 3: Access Duration (a whole number plus a unit) -->
                     <div class="field" data-section="duration">
                         <div class="field__label-group">
                             <label class="field__label" for="duration-input"><span class="field__required" aria-hidden="true">*</span>Access Duration</label>
@@ -100,7 +80,6 @@
                         <div class="duration-row">
                             <input class="input duration-row__amount" id="duration-input" name="durationAmount" type="text" inputmode="numeric" maxlength="3" autocomplete="off" required aria-describedby="duration-help">
 
-                            <!-- Days / Weeks / Months: radio buttons styled as one segmented control -->
                             <div class="unit-selector" role="radiogroup" aria-label="Duration unit">
                                 <label class="unit-selector__option">
                                     <input class="unit-selector__radio" type="radio" name="durationUnit" value="days" checked>
@@ -122,7 +101,6 @@
                         </p>
                     </div>
 
-                    <!-- Cancel goes back to the home page; Submit Request starts validation -->
                     <div class="request-form__footer">
                         <div class="button-group">
                             <button class="btn btn--secondary" id="cancel-button" type="button">Cancel</button>
@@ -132,9 +110,6 @@
                 </form>
             </section>
 
-            <!-- ============================================================
-                 Confirmation ("Confirmation" state): shows the new request ID
-                 ============================================================ -->
             <section class="card confirmation-card" id="confirmation-card" aria-labelledby="confirmation-heading" hidden>
                 <img class="confirmation-card__icon" src="../shared/icons/success-icon.svg" alt="" width="64" height="64">
 
@@ -162,10 +137,6 @@
             </section>
         </main>
 
-        <!-- ================================================================
-             Discard dialog: shown when the user tries to leave (Cancel or a header link)
-             after typing something, so their entries aren't lost by accident
-             ================================================================ -->
         <dialog class="dialog" id="discard-dialog" aria-labelledby="discard-title" aria-describedby="discard-message">
             <div class="dialog__panel">
                 <h2 class="dialog__title" id="discard-title">Discard this request?</h2>
@@ -177,7 +148,6 @@
             </div>
         </dialog>
 
-        <!-- Demo only (not in the Figma design). Delete with demo-panel.js once the backend exists. -->
         <aside class="demo-panel" aria-label="Demo controls">
             <p class="demo-panel__title">Demo</p>
             <label class="demo-panel__option">

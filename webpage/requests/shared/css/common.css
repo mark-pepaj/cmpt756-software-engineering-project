@@ -1,21 +1,4 @@
-/*
- * common.css
- * Styles shared by every page in the Request Data and View Requests components:
- * design tokens, base reset, site header, page layout, buttons and button groups,
- * inputs, form fields, alerts, status badges, dialogs, the toast message and the demo panel.
- *
- * Each page also loads its own stylesheet for the parts only it uses.
- * Class names follow the BEM pattern: block, block__element, block--modifier.
- * State classes start with "is-" (for example "is-invalid") and are added by the scripts.
- */
-
-
-/* ==========================================================================
-   1. Design tokens (match the "Design tokens" section of the Figma Developer Notes)
-   ========================================================================== */
-
 :root {
-    /* Colors */
     --color-page: #eeedeb;
     --color-navy: #203647;
     --color-text: #1f1f1f;
@@ -34,19 +17,15 @@
     --color-white: #ffffff;
     --color-scrim: rgba(0, 0, 0, 0.5);
 
-    /* Buttons: one height and one minimum width, so they all look the same size.
-       On phones they are taller (44px), the recommended minimum size for a finger tap. */
     --button-height: 36px;
     --button-height-touch: 44px;
     --button-min-width: 144px;
 
-    /* Shapes and shadows */
     --radius-control: 8px;
     --radius-card: 12px;
     --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.08);
     --shadow-dialog: 0 8px 24px rgba(0, 0, 0, 0.16);
 
-    /* Type */
     --font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --font-size-small: 14px;
     --font-size-body: 16px;
@@ -55,18 +34,12 @@
     --font-size-title: 32px;
 }
 
-
-/* ==========================================================================
-   2. Base reset
-   ========================================================================== */
-
 *,
 *::before,
 *::after {
     box-sizing: border-box;
 }
 
-/* Makes sure the "hidden" attribute always wins over display rules below. */
 [hidden] {
     display: none !important;
 }
@@ -90,7 +63,6 @@ dd {
     margin: 0;
 }
 
-/* Form controls don't inherit the page font by default, so set it here. */
 button,
 input,
 select,
@@ -99,7 +71,6 @@ textarea {
     color: inherit;
 }
 
-/* Hides text visually but keeps it readable by screen readers. */
 .visually-hidden {
     position: absolute;
     width: 1px;
@@ -112,18 +83,6 @@ textarea {
     border: 0;
 }
 
-
-/* ==========================================================================
-   3. Site header and main navigation
-   ========================================================================== */
-
-/*
- * Three columns: logo on the left, links centered, account icon on the right.
- * The navy bar spans the whole window, but its contents stay in a centered band at most
- * 1280px wide (80px from each edge on a 1440px screen, like the Figma frames). On wider
- * screens the side padding grows, so the logo and account icon stay near the page content
- * instead of drifting to the far edges.
- */
 .site-header {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
@@ -160,7 +119,6 @@ textarea {
     list-style: none;
 }
 
-/* The link for the current page is white; the others are light grey. */
 .site-nav__link {
     display: flex;
     align-items: center;
@@ -182,11 +140,6 @@ textarea {
     border-radius: 2px;
 }
 
-
-/* ==========================================================================
-   4. Page layout and cards
-   ========================================================================== */
-
 .page {
     padding: 0 16px 120px;
 }
@@ -203,22 +156,6 @@ textarea {
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
 }
-
-
-/* ==========================================================================
-   5. Buttons
-   Every button is 36px tall (44px on phones) and at least 144px wide, with
-   14px Semi Bold text. 144px fits every label except "Submit Another Request",
-   so nearly all buttons come out exactly the same size.
-
-   The three kinds follow common website conventions:
-     .btn--primary    blue, filled. The one main action in each area
-                      (Submit Request, Apply Filters, View Requests).
-     .btn--secondary  white with a blue outline. Other actions next to the
-                      main one (Cancel, Clear, Back, Keep Editing).
-     .btn--danger     red, filled. Only actions that lose work or can't be
-                      undone (Discard, Close Request).
-   ========================================================================== */
 
 .btn {
     display: inline-flex;
@@ -243,7 +180,6 @@ textarea {
     outline-offset: 2px;
 }
 
-/* Disabled buttons are only used while waiting for the server. */
 .btn:disabled {
     opacity: 0.7;
     cursor: progress;
@@ -254,32 +190,24 @@ textarea {
     display: block;
 }
 
-/* Primary: Submit Request, Apply Filters, View Requests, Request Data, Clear Filters,
-   Try Again, Back in the Request Closed / Cannot Close messages, the three
-   Home action card buttons (Request Data, View Requests, Manage Account),
-   and View All Requests on Home. */
 .btn--primary {
     background-color: var(--color-navy);
     border-color: var(--color-navy);
     color: var(--color-white);
 }
 
-/* Secondary: Cancel, Clear, Submit Another Request, Keep Editing,
-   Back in the Close Request dialog, and Back on Request Details. */
 .btn--secondary {
     background-color: var(--color-white);
     border-color: var(--color-navy);
     color: var(--color-navy);
 }
 
-/* Danger: Discard, and Close Request in the Close Request dialog. */
 .btn--danger {
     background-color: var(--color-red);
     border-color: var(--color-red);
     color: var(--color-white);
 }
 
-/* Hover: filled buttons get a little lighter; the outlined one gets a light blue fill. */
 .btn--primary:hover:not(:disabled),
 .btn--danger:hover:not(:disabled) {
     filter: brightness(1.2);
@@ -289,7 +217,6 @@ textarea {
     background-color: var(--color-id-box);
 }
 
-/* Pressed (while the mouse button or finger is down): a little darker than normal. */
 .btn--primary:active:not(:disabled),
 .btn--danger:active:not(:disabled) {
     filter: brightness(0.9);
@@ -299,11 +226,6 @@ textarea {
     background-color: var(--color-id-box-pressed);
 }
 
-/*
- * Button group: a row of buttons that sit side by side (for example Cancel + Submit Request).
- * Every button in the group gets the width of the widest one, so a pair never looks uneven.
- * The group hugs its buttons and sits on the right; add .button-group--center to center it.
- */
 .button-group {
     display: grid;
     grid-auto-flow: column;
@@ -317,13 +239,6 @@ textarea {
 .button-group--center {
     margin-right: auto;
 }
-
-
-/* ==========================================================================
-   6. Inputs
-   Focus and error borders look 2px wide: a 1px border plus a 1px inset shadow,
-   so the text inside doesn't shift when the border changes.
-   ========================================================================== */
 
 .input {
     width: 100%;
@@ -352,17 +267,11 @@ textarea {
     box-shadow: inset 0 0 0 1px var(--color-red);
 }
 
-/* Text areas keep a fixed height and scroll inside when the text is longer. */
 .input--textarea {
     display: block;
     resize: none;
     overflow-y: auto;
 }
-
-
-/* ==========================================================================
-   7. Form fields (label, help text, input and error message)
-   ========================================================================== */
 
 .field {
     display: flex;
@@ -380,7 +289,6 @@ textarea {
     font-weight: 600;
 }
 
-/* The red asterisk sits a little higher, like a superscript. */
 .field__required {
     position: relative;
     top: -0.25em;
@@ -392,7 +300,6 @@ textarea {
     font-size: var(--font-size-small);
 }
 
-/* The red hint under a field that is missing information. */
 .field__error {
     display: flex;
     align-items: center;
@@ -406,11 +313,6 @@ textarea {
     display: block;
 }
 
-
-/* ==========================================================================
-   8. Alert banner (red box used for errors)
-   ========================================================================== */
-
 .alert {
     display: flex;
     align-items: flex-start;
@@ -423,7 +325,6 @@ textarea {
     text-align: left;
 }
 
-/* Alerts get focus so screen readers announce them; the red box is already visible. */
 .alert:focus {
     outline: none;
 }
@@ -443,12 +344,6 @@ textarea {
     font-weight: 600;
 }
 
-
-/* ==========================================================================
-   9. Status badge
-   The status is always written out, so color is never the only signal.
-   ========================================================================== */
-
 .badge {
     display: inline-flex;
     align-items: center;
@@ -460,7 +355,6 @@ textarea {
     white-space: nowrap;
 }
 
-/* Small dot in front of the status text, in the same color as the text. */
 .badge::before {
     content: "";
     width: 8px;
@@ -489,11 +383,6 @@ textarea {
     color: var(--color-text-secondary);
 }
 
-
-/* ==========================================================================
-   10. Dialogs ("small windows" in the diagrams), built on the <dialog> element
-   ========================================================================== */
-
 .dialog {
     width: 440px;
     max-width: calc(100vw - 32px);
@@ -509,7 +398,6 @@ textarea {
     width: 520px;
 }
 
-/* The dark layer behind an open dialog. */
 .dialog::backdrop {
     background-color: var(--color-scrim);
 }
@@ -521,7 +409,6 @@ textarea {
     padding: 32px;
 }
 
-/* Used by the Request Closed dialog: icon, title and message centered. */
 .dialog__panel--center {
     align-items: center;
     text-align: center;
@@ -537,22 +424,15 @@ textarea {
     font-weight: 700;
 }
 
-/* A title with an icon in front of it (This Request Cannot Be Closed). */
 .dialog__title--with-icon {
     display: flex;
     align-items: center;
     gap: 10px;
 }
 
-/* The dialog's buttons. Always used together with .button-group, which lays them out. */
 .dialog__actions {
     margin-top: 12px;
 }
-
-
-/* ==========================================================================
-   11. Toast (short message at the bottom of the screen)
-   ========================================================================== */
 
 .toast {
     position: fixed;
@@ -567,7 +447,6 @@ textarea {
     font-size: var(--font-size-small);
     opacity: 0;
     transform: translate(-50%, 8px);
-    /* If you change this time, also update TOAST_FADE_MS in view-requests.js (its backup wait). */
     transition: opacity 0.2s, transform 0.2s;
     pointer-events: none;
 }
@@ -576,13 +455,6 @@ textarea {
     opacity: 1;
     transform: translate(-50%, 0);
 }
-
-
-/* ==========================================================================
-   12. Demo panel
-   Not part of the Figma design. It lets you try the error and empty states
-   while there is no backend. Delete it together with demo-panel.js later.
-   ========================================================================== */
 
 .demo-panel {
     position: fixed;
@@ -628,13 +500,7 @@ textarea {
     cursor: pointer;
 }
 
-
-/* ==========================================================================
-   13. Phones (720px wide or less)
-   ========================================================================== */
-
 @media (max-width: 720px) {
-    /* Logo and account icon on the first row, links on a second row that can scroll sideways. */
     .site-header {
         grid-template-columns: 1fr auto;
         column-gap: 16px;
@@ -680,12 +546,10 @@ textarea {
         padding: 24px;
     }
 
-    /* Taller buttons are easier to tap with a finger. */
     .btn {
         height: var(--button-height-touch);
     }
 
-    /* Grouped buttons stack and fill the width, which is easier to tap on a small screen. */
     .button-group {
         grid-auto-flow: row;
         width: 100%;

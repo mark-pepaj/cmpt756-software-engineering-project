@@ -1,16 +1,3 @@
-/*
- * request-details.css
- * Styles used only by the Request Details page: the page column, the status card
- * (loading / not found / failed), the details card, the colored note, the meta list
- * and the Data Access card (API endpoint and token for Approved requests).
- * Shared pieces (header, buttons including Back, alerts, badges) live in ../shared/css/common.css.
- */
-
-
-/* ==========================================================================
-   Layout: Back button above one centered column of cards
-   ========================================================================== */
-
 .details-column {
     display: flex;
     flex-direction: column;
@@ -23,11 +10,6 @@
 .details-column .card {
     align-self: stretch;
 }
-
-
-/* ==========================================================================
-   Status card (loading, request not found, load failed)
-   ========================================================================== */
 
 .status-card {
     display: flex;
@@ -46,11 +28,6 @@
     color: var(--color-text-secondary);
 }
 
-
-/* ==========================================================================
-   Details card
-   ========================================================================== */
-
 .details-card {
     display: flex;
     flex-direction: column;
@@ -58,7 +35,6 @@
     padding: 40px;
 }
 
-/* Request ID on the left, status badge on the right. */
 .details-card__summary {
     display: flex;
     flex-wrap: wrap;
@@ -84,15 +60,9 @@
     font-weight: 700;
 }
 
-/* The ID gets focus so screen readers announce which request opened. */
 .details-card__rid:focus {
     outline: none;
 }
-
-
-/* ==========================================================================
-   Note box: a colored bar on the left, an icon, a title and a message
-   ========================================================================== */
 
 .note {
     display: flex;
@@ -118,7 +88,6 @@
     font-weight: 600;
 }
 
-/* Approved: days of access left (green). */
 .note--approved {
     background-color: var(--color-success-bg);
     border-color: var(--color-success);
@@ -128,7 +97,6 @@
     color: var(--color-success);
 }
 
-/* Declined: the approver's reason (red). */
 .note--declined {
     background-color: var(--color-error-bg);
     border-color: var(--color-red);
@@ -138,7 +106,6 @@
     color: var(--color-red);
 }
 
-/* Completed: the user's reason for closing (grey). */
 .note--completed {
     background-color: var(--color-page);
     border-color: var(--color-text-secondary);
@@ -147,11 +114,6 @@
 .note--completed .note__title {
     color: var(--color-text-secondary);
 }
-
-
-/* ==========================================================================
-   Meta list (Date Submitted / Access Duration / Access Ends)
-   ========================================================================== */
 
 .meta-list {
     display: flex;
@@ -177,11 +139,6 @@
     font-weight: 600;
 }
 
-
-/* ==========================================================================
-   Data Needed / Reason for Request
-   ========================================================================== */
-
 .detail-section {
     display: flex;
     flex-direction: column;
@@ -193,17 +150,11 @@
     font-weight: 600;
 }
 
-/* Keeps the user's line breaks and wraps long words so nothing overflows the card. */
 .detail-section__body {
     line-height: 1.5;
     overflow-wrap: anywhere;
     white-space: pre-line;
 }
-
-
-/* ==========================================================================
-   Data Access card (Approved requests only): API endpoint and API token
-   ========================================================================== */
 
 .data-access-card {
     display: flex;
@@ -227,7 +178,6 @@
     display: block;
 }
 
-/* "Loading your API access…" */
 .data-access-card__message {
     color: var(--color-text-secondary);
 }
@@ -238,7 +188,6 @@
     gap: 20px;
 }
 
-/* A label, then a light blue box with a value and its buttons (copy, show/hide). */
 .copy-field {
     display: flex;
     flex-direction: column;
@@ -261,7 +210,6 @@
     border-radius: var(--radius-control);
 }
 
-/* The endpoint or token itself, in a monospace font so every character is easy to tell apart. */
 .copy-field__value {
     flex: 1;
     min-width: 0;
@@ -278,7 +226,6 @@
     line-height: normal;
 }
 
-/* Small icon-only button (Copy), the same as the copy button on the Request Data confirmation. */
 .icon-button {
     flex-shrink: 0;
     display: block;
@@ -293,7 +240,6 @@
     display: block;
 }
 
-/* Small text button with an icon (Show / Hide). */
 .text-button {
     flex-shrink: 0;
     display: inline-flex;
@@ -320,7 +266,6 @@
     outline-offset: 2px;
 }
 
-/* Small dark "Copied" tip above the box's top-right corner; fades in and out. */
 .copied-tip {
     position: absolute;
     bottom: calc(100% + 6px);
@@ -341,11 +286,6 @@
     opacity: 1;
 }
 
-
-/* ==========================================================================
-   Phones (720px wide or less)
-   ========================================================================== */
-
 @media (max-width: 720px) {
     .details-card,
     .status-card,
@@ -353,7 +293,6 @@
         padding: 24px 16px;
     }
 
-    /* Smaller text so a whole token fits on about two lines. */
     .copy-field__value {
         font-size: 13px;
     }

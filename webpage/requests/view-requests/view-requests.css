@@ -1,17 +1,3 @@
-/*
- * view-requests.css
- * Styles used only by the View Requests page: the filter card, the scrollable
- * request window and its table, the messages shown inside the window, the ID menu
- * and the Close Request dialog field.
- * Shared pieces (header, buttons and button groups, inputs, alerts, badges, dialogs, toast)
- * live in ../shared/css/common.css.
- */
-
-
-/* ==========================================================================
-   Page layout: filter card above the requests card
-   ========================================================================== */
-
 .page--wide {
     display: flex;
     flex-direction: column;
@@ -20,15 +6,9 @@
     margin: 0 auto;
 }
 
-/* A smaller bottom margin than on other pages, because the 24px flex gap above adds to it. */
 .page--wide .page-title {
     margin-bottom: 16px;
 }
-
-
-/* ==========================================================================
-   Filter card
-   ========================================================================== */
 
 .filter-card {
     padding: 24px 32px;
@@ -69,17 +49,10 @@
     font-weight: 600;
 }
 
-/* Pulls the date error a little closer to the date boxes above it. */
 .filter-form .field__error {
     margin-top: -8px;
 }
 
-
-/* ==========================================================================
-   Filter inputs
-   ========================================================================== */
-
-/* Search box: magnifying glass icon inside the input on the left. */
 .search-box {
     position: relative;
 }
@@ -97,7 +70,6 @@
     padding-left: 42px;
 }
 
-/* Status dropdown: the browser arrow is replaced with the chevron icon from the design. */
 .select-input {
     appearance: none;
     padding-right: 44px;
@@ -112,21 +84,14 @@
     min-height: 45px;
 }
 
-/* An empty date box shows "mm/dd/yyyy" in grey, like a placeholder. */
 .date-input:not(.has-value) {
     color: var(--color-text-secondary);
 }
-
-
-/* ==========================================================================
-   Requests card
-   ========================================================================== */
 
 .requests-card {
     overflow: hidden;
 }
 
-/* "Your Requests" on the left, "Showing 8 requests · Newest first" on the right. */
 .requests-card__top {
     display: flex;
     flex-wrap: wrap;
@@ -154,12 +119,6 @@
     padding: 0 32px 16px;
 }
 
-
-/* ==========================================================================
-   Scrollable request window and table
-   ========================================================================== */
-
-/* Fixed height, scrolls inside. The table header stays at the top while rows scroll. */
 .request-window {
     display: flex;
     flex-direction: column;
@@ -199,13 +158,11 @@
     vertical-align: middle;
 }
 
-/* Column widths. ".request-table" in front makes these win over the "td" padding above. */
 .request-table .request-table__id-column {
     width: 292px;
     padding-left: 32px;
 }
 
-/* Lines the header text up with the ID text inside the ID button. */
 .request-table th.request-table__id-column {
     padding-left: 42px;
 }
@@ -223,7 +180,6 @@
     background-color: var(--color-row-hover);
 }
 
-/* The underlined request ID that opens the ID menu. */
 .id-button {
     display: inline-flex;
     align-items: center;
@@ -249,7 +205,6 @@
     background-color: var(--color-id-box);
 }
 
-/* The chevron points up while the menu is open. */
 .id-button[aria-expanded="true"] .id-button__chevron {
     transform: rotate(180deg);
 }
@@ -262,11 +217,6 @@
 .id-button:disabled {
     cursor: progress;
 }
-
-
-/* ==========================================================================
-   Messages inside the window (loading, no requests, no results, no active requests, failed)
-   ========================================================================== */
 
 .window-message {
     flex: 1;
@@ -296,11 +246,6 @@
 .window-message .btn {
     margin-top: 4px;
 }
-
-
-/* ==========================================================================
-   ID menu (View More Details / Close Request). The script places it under the ID.
-   ========================================================================== */
 
 .id-menu {
     position: fixed;
@@ -350,11 +295,6 @@
     background-color: var(--color-error-bg);
 }
 
-
-/* ==========================================================================
-   Close Request dialog field
-   ========================================================================== */
-
 .close-form__field {
     margin-top: 4px;
 }
@@ -362,12 +302,6 @@
 .close-form__textarea {
     height: 120px;
 }
-
-
-/* ==========================================================================
-   Phones (720px wide or less): filters stack and each row becomes a small card.
-   The filter buttons stack too (see .button-group in common.css).
-   ========================================================================== */
 
 @media (max-width: 720px) {
     .page--wide {
@@ -408,7 +342,6 @@
         height: 480px;
     }
 
-    /* The column headings are hidden; each row shows ID and date on the left, status on the right. */
     .request-table thead {
         display: none;
     }
@@ -440,7 +373,6 @@
         border: 0;
     }
 
-    /* Lines the ID text up with the date below it (the ID button has its own padding). */
     .request-table .request-table__id-column {
         margin-left: -10px;
     }

@@ -1,16 +1,3 @@
-/*
- * request-data.css
- * Styles used only by the Request Data page: the form card, the duration row,
- * the Days / Weeks / Months selector, the confirmation card and its request ID box.
- * Shared pieces (header, buttons and button groups, inputs, alerts, dialogs)
- * live in ../shared/css/common.css.
- */
-
-
-/* ==========================================================================
-   Form card
-   ========================================================================== */
-
 .form-card,
 .confirmation-card {
     max-width: 680px;
@@ -22,7 +9,6 @@
     padding: 40px;
 }
 
-/* "* Required" in the top-right corner of the card. */
 .form-card__required-note {
     position: absolute;
     top: 16px;
@@ -45,16 +31,10 @@
     height: 160px;
 }
 
-/* Divider line above Cancel and Submit Request (the buttons are laid out by .button-group). */
 .request-form__footer {
     padding-top: 24px;
     border-top: 1px solid var(--color-divider);
 }
-
-
-/* ==========================================================================
-   Access duration: number box + unit selector
-   ========================================================================== */
 
 .duration-row {
     display: flex;
@@ -69,7 +49,6 @@
     height: 45px;
 }
 
-/* The three options are joined into one bar; the 1px gaps show the border color between them. */
 .unit-selector {
     display: flex;
     gap: 1px;
@@ -84,7 +63,6 @@
     cursor: pointer;
 }
 
-/* The real radio button is invisible but still focusable and clickable through its label. */
 .unit-selector__radio {
     position: absolute;
     width: 1px;
@@ -107,14 +85,12 @@
     background-color: var(--color-id-box);
 }
 
-/* Selected unit: navy background, white text. */
 .unit-selector__radio:checked + .unit-selector__label {
     background-color: var(--color-navy);
     color: var(--color-white);
     font-weight: 600;
 }
 
-/* Keyboard focus ring drawn inside the option. */
 .unit-selector__radio:focus-visible + .unit-selector__label {
     box-shadow: inset 0 0 0 2px var(--color-navy);
 }
@@ -122,11 +98,6 @@
 .unit-selector__radio:checked:focus-visible + .unit-selector__label {
     box-shadow: inset 0 0 0 2px var(--color-navy), inset 0 0 0 4px var(--color-white);
 }
-
-
-/* ==========================================================================
-   Confirmation card
-   ========================================================================== */
 
 .confirmation-card {
     display: flex;
@@ -153,15 +124,9 @@
     font-weight: 700;
 }
 
-/* The heading gets focus so screen readers announce the confirmation. */
 .confirmation-card__heading:focus {
     outline: none;
 }
-
-
-/* ==========================================================================
-   Request ID box with the copy button
-   ========================================================================== */
 
 .request-id {
     display: flex;
@@ -206,7 +171,6 @@
     outline-offset: 2px;
 }
 
-/* Small dark "Copied" tip above the box; fades in and out. */
 .request-id__copied-tip {
     position: absolute;
     bottom: calc(100% + 8px);
@@ -225,11 +189,6 @@
 .request-id__copied-tip.is-visible {
     opacity: 1;
 }
-
-
-/* ==========================================================================
-   Phones (720px wide or less)
-   ========================================================================== */
 
 @media (max-width: 720px) {
     .form-card {
