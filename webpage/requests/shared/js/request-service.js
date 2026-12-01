@@ -565,7 +565,7 @@
         const result = await response.json().catch(() => null);
         if (!response.ok) {
             throw Object.assign(new Error(result?.error || "Could not reach the request service."),
-                { status: response.status, code: result?.code });
+                { status: response.status, code: result?.code, missingSections: result?.missingSections });
         }
         return result;
     }
@@ -578,7 +578,7 @@
 
     const signedInMethods = {
         saveRequest: async (data, reason, duration) => (await requestApi("/api/requests", { data, reason, duration })).rid,
-        filterRequests: async (options) => filterRequestRows((await requestApi("/api/requests")).requests, options),
+        filterRequests: (options) => requestApi("/api/requests?" + new URLSearchParams(options)),
         async getDetails(rid) {
             try {
                 return await requestApi(pathFor(rid));
@@ -587,10 +587,7 @@
                 throw error;
             }
         },
-        async canCloseRequest(rid) {
-            const request = await requestApi(pathFor(rid));
-            return { isAllowed: requestHelpers.canBeClosed(request), status: request.status };
-        },
+        canCloseRequest: (rid) => requestApi(`${pathFor(rid)}/can-close`),
         closeRequest: (rid, reason) => requestApi(`${pathFor(rid)}/close`, { reason }),
         async viewTokens(rid) {
             const result = await requestApi(`${pathFor(rid)}/token`);

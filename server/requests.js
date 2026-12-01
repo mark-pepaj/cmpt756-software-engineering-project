@@ -5,6 +5,8 @@ const columns = `request_id, user_id, status, data, reason, duration_amount, dur
     date_of_request::text, access_end_date::text, decline_reason, close_reason,
     assigned_approver_id, api_token`;
 const units = new Set(["days", "weeks", "months"]);
+const statuses = ["Submitted", "Approved", "Declined", "Completed"];
+const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 
 function requestError(status, message, code) {
     return Object.assign(new Error(message), { status, code });
@@ -33,6 +35,16 @@ function expiresOn({ amount, unit }, now) {
         expiry.setUTCDate(expiry.getUTCDate() + amount * (unit === "weeks" ? 7 : 1));
     }
     return expiry.toISOString();
+}
+
+// Request Validation: returns the sections that are missing ([] when the form is complete).
+function validate(data, reason, duration) {
+    const missing = [];
+    if (typeof data !== "string" || data.trim() === "") missing.push("data");
+    if (typeof reason !== "string" || reason.trim() === "") missing.push("reason");
+    if (!Number.isInteger(duration?.amount) || duration.amount < 1 || duration.amount > 999
+        || !units.has(duration.unit)) missing.push("duration");
+    return missing;
 }
 
 function containsPii(data) {
@@ -87,6 +99,50 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
         return rows.map(serialize);
     }
 
+    // View Requests: the user's requests that match the filters, newest first.
+    // With no status chosen, Completed requests are left out (getRequests).
+    async function filterRequests(uid, options) {
+        const conditions = ["user_id = $1"];
+        const params = [uid];
+
+        if (options.statusFilter) {
+            if (!statuses.includes(options.statusFilter)) throw requestError(400, "Choose a valid status.");
+            params.push(options.statusFilter);
+            conditions.push(`status = $${params.length}`);
+        } else {
+            conditions.push("status <> 'Completed'");
+        }
+        if (options.searchRid) {
+            params.push(`%${options.searchRid}%`);
+            conditions.push(`request_id ILIKE $${params.length}`);
+        }
+        if (options.startDate) {
+            if (!datePattern.test(options.startDate)) throw requestError(400, "Enter the From date as YYYY-MM-DD.");
+            params.push(options.startDate);
+            conditions.push(`date_of_request >= $${params.length}`);
+        }
+        if (options.endDate) {
+            if (!datePattern.test(options.endDate)) throw requestError(400, "Enter the To date as YYYY-MM-DD.");
+            params.push(options.endDate);
+            conditions.push(`date_of_request <= $${params.length}`);
+        }
+
+        const { rows } = await query(`SELECT ${columns} FROM public.requests
+            WHERE ${conditions.join(" AND ")}
+            ORDER BY date_of_request DESC, request_id DESC`, params);
+        const { rows: [count] } = await query(
+            "SELECT count(*)::int AS total FROM public.requests WHERE user_id = $1", [uid]);
+        return { requests: rows.map(serialize), totalCount: count.total };
+    }
+
+    // Close Request "Checking" step: getStatus(UID, RID), then Allowed or not.
+    async function canCloseRequest(uid, rid) {
+        const { rows: [row] } = await query(
+            "SELECT status FROM public.requests WHERE user_id = $1 AND request_id = $2", [uid, rid]);
+        if (!row) throw requestError(404, "This request could not be found.");
+        return { isAllowed: row.status === "Submitted" || row.status === "Approved", status: row.status };
+    }
+
     async function details(uid, rid, review) {
         const rows = await find(uid, rid, review);
         return rows[0] ? serialize(rows[0]) : null;
@@ -102,12 +158,14 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
     }
 
     async function submit(uid, input) {
-        const data = text(input.data, "Enter the requested data.");
-        const reason = text(input.reason, "Enter a reason for the request.");
-        const duration = validDuration(input.duration);
+        const { data, reason, duration } = input;
+        const missingSections = validate(data, reason, duration);
+        if (missingSections.length > 0) {
+            throw Object.assign(requestError(400, "Some required sections are empty.", "MISSING_SECTIONS"), { missingSections });
+        }
         const { rows: [row] } = await query(`INSERT INTO public.requests
             (user_id, data, reason, duration_amount, duration_unit)
-            VALUES ($1, $2, $3, $4, $5) RETURNING request_id`, [uid, data, reason, duration.amount, duration.unit]);
+            VALUES ($1, $2, $3, $4, $5) RETURNING request_id`, [uid, data.trim(), reason.trim(), duration.amount, duration.unit]);
         return row.request_id;
     }
 
@@ -170,7 +228,7 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
         return { ...grant, token: row.api_token, endpoint: row.api_endpoint, accessEndDate: row.access_end_date };
     }
 
-    return { list, details, submit, decide, close, findGrant };
+    return { list, filterRequests, canCloseRequest, details, submit, decide, close, findGrant };
 }
 
 module.exports = { createRequestService };
