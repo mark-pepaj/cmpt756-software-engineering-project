@@ -31,6 +31,41 @@ test("submitting a request with empty sections returns the missing sections and 
     assert.equal(queries.length, 1);
 });
 
+test("view requests filters in the database and checks whether a request can be closed", async (t) => {
+    const queries = [];
+    const auth = { getUser: () => ({ userId: "requester-id", role: "External Requester" }), pruneExpired() {} };
+    const requests = createRequestService(async (sql, params) => {
+        queries.push({ sql, params });
+        if (sql.includes("count(*)")) return { rows: [{ total: 5 }] };
+        if (sql.startsWith("SELECT status")) return { rows: [{ status: "Declined" }] };
+        return { rows: [] };
+    });
+    const server = createApp(undefined, auth, requests);
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    t.after(() => new Promise((resolve) => server.close(resolve)));
+    const get = (path) => fetch(`http://127.0.0.1:${server.address().port}${path}`, {
+        headers: { Cookie: "idex_session=requester" },
+    });
+
+    // getRequests: every request that isn't Completed, for the signed-in user only.
+    const list = await get("/api/requests");
+    assert.equal(list.status, 200);
+    assert.deepEqual(await list.json(), { requests: [], totalCount: 5 });
+    assert.match(queries[0].sql, /status <> 'Completed'/);
+    assert.deepEqual(queries[0].params, ["requester-id"]);
+
+    // filterRequests: the chosen options become part of the query.
+    queries.length = 0;
+    await get("/api/requests?statusFilter=Approved&searchRid=0019&startDate=2026-11-01&endDate=2026-12-31");
+    assert.deepEqual(queries[0].params, ["requester-id", "Approved", "%0019%", "2026-11-01", "2026-12-31"]);
+
+    assert.equal((await get("/api/requests?statusFilter=Bogus")).status, 400);
+
+    // canCloseRequest: a Declined request can't be closed.
+    const check = await get("/api/requests/REQ-0001/can-close");
+    assert.deepEqual(await check.json(), { isAllowed: false, status: "Declined" });
+});
+
 test("request routes use session identities and restrict access to adjudication", async (t) => {
     const calls = [];
     const users = new Map([

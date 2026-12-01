@@ -5,6 +5,8 @@ const columns = `request_id, user_id, status, data, reason, duration_amount, dur
     date_of_request::text, access_end_date::text, decline_reason, close_reason,
     assigned_approver_id, api_token`;
 const units = new Set(["days", "weeks", "months"]);
+const statuses = ["Submitted", "Approved", "Declined", "Completed"];
+const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 
 function requestError(status, message, code) {
     return Object.assign(new Error(message), { status, code });
@@ -97,6 +99,50 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
         return rows.map(serialize);
     }
 
+    // View Requests: the user's requests that match the filters, newest first.
+    // With no status chosen, Completed requests are left out (getRequests).
+    async function filterRequests(uid, options) {
+        const conditions = ["user_id = $1"];
+        const params = [uid];
+
+        if (options.statusFilter) {
+            if (!statuses.includes(options.statusFilter)) throw requestError(400, "Choose a valid status.");
+            params.push(options.statusFilter);
+            conditions.push(`status = $${params.length}`);
+        } else {
+            conditions.push("status <> 'Completed'");
+        }
+        if (options.searchRid) {
+            params.push(`%${options.searchRid}%`);
+            conditions.push(`request_id ILIKE $${params.length}`);
+        }
+        if (options.startDate) {
+            if (!datePattern.test(options.startDate)) throw requestError(400, "Enter the From date as YYYY-MM-DD.");
+            params.push(options.startDate);
+            conditions.push(`date_of_request >= $${params.length}`);
+        }
+        if (options.endDate) {
+            if (!datePattern.test(options.endDate)) throw requestError(400, "Enter the To date as YYYY-MM-DD.");
+            params.push(options.endDate);
+            conditions.push(`date_of_request <= $${params.length}`);
+        }
+
+        const { rows } = await query(`SELECT ${columns} FROM public.requests
+            WHERE ${conditions.join(" AND ")}
+            ORDER BY date_of_request DESC, request_id DESC`, params);
+        const { rows: [count] } = await query(
+            "SELECT count(*)::int AS total FROM public.requests WHERE user_id = $1", [uid]);
+        return { requests: rows.map(serialize), totalCount: count.total };
+    }
+
+    // Close Request "Checking" step: getStatus(UID, RID), then Allowed or not.
+    async function canCloseRequest(uid, rid) {
+        const { rows: [row] } = await query(
+            "SELECT status FROM public.requests WHERE user_id = $1 AND request_id = $2", [uid, rid]);
+        if (!row) throw requestError(404, "This request could not be found.");
+        return { isAllowed: row.status === "Submitted" || row.status === "Approved", status: row.status };
+    }
+
     async function details(uid, rid, review) {
         const rows = await find(uid, rid, review);
         return rows[0] ? serialize(rows[0]) : null;
@@ -182,7 +228,7 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
         return { ...grant, token: row.api_token, endpoint: row.api_endpoint, accessEndDate: row.access_end_date };
     }
 
-    return { list, details, submit, decide, close, findGrant };
+    return { list, filterRequests, canCloseRequest, details, submit, decide, close, findGrant };
 }
 
 module.exports = { createRequestService };

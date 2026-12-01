@@ -197,12 +197,14 @@ async function handleRequests(request, response, url, auth, requests, access) {
     if (method !== "GET") requireSameOrigin(request);
 
     if (!suffix && method === "GET") {
-        return json(response, 200, { requests: await requests.list(user.userId, review) });
+        if (review) return json(response, 200, { requests: await requests.list(user.userId, true) });
+        // View Requests: getRequests / filterRequests, filtered by the database.
+        return json(response, 200, await requests.filterRequests(user.userId, Object.fromEntries(url.searchParams)));
     }
     if (!suffix && method === "POST" && !review) {
         return json(response, 201, { rid: await requests.submit(user.userId, await readJson(request)) });
     }
-    const match = /^\/([a-zA-Z0-9_-]+)(?:\/(decision|close|token))?$/.exec(suffix);
+    const match = /^\/([a-zA-Z0-9_-]+)(?:\/(decision|close|token|can-close))?$/.exec(suffix);
     if (!match) throw httpError(404, "Not found.");
     const [, rid, action] = match;
     if (!action && method === "GET") {
@@ -212,6 +214,9 @@ async function handleRequests(request, response, url, auth, requests, access) {
     }
     if (review && action === "decision" && method === "POST") {
         return json(response, 200, await requests.decide(user.userId, rid, await readJson(request), access));
+    }
+    if (!review && action === "can-close" && method === "GET") {
+        return json(response, 200, await requests.canCloseRequest(user.userId, rid));
     }
     if (!review && action === "close" && method === "POST") {
         return json(response, 200, await requests.close(user.userId, rid, await readJson(request)));
