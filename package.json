@@ -1,6 +1,7 @@
 {
   "dependencies": {
     "graphql": "16.11.0",
+    "node-pg-migrate": "^9.0.0",
     "pg": "^8.23.1"
   },
   "name": "idex-prototype",
@@ -8,7 +9,8 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env server/index.js",
     "set-password": "node --env-file-if-exists=.env server/set-password.js",
-    "test": "node --test",
+    "migrate": "node --env-file-if-exists=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js --migrations-dir server/migrations",
+    "test": "node --test \"tests/unit/*.test.js\"",
     "test:system": "playwright test"
   },
   "devDependencies": {

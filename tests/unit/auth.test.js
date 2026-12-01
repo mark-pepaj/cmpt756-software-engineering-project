@@ -1,9 +1,9 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { createAuthService } = require("./auth");
-const { createAccessService } = require("./access");
-const { hashPassword, verifyPassword } = require("./passwords");
-const { createApp } = require("./index");
+const { createAuthService } = require("../../server/auth");
+const { createAccessService } = require("../../server/access");
+const { hashPassword, verifyPassword } = require("../../server/passwords");
+const { createApp } = require("../../server/index");
 
 const password = "correct horse battery";
 

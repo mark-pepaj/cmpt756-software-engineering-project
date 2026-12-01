@@ -10,7 +10,7 @@ IDeX (Inter-organization Data Exchange) is a browser prototype for requesting an
 
 ## Local Development
 
-- Run `python3 -m http.server 8000 --bind 127.0.0.1 --directory webpage` from the repository root. Open `http://localhost:8000/` for login or `http://localhost:8000/data_request_submission.html` to exercise the mocked request flow.
+- Set up `.env` as described in `README.md`, run `npm run migrate -- up` for any new migrations, then `npm start`. Open `http://127.0.0.1:8000/` and sign in; every page needs a signed-in user.
 - If you change a specification, run `latexmk -pdf main.tex` from `latex_specifications_doc/` or `latexmk -pdf specifications.tex` from `official_specification_document/`, then review the PDF.
 
 ## Coding Style
@@ -19,7 +19,7 @@ Match the indentation of the file you edit. The data request HTML, CSS, and Java
 
 ## Testing
 
-This repository uses manual browser verification. Check the browser console and confirm that changed pages load their local styles, scripts, and icons. For data request changes, exercise required-field validation, successful submission, simulated failure, and the discard dialog using sample data.
+All test files live in `tests/`: unit tests in `tests/unit/` (`npm test`), Playwright browser tests in `tests/system/` (`npm run test:system`), and test data in `tests/fixtures/`. Browser tests need a throwaway test database, never the team database; see `README.md`. Also check changed pages in the browser: the console is clean and local styles, scripts, and icons load. For data request changes, exercise required-field validation, successful submission, and the discard dialog.
 
 ## Commits and Pull Requests
 

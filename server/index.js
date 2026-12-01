@@ -8,7 +8,6 @@ const { connectOrganizationDatabase, createOrganizationReader } = require("./org
 const { createAuthService } = require("./auth");
 const { createRequestService } = require("./requests");
 const db = require("./db");
-const catalog = require("../webpage/requests/shared/data/access-catalog.json");
 
 const siteRoot = resolve(__dirname, "../webpage");
 const mediaTypes = {
@@ -20,7 +19,6 @@ const mediaTypes = {
     ".png": "image/png",
 };
 const maxBodySize = 16_384;
-const localHost = /^(localhost|127\.0\.0\.1)(:\d+)?$/;
 
 function json(response, status, value) {
     response.writeHead(status, {
@@ -83,16 +81,6 @@ async function servePage(request, response, url) {
     await pipeline(createReadStream(filePath), response);
 }
 
-function authorizeDemoOrigin(request) {
-    // This bridge connects the existing mock requester and approver pages to the
-    // synthetic organization. Real accounts would be checked by a login service.
-    const { host, origin, "sec-fetch-site": fetchSite } = request.headers;
-    if (!localHost.test(host ?? "") || (origin && origin !== `http://${host}`) ||
-        (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none")) {
-        throw httpError(403, "Demo grant management requires the local IDeX origin.");
-    }
-}
-
 const sessionCookie = "idex_session";
 
 function readSessionId(request) {
@@ -149,39 +137,6 @@ async function handleAuth(request, response, url, auth) {
     }
     if (url.pathname === "/auth/me" && method === "GET") {
         json(response, 200, { user: requireUser(request, auth) });
-        return;
-    }
-    throw httpError(404, "Not found.");
-}
-
-async function handleDemo(request, response, url, access) {
-    authorizeDemoOrigin(request);
-    const { method } = request;
-    if (url.pathname === "/demo/access/catalog" && method === "GET") {
-        json(response, 200, catalog);
-        return;
-    }
-    if (url.pathname === "/demo/access/grants" && method === "POST") {
-        const grant = access.issueAccess(await readJson(request));
-        json(response, 201, grant);
-        return;
-    }
-    const grantPath = /^\/demo\/access\/grants\/([a-zA-Z0-9-]+)$/.exec(url.pathname);
-    if (grantPath && (method === "GET" || method === "DELETE")) {
-        const [, grantId] = grantPath;
-        const uid = url.searchParams.get("uid");
-        const rid = url.searchParams.get("rid");
-        if (method === "GET") {
-            const grant = grantId === "sample" ? access.viewSampleAccess(uid, rid) : access.viewAccess(uid, rid, grantId);
-            json(response, 200, grant);
-        } else {
-            if (grantId === "sample") {
-                access.revokeSampleAccess(uid, rid);
-            } else {
-                access.revokeAccess(uid, rid, grantId);
-            }
-            response.writeHead(204, { "Cache-Control": "no-store" }).end();
-        }
         return;
     }
     throw httpError(404, "Not found.");
@@ -251,8 +206,6 @@ function createApp(
                 await handleAuth(request, response, url, auth);
             } else if (/^\/api\/(?:review\/)?requests(?:\/|$)/.test(url.pathname)) {
                 await handleRequests(request, response, url, auth, requests, access);
-            } else if (url.pathname.startsWith("/demo/access/")) {
-                await handleDemo(request, response, url, access);
             } else {
                 await servePage(request, response, url);
             }
@@ -269,12 +222,10 @@ function createApp(
                     ...(error.code === "MISSING_SECTIONS" ? { code: error.code, missingSections: error.missingSections } : {}) });
         }
     });
-    const expirationScheduler = setInterval(() => {
-        access.expireAccess();
-        auth.pruneExpired();
-    }, 60_000);
-    expirationScheduler.unref();
-    server.on("close", () => clearInterval(expirationScheduler));
+    // Every minute, forget sign-in sessions that have expired.
+    const sessionCleanup = setInterval(() => auth.pruneExpired(), 60_000);
+    sessionCleanup.unref();
+    server.on("close", () => clearInterval(sessionCleanup));
     return server;
 }
 
@@ -283,8 +234,7 @@ if (require.main === module) {
     const database = connectOrganizationDatabase(process.env.ORG_DATABASE_URL);
     database.on("error", () => console.error("An idle organization database connection failed."));
     const requests = createRequestService();
-    const access = createAccessService(Date.now, createOrganizationReader(database),
-        process.env.DATABASE_URL ? requests.findGrant : undefined);
+    const access = createAccessService(Date.now, createOrganizationReader(database), requests.findGrant);
     const server = createApp(access, undefined, requests);
     server.on("close", () => {
         database.end();
