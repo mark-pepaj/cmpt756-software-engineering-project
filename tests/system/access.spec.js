@@ -6,15 +6,13 @@ const approvalExplanation = "Daily subway ridership are approved for this report
 async function submitAndOpenReview(page, requestedData) {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await page.getByRole("link", { name: "Open requester demo" }).click();
-    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Request Data" }).click();
-    await page.getByLabel("Data Needed").fill(requestedData);
-    await page.getByLabel("Reason for Request").fill("Prepare a monthly operations report.");
-    await page.getByLabel("Access Duration").fill("14");
-    await page.getByRole("button", { name: "Submit Request" }).click();
-    await expect(page.getByRole("heading", { name: "Request Submitted" })).toBeVisible();
+    // The Request Data page needs a signed-in user, so the demo request is saved directly.
+    const requestId = await page.evaluate((data) => {
+        const { requestService } = window.idex;
+        return requestService.saveRequest(requestService.currentUserId, data,
+            "Prepare a monthly operations report.", { amount: 14, unit: "days" });
+    }, requestedData);
 
-    const requestId = await page.locator("#request-id-value").innerText();
-    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Home" }).click();
     await page.getByRole("link", { name: "Approver Demo" }).click();
     await page.getByRole("button", { name: new RegExp(requestId) }).click();
     await expect(page.locator("#requested-data")).toHaveText(requestedData);

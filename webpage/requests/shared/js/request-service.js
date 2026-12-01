@@ -565,7 +565,7 @@
         const result = await response.json().catch(() => null);
         if (!response.ok) {
             throw Object.assign(new Error(result?.error || "Could not reach the request service."),
-                { status: response.status, code: result?.code });
+                { status: response.status, code: result?.code, missingSections: result?.missingSections });
         }
         return result;
     }

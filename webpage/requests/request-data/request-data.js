@@ -11,17 +11,20 @@
  *   viewRequestForm()   shows an empty form.
  *   submit()            validates the form, then saves it (saveRequest) or highlights what's missing.
  *   validate()          the "Request Validation" step: finds the sections that are missing.
+ *                       The server checks again and sends back any missing sections.
  *   highlightMissing()  turns the missing sections red ("Highlight missing sections").
  *   showConfirmation()  shows the new request ID ("confirmation(RID)").
  *   cancel()            goes back to the home page.
  *
- * Needs: data-request.js, request-service.js, demo-panel.js and clipboard.js.
+ * Only signed-in users can use this page; anyone else is sent to the login page.
+ *
+ * Needs: data-request.js, session.js, request-service.js and clipboard.js.
  */
 
 (function (window, document) {
     "use strict";
 
-    const { requestService, demoPanel, copyText } = window.idex;
+    const { requestService, session, copyText } = window.idex;
 
     const HOME_PAGE_URL = "../../home/home.html";
     const COPIED_TIP_DURATION_MS = 1500;
@@ -80,6 +83,9 @@
     // =====================================================================
     // Page state
     // =====================================================================
+
+    // The signed-in user (set when the page starts).
+    let currentUser = null;
 
     // True while the request is being saved, so it can't be sent twice.
     let isSubmitting = false;
@@ -150,9 +156,16 @@
         hideAlert();
         setSubmitting(true);
 
-        requestService.saveRequest(requestService.currentUserId, data.trim(), reason.trim(), duration)
+        requestService.saveRequest(currentUser.userId, data.trim(), reason.trim(), duration)
             .then((rid) => showConfirmation(rid))
-            .catch(() => showSubmissionFailed())
+            .catch((error) => {
+                // The server found missing sections: highlight them, like the check above.
+                if (error.code === "MISSING_SECTIONS") {
+                    highlightMissing(error.missingSections);
+                } else {
+                    showSubmissionFailed();
+                }
+            })
             .finally(() => setSubmitting(false));
     }
 
@@ -397,6 +410,9 @@
     // Start the page
     // =====================================================================
 
-    viewRequestForm();
-    demoPanel.init();
+    // Show the form once we know who is signed in (signed-out visitors go to the login page).
+    session.requireUser().then((user) => {
+        currentUser = user;
+        viewRequestForm();
+    });
 })(window, document);

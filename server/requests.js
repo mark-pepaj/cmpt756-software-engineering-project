@@ -35,6 +35,16 @@ function expiresOn({ amount, unit }, now) {
     return expiry.toISOString();
 }
 
+// Request Validation: returns the sections that are missing ([] when the form is complete).
+function validate(data, reason, duration) {
+    const missing = [];
+    if (typeof data !== "string" || data.trim() === "") missing.push("data");
+    if (typeof reason !== "string" || reason.trim() === "") missing.push("reason");
+    if (!Number.isInteger(duration?.amount) || duration.amount < 1 || duration.amount > 999
+        || !units.has(duration.unit)) missing.push("duration");
+    return missing;
+}
+
 function containsPii(data) {
     return /\b(?:pii|personal(?:ly identifiable)?|names?|e[- ]?mails?|phone|addresses?|salary|salaries|passport|ssn|contact|payment|license plates?)\b/i.test(data);
 }
@@ -102,12 +112,14 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
     }
 
     async function submit(uid, input) {
-        const data = text(input.data, "Enter the requested data.");
-        const reason = text(input.reason, "Enter a reason for the request.");
-        const duration = validDuration(input.duration);
+        const { data, reason, duration } = input;
+        const missingSections = validate(data, reason, duration);
+        if (missingSections.length > 0) {
+            throw Object.assign(requestError(400, "Some required sections are empty.", "MISSING_SECTIONS"), { missingSections });
+        }
         const { rows: [row] } = await query(`INSERT INTO public.requests
             (user_id, data, reason, duration_amount, duration_unit)
-            VALUES ($1, $2, $3, $4, $5) RETURNING request_id`, [uid, data, reason, duration.amount, duration.unit]);
+            VALUES ($1, $2, $3, $4, $5) RETURNING request_id`, [uid, data.trim(), reason.trim(), duration.amount, duration.unit]);
         return row.request_id;
     }
 

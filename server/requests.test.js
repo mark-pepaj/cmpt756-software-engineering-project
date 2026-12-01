@@ -1,6 +1,35 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { createApp } = require("./index");
+const { createRequestService } = require("./requests");
+
+test("submitting a request with empty sections returns the missing sections and saves nothing", async (t) => {
+    const queries = [];
+    const auth = { getUser: () => ({ userId: "requester-id", role: "External Requester" }), pruneExpired() {} };
+    const requests = createRequestService(async (sql) => {
+        queries.push(sql);
+        return { rows: [{ request_id: "REQ-0001" }] };
+    });
+    const server = createApp(undefined, auth, requests);
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    t.after(() => new Promise((resolve) => server.close(resolve)));
+
+    const send = (body) => fetch(`http://127.0.0.1:${server.address().port}/api/requests`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Cookie: "idex_session=requester" },
+        body: JSON.stringify(body),
+    });
+
+    const empty = await send({ data: " ", duration: { amount: 0, unit: "days" } });
+    assert.equal(empty.status, 400);
+    assert.deepEqual((await empty.json()).missingSections, ["data", "reason", "duration"]);
+    assert.equal(queries.length, 0);
+
+    const complete = await send({ data: "Daily ridership", reason: "Report", duration: { amount: 14, unit: "days" } });
+    assert.equal(complete.status, 201);
+    assert.deepEqual(await complete.json(), { rid: "REQ-0001" });
+    assert.equal(queries.length, 1);
+});
 
 test("request routes use session identities and restrict access to adjudication", async (t) => {
     const calls = [];

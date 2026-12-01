@@ -260,7 +260,8 @@ function createApp(
             if (status === 500) console.error(error);
             const message = error.status ? error.message : "Internal server error.";
             json(response, status, url?.pathname === "/graphql" ? { errors: [{ message }] } :
-                { error: message, ...(status === 409 && error.code === "ALREADY_DECIDED" ? { code: error.code } : {}) });
+                { error: message, ...(status === 409 && error.code === "ALREADY_DECIDED" ? { code: error.code } : {}),
+                    ...(error.code === "MISSING_SECTIONS" ? { code: error.code, missingSections: error.missingSections } : {}) });
         }
     });
     const expirationScheduler = setInterval(() => {
