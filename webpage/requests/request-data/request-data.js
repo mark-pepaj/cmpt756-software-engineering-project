@@ -84,9 +84,6 @@
     // Page state
     // =====================================================================
 
-    // The signed-in user (set when the page starts).
-    let currentUser = null;
-
     // True while the request is being saved, so it can't be sent twice.
     let isSubmitting = false;
 
@@ -156,7 +153,7 @@
         hideAlert();
         setSubmitting(true);
 
-        requestService.saveRequest(currentUser.userId, data.trim(), reason.trim(), duration)
+        requestService.saveRequest(data.trim(), reason.trim(), duration)
             .then((rid) => showConfirmation(rid))
             .catch((error) => {
                 // The server found missing sections: highlight them, like the check above.
@@ -411,8 +408,5 @@
     // =====================================================================
 
     // Show the form once we know who is signed in (signed-out visitors go to the login page).
-    session.requireUser().then((user) => {
-        currentUser = user;
-        viewRequestForm();
-    });
+    session.requireUser().then(() => viewRequestForm());
 })(window, document);

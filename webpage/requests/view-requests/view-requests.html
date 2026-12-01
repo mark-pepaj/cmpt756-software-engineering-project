@@ -16,7 +16,6 @@
         <script src="../shared/js/access-service.js" defer></script>
         <script src="../shared/js/session.js" defer></script>
         <script src="../shared/js/request-service.js" defer></script>
-        <script src="../shared/js/demo-panel.js" defer></script>
         <script src="view-requests.js" defer></script>
     </head>
 
@@ -192,22 +191,5 @@
         </dialog>
 
         <div class="toast" id="toast" role="status"></div>
-
-        <aside class="demo-panel" aria-label="Demo controls">
-            <p class="demo-panel__title">Demo</p>
-            <label class="demo-panel__option">
-                <input type="checkbox" data-demo-setting="simulateNoRequests">
-                Simulate no requests
-            </label>
-            <label class="demo-panel__option">
-                <input type="checkbox" data-demo-setting="simulateServerFailure">
-                Simulate server failure
-            </label>
-            <label class="demo-panel__option">
-                <input type="checkbox" data-demo-setting="simulateSlowLoading">
-                Simulate slow loading
-            </label>
-            <button class="demo-panel__reset" type="button" data-demo-action="reset">Reset demo data</button>
-        </aside>
     </body>
 </html>

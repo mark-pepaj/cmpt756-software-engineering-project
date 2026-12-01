@@ -15,7 +15,6 @@
         <script src="../requests/shared/js/data-request.js" defer></script>
         <script src="../requests/shared/js/request-service.js" defer></script>
         <script src="../requests/shared/js/session.js" defer></script>
-        <script src="../requests/shared/js/demo-panel.js" defer></script>
         <script src="home.js" defer></script>
     </head>
 
@@ -27,7 +26,7 @@
                     <li><a class="site-nav__link" href="home.html" aria-current="page">Home</a></li>
                     <li><a class="site-nav__link" href="../requests/request-data/request-data.html">Request Data</a></li>
                     <li><a class="site-nav__link" href="../requests/view-requests/view-requests.html">View Requests</a></li>
-                    <li><a class="site-nav__link" id="approvals-link" href="../request_approval.html?demo=1">Approver Demo</a></li>
+                    <li><a class="site-nav__link" id="approvals-link" href="../request_approval.html" hidden>Data Request Approvals</a></li>
                 </ul>
             </nav>
             <img class="site-header__account" src="../requests/shared/icons/account-icon.svg" alt="Account" width="40" height="40">
@@ -148,22 +147,5 @@
         </main>
 
         <div class="toast" id="toast" role="status"></div>
-
-        <aside class="demo-panel" aria-label="Demo controls">
-            <p class="demo-panel__title">Demo</p>
-            <label class="demo-panel__option">
-                <input type="checkbox" data-demo-setting="simulateNoRequests">
-                Simulate no requests
-            </label>
-            <label class="demo-panel__option">
-                <input type="checkbox" data-demo-setting="simulateServerFailure">
-                Simulate server failure
-            </label>
-            <label class="demo-panel__option">
-                <input type="checkbox" data-demo-setting="simulateSlowLoading">
-                Simulate slow loading
-            </label>
-            <button class="demo-panel__reset" type="button" data-demo-action="reset">Reset demo data</button>
-        </aside>
     </body>
 </html>

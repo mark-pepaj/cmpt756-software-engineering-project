@@ -11,17 +11,15 @@
  *                                waiting for review.
  * - Manage Account is a placeholder until the account management page exists.
  *
- * Needs: data-request.js, request-service.js and demo-panel.js.
+ * Only signed-in users can use this page; anyone else is sent to the login page.
+ *
+ * Needs: data-request.js, session.js and request-service.js.
  */
 
 (function (window, document) {
     "use strict";
 
-    const { requestService, REQUEST_STATUS, requestHelpers, dateUtils, demoPanel, session } = window.idex;
-
-    // Request data still comes from the fake backend's sample user; the greeting uses the real
-    // signed-in user from the server session.
-    const currentUserId = requestService.currentUserId;
+    const { requestService, REQUEST_STATUS, requestHelpers, dateUtils, session } = window.idex;
 
     const DETAILS_PAGE_URL = "../requests/view-requests/request-details.html";
 
@@ -151,8 +149,8 @@
         showLoading();
 
         Promise.all([
-            requestService.getRequests(currentUserId),
-            requestService.filterRequests(currentUserId, { statusFilter: REQUEST_STATUS.COMPLETED }),
+            requestService.getRequests(),
+            requestService.filterRequests({ statusFilter: REQUEST_STATUS.COMPLETED }),
         ])
             .then(([activeResult, completedResult]) => {
                 if (loadNumber !== latestLoadNumber) {
@@ -376,22 +374,11 @@
 
     retryButton.addEventListener("click", loadHome);
 
+    // Start once we know who is signed in (signed-out visitors go to the login page).
     welcomeTitle.textContent = "Welcome back";
-    session.getCurrentUser().then((user) => {
-        if (!user) return;
+    session.requireUser().then((user) => {
         if (user.firstName) welcomeTitle.textContent = `Welcome back, ${user.firstName}`;
-        const approvalsLink = document.getElementById("approvals-link");
-        approvalsLink.hidden = user.role !== "Approver";
-        approvalsLink.href = "../request_approval.html";
-        approvalsLink.textContent = "Data Request Approvals";
-    });
-    loadHome();
-
-    demoPanel.init({
-        onSettingChange: loadHome,
-        onReset: () => {
-            loadHome();
-            showToast("Demo data reset.");
-        },
+        document.getElementById("approvals-link").hidden = user.role !== "Approver";
+        loadHome();
     });
 })(window, document);
