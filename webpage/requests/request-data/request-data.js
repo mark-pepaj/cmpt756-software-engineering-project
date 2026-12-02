@@ -2,26 +2,18 @@
  * request-data.js
  * Runs the Request Data page.
  *
- * Flow (from the activity, sequence and state diagrams):
- *   Display Form --Submit--> Validating --Missing Information--> Incomplete --Submit--> Validating ...
- *   Validating --Form Complete--> Saving --Saved--> Confirmation (shows the request ID)
- *   Display Form / Incomplete --Cancel--> home page
- *
- * The main functions are named after the sequence diagram:
- *   viewRequestForm()   shows an empty form.
- *   submit()            validates the form, then saves it (saveRequest) or highlights what's missing.
- *   validate()          the "Request Validation" step: finds the sections that are missing.
- *                       The server checks again and sends back any missing sections.
- *   highlightMissing()  turns the missing sections red ("Highlight missing sections").
- *   showConfirmation()  shows the new request ID ("confirmation(RID)").
- *   cancel()            goes back to the home page.
- *
- * Only signed-in users can use this page; anyone else is sent to the login page.
+ * Follows the Request Data diagrams:
+ *   Display Form  viewRequestForm() shows an empty form.
+ *   Validating    submit() sends the form to the server, which checks every section.
+ *   Incomplete    highlightMissing() turns the missing sections red with a hint.
+ *   Saving        the server saves the request as Submitted and returns its ID.
+ *   Confirmation  showConfirmation() shows the request ID.
+ *   Cancel        cancel() goes back to the home page (asking first if anything was typed).
  *
  * Needs: data-request.js, session.js, request-service.js and clipboard.js.
  */
 
-(function (window, document) {
+(function () {
     "use strict";
 
     const { requestService, session, copyText } = window.idex;
@@ -30,23 +22,8 @@
     const COPIED_TIP_DURATION_MS = 1500;
     const DEFAULT_DURATION_UNIT = "days";
 
-    // The three sections of the form. The values match the data-section attributes in the HTML.
-    const FORM_SECTION = Object.freeze({
-        DATA: "data",
-        REASON: "reason",
-        DURATION: "duration",
-    });
-
-    // What the red banner at the top of the form can be showing.
-    const ALERT_TYPE = Object.freeze({
-        MISSING: "missing",   // how many required fields are empty
-        FAILURE: "failure",   // saving failed on the server
-    });
-
-
-    // =====================================================================
-    // Page elements, looked up once
-    // =====================================================================
+    // The form's sections. Each one has the elements #<section>-input, #<section>-help and #<section>-error.
+    const SECTIONS = ["data", "reason", "duration"];
 
     const formCard = document.getElementById("form-card");
     const form = document.getElementById("request-form");
@@ -55,6 +32,9 @@
     const alertBody = document.getElementById("form-alert-body");
     const cancelButton = document.getElementById("cancel-button");
     const submitButton = document.getElementById("submit-button");
+    const dataInput = document.getElementById("data-input");
+    const reasonInput = document.getElementById("reason-input");
+    const durationInput = document.getElementById("duration-input");
 
     const confirmationCard = document.getElementById("confirmation-card");
     const confirmationHeading = document.getElementById("confirmation-heading");
@@ -67,123 +47,50 @@
     const keepEditingButton = document.getElementById("keep-editing-button");
     const discardButton = document.getElementById("discard-button");
 
-    const dataInput = document.getElementById("data-input");
-    const reasonInput = document.getElementById("reason-input");
-    const durationInput = document.getElementById("duration-input");
-
-    // Each section's input box and red error message.
-    const sectionElements = {
-        [FORM_SECTION.DATA]: { input: dataInput, error: document.getElementById("data-error") },
-        [FORM_SECTION.REASON]: { input: reasonInput, error: document.getElementById("reason-error") },
-        [FORM_SECTION.DURATION]: { input: durationInput, error: document.getElementById("duration-error") },
-    };
-    const allSections = Object.keys(sectionElements);
-
-
-    // =====================================================================
-    // Page state
-    // =====================================================================
-
-    // True while the request is being saved, so it can't be sent twice.
-    let isSubmitting = false;
-
-    // What the red banner is showing right now: one of ALERT_TYPE, or null when it is hidden.
-    let alertType = null;
-
     // Where Discard takes the user, and what gets focus back if they choose Keep Editing.
     let pendingLeaveUrl = HOME_PAGE_URL;
-    let pendingLeaveTrigger = null;
+    let pendingLeaveTrigger = cancelButton;
 
     let copiedTipTimer = null;
 
 
-    // =====================================================================
-    // Main steps (named after the sequence diagram)
-    // =====================================================================
-
-    // "Display Form" state: an empty form with no errors.
+    // Display Form: an empty form with no errors.
     function viewRequestForm() {
         form.reset();
-        allSections.forEach((section) => setSectionMissing(section, false));
-        hideAlert();
-
+        SECTIONS.forEach((section) => setSectionMissing(section, false));
+        alertBox.hidden = true;
         confirmationCard.hidden = true;
         formCard.hidden = false;
     }
 
-    /**
-     * "Validating" state: checks each section and returns the ones that are missing.
-     * A duration counts as missing when it is empty or 0.
-     * @param {string} data
-     * @param {string} reason
-     * @param {{amount: number, unit: string}} duration
-     * @returns {string[]} The missing sections (values of FORM_SECTION). Empty when the form is complete.
-     */
-    function validate(data, reason, duration) {
-        const missingSections = [];
-
-        if (data.trim() === "") {
-            missingSections.push(FORM_SECTION.DATA);
-        }
-        if (reason.trim() === "") {
-            missingSections.push(FORM_SECTION.REASON);
-        }
-        if (!Number.isInteger(duration.amount) || duration.amount < 1) {
-            missingSections.push(FORM_SECTION.DURATION);
-        }
-
-        return missingSections;
-    }
-
-    // Submit Request: validate, then either highlight what's missing or save the request.
-    function submit() {
-        if (isSubmitting) {
-            return;
-        }
-
-        const { data, reason, duration } = readFormValues();
-        const missingSections = validate(data, reason, duration);
-
-        if (missingSections.length > 0) {
-            highlightMissing(missingSections);
-            return;
-        }
-
-        // "Saving" state: the request is saved and the server sends back its unique ID.
-        hideAlert();
+    // Validating and Saving: the server checks the form, then saves it or says what's missing.
+    async function submit() {
+        alertBox.hidden = true;
         setSubmitting(true);
-
-        requestService.saveRequest(data.trim(), reason.trim(), duration)
-            .then((rid) => showConfirmation(rid))
-            .catch((error) => {
-                // The server found missing sections: highlight them, like the check above.
-                if (error.code === "MISSING_SECTIONS") {
-                    highlightMissing(error.missingSections);
-                } else {
-                    showSubmissionFailed();
-                }
-            })
-            .finally(() => setSubmitting(false));
-    }
-
-    /**
-     * "Incomplete" state: turn the missing sections red, show a hint under each one,
-     * show the banner with how many are missing, and move focus to the first one.
-     * @param {string[]} missingSections
-     */
-    function highlightMissing(missingSections) {
-        allSections.forEach((section) => {
-            setSectionMissing(section, missingSections.includes(section));
-        });
-
-        updateMissingAlert();
-
-        if (missingSections.length > 0) {
-            sectionElements[missingSections[0]].input.focus();
+        try {
+            const rid = await requestService.saveRequest(dataInput.value, reasonInput.value, {
+                amount: Number(durationInput.value),   // an empty box gives 0, which counts as missing
+                unit: form.elements.durationUnit.value,
+            });
+            showConfirmation(rid);
+        } catch (error) {
+            if (error.code === "MISSING_SECTIONS") {
+                highlightMissing(error.missingSections);
+            } else {
+                showSubmissionFailed();
+            }
         }
+        setSubmitting(false);
     }
 
-    // "Confirmation" state: hide the form and show the new request ID.
+    // Incomplete: turn the missing sections red, show how many are missing, and focus the first one.
+    function highlightMissing(missingSections) {
+        SECTIONS.forEach((section) => setSectionMissing(section, missingSections.includes(section)));
+        updateMissingAlert();
+        document.getElementById(`${missingSections[0]}-input`).focus();
+    }
+
+    // Confirmation: hide the form and show the new request ID.
     function showConfirmation(rid) {
         requestIdValue.textContent = rid;
         formCard.hidden = true;
@@ -192,12 +99,8 @@
         confirmationHeading.focus();
     }
 
-    /**
-     * Cancel: go back to the home page. If the user already typed something,
-     * ask first so their work isn't lost by accident.
-     * @param {string} [leaveUrl]        Where to go. The header links pass their own address.
-     * @param {HTMLElement} [trigger]    What to focus again if the user keeps editing.
-     */
+    // Cancel: leave the page. If the user typed something, ask first so it isn't lost by accident.
+    // Header links pass their own address and link; the Cancel button goes to the home page.
     function cancel(leaveUrl = HOME_PAGE_URL, trigger = cancelButton) {
         if (!hasEntries()) {
             window.location.href = leaveUrl;
@@ -208,22 +111,6 @@
         discardDialog.showModal();
     }
 
-
-    // =====================================================================
-    // Helpers
-    // =====================================================================
-
-    // Reads the three sections. The duration is a whole number plus a unit.
-    function readFormValues() {
-        return {
-            data: dataInput.value,
-            reason: reasonInput.value,
-            duration: {
-                amount: durationInput.value === "" ? NaN : Number(durationInput.value),
-                unit: form.elements.durationUnit.value,
-            },
-        };
-    }
 
     // True when the user has typed anything or changed the unit.
     // Always false once the confirmation is showing, since the request is already saved.
@@ -237,86 +124,61 @@
             || form.elements.durationUnit.value !== DEFAULT_DURATION_UNIT;
     }
 
-    // Turns one section's red border and hint on or off.
+    function isSectionMissing(section) {
+        return !document.getElementById(`${section}-error`).hidden;
+    }
+
+    // Turns one section's red border and hint on or off. Screen readers read the hint with the field.
     function setSectionMissing(section, isMissing) {
-        const { input, error } = sectionElements[section];
-        const helpId = input.getAttribute("aria-describedby").split(" ")[0];
-
+        const input = document.getElementById(`${section}-input`);
         input.classList.toggle("is-invalid", isMissing);
-        error.hidden = !isMissing;
+        document.getElementById(`${section}-error`).hidden = !isMissing;
 
-        // Screen readers read the hint together with the field.
         if (isMissing) {
             input.setAttribute("aria-invalid", "true");
-            input.setAttribute("aria-describedby", `${helpId} ${error.id}`);
+            input.setAttribute("aria-describedby", `${section}-help ${section}-error`);
         } else {
             input.removeAttribute("aria-invalid");
-            input.setAttribute("aria-describedby", helpId);
+            input.setAttribute("aria-describedby", `${section}-help`);
         }
     }
 
-    // True when the section is still highlighted as missing.
-    function isSectionMissing(section) {
-        return !sectionElements[section].error.hidden;
-    }
-
-    // Shows the banner with the number of sections still missing, or hides it when none are.
+    // Shows how many sections are still missing, or hides the banner when none are.
     function updateMissingAlert() {
-        const missingCount = allSections.filter(isSectionMissing).length;
-
+        const missingCount = SECTIONS.filter(isSectionMissing).length;
         if (missingCount === 0) {
-            hideAlert();
+            alertBox.hidden = true;
             return;
         }
-
-        const title = missingCount === 1
+        alertTitle.textContent = missingCount === 1
             ? "1 required field is empty."
             : `${missingCount} required fields are empty.`;
-        showAlert(ALERT_TYPE.MISSING, title, "Fill in the fields marked below, then submit again.");
-    }
-
-    // A server error while saving: keep everything the user typed so they can try again.
-    function showSubmissionFailed() {
-        showAlert(
-            ALERT_TYPE.FAILURE,
-            "Your request wasn’t submitted.",
-            "Something went wrong on our end. Your entries are still here, so try submitting again."
-        );
-        alertBox.focus();
-    }
-
-    function showAlert(type, title, body) {
-        alertType = type;
-        alertTitle.textContent = title;
-        alertBody.textContent = body;
+        alertBody.textContent = "Fill in the fields marked below, then submit again.";
         alertBox.hidden = false;
     }
 
-    function hideAlert() {
-        alertType = null;
-        alertBox.hidden = true;
+    // Saving failed on the server: keep everything the user typed so they can try again.
+    function showSubmissionFailed() {
+        SECTIONS.forEach((section) => setSectionMissing(section, false));
+        alertTitle.textContent = "Your request wasn’t submitted.";
+        alertBody.textContent = "Something went wrong on our end. Your entries are still here, so try submitting again.";
+        alertBox.hidden = false;
+        alertBox.focus();
     }
 
     // Disables Submit Request while saving so the request can't be sent twice.
-    function setSubmitting(isNowSubmitting) {
-        isSubmitting = isNowSubmitting;
-        submitButton.disabled = isNowSubmitting;
-        submitButton.textContent = isNowSubmitting ? "Submitting…" : "Submit Request";
+    function setSubmitting(isSubmitting) {
+        submitButton.disabled = isSubmitting;
+        submitButton.textContent = isSubmitting ? "Submitting…" : "Submit Request";
     }
 
-    // As the user fills in a highlighted section, its error clears and the banner count drops.
+    // Once a highlighted section has something in it, its error clears and the banner count drops.
+    // The server checks the section again on the next submit.
     function handleSectionInput(section) {
-        if (!isSectionMissing(section)) {
-            return;
-        }
-        const { data, reason, duration } = readFormValues();
-        const isStillMissing = validate(data, reason, duration).includes(section);
-
-        if (!isStillMissing) {
+        const input = document.getElementById(`${section}-input`);
+        if (isSectionMissing(section) && input.value.trim() !== "") {
             setSectionMissing(section, false);
-            if (alertType === ALERT_TYPE.MISSING) {
-                updateMissingAlert();
-            }
+            updateMissingAlert();
         }
     }
 
@@ -328,7 +190,7 @@
         }
     }
 
-    // Copies the request ID (with the shared copyText helper) and briefly shows "Copied".
+    // Copies the request ID and briefly shows "Copied".
     async function copyRequestId() {
         await copyText(requestIdValue.textContent);
         copyButton.focus();
@@ -343,11 +205,7 @@
     }
 
 
-    // =====================================================================
-    // Event listeners
-    // =====================================================================
-
-    // Submit Request button (and pressing Enter in the number box).
+    // Submit Request button (and pressing Enter in the duration box).
     form.addEventListener("submit", (event) => {
         event.preventDefault();
         submit();
@@ -355,17 +213,15 @@
 
     cancelButton.addEventListener("click", () => cancel());
 
-    // The duration box drops anything that isn't a digit as the user types.
-    // (Added before the listeners below, so they see the cleaned-up value.)
+    // Added before the listeners below, so they see the digits-only value.
     durationInput.addEventListener("input", removeNonDigits);
 
-    // Typing in a highlighted section clears its error once it's filled in.
-    allSections.forEach((section) => {
-        sectionElements[section].input.addEventListener("input", () => handleSectionInput(section));
+    SECTIONS.forEach((section) => {
+        document.getElementById(`${section}-input`).addEventListener("input", () => handleSectionInput(section));
     });
 
-    // Header links ask before leaving too, so typed entries aren't lost by accident.
-    // Ctrl/Cmd/Shift/middle clicks open a new tab and keep this page, so they are let through.
+    // Header links ask before leaving too. Ctrl/Cmd/Shift/Alt and middle clicks open
+    // a new tab and keep this page, so they are let through.
     document.querySelectorAll(".site-nav__link").forEach((link) => {
         link.addEventListener("click", (event) => {
             const isNewTabClick = event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
@@ -388,12 +244,8 @@
             discardDialog.close();
         }
     });
-    // When the dialog closes without leaving, focus goes back to the button or link that opened it.
-    discardDialog.addEventListener("close", () => {
-        if (pendingLeaveTrigger) {
-            pendingLeaveTrigger.focus();
-        }
-    });
+    // When the dialog closes without leaving, focus goes back to what opened it.
+    discardDialog.addEventListener("close", () => pendingLeaveTrigger.focus());
 
     // Confirmation card: copy the ID, or start a new blank request.
     copyButton.addEventListener("click", copyRequestId);
@@ -402,11 +254,6 @@
         dataInput.focus();
     });
 
-
-    // =====================================================================
-    // Start the page
-    // =====================================================================
-
     // Show the form once we know who is signed in (signed-out visitors go to the login page).
-    session.requireUser().then(() => viewRequestForm());
-})(window, document);
+    session.requireUser().then(viewRequestForm);
+})();

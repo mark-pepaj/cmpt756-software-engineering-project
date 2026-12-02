@@ -3,13 +3,13 @@
  * One shared helper for copying text (a request ID, an API endpoint, an API token),
  * so every page copies the same way.
  *
- * Use it as window.idex.copyText("text to copy"). Load it after data-request.js.
+ * Use it as: await window.idex.copyText("text to copy"). Load it after data-request.js.
  */
 
-(function (window, document) {
+(function () {
     "use strict";
 
-    // Older copy method for browsers that block the Clipboard API (for example on file:// pages).
+    // Older copy method for when the Clipboard API is blocked (it only works on https:// and localhost).
     // It selects the text in a hidden text box and runs the browser's copy command.
     function copyWithFallback(text) {
         const hiddenTextArea = document.createElement("textarea");
@@ -23,18 +23,13 @@
         hiddenTextArea.remove();
     }
 
-    /**
-     * Copies text to the clipboard.
-     * @param {string} text
-     * @returns {Promise<void>} Resolves once the text has been copied.
-     */
     async function copyText(text) {
         try {
             await navigator.clipboard.writeText(text);
-        } catch (error) {
+        } catch {
             copyWithFallback(text);
         }
     }
 
     window.idex.copyText = copyText;
-})(window, document);
+})();

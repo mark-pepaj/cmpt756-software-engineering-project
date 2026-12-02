@@ -1,17 +1,14 @@
 /*
  * session.js
- * Tells a page who is signed in.
+ * Tells a page who is signed in:
  *
- *   const user = await idex.session.getCurrentUser();
- *   user.userId   // users.user_id (a UUID), the same value as requests.user_id
+ *   const user = await idex.session.requireUser();   // { userId, firstName, role, ... }
+ *
+ * Visitors who aren't signed in are sent to the login page instead.
  *
  * The user comes from the server's session (GET /auth/me), so it can't be edited in the
- * browser. Use it for display and to decide what to show. Server routes that read the
- * users or requests tables take the user ID from the session cookie themselves, so pages
- * don't need to send it.
- *
- * getCurrentUser() resolves to null when nobody is signed in. requireUser() sends the
- * visitor to the login page instead.
+ * browser. Use it for display and to decide what to show. Server routes take the user ID
+ * from the session cookie themselves, so pages don't need to send it.
  *
  * The page header is set up here too:
  *   - Links marked data-nav-for="requester" show only for requesters, and links marked
@@ -29,6 +26,7 @@
     const ACCOUNT_PAGE_URL = null;
     const TOAST_DURATION_MS = 2500;
 
+    // The signed-in user (or null), asked for once and shared by the header and the page.
     let currentUser;
 
     function getCurrentUser() {
@@ -53,7 +51,6 @@
 
     async function logout() {
         await window.fetch("/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-        currentUser = undefined;
         window.location.assign("/");
     }
 
@@ -74,7 +71,7 @@
     }
 
     window.idex = window.idex || {};
-    window.idex.session = { getCurrentUser, requireUser, logout };
+    window.idex.session = { requireUser };
 
     // The script loads with defer, so the header is already on the page.
     getCurrentUser().then((user) => {

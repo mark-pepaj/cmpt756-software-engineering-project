@@ -17,8 +17,13 @@ function text(value, message) {
     return value.trim();
 }
 
+// A whole number from 1 to 999 of days, weeks or months.
+function isValidDuration(duration) {
+    return Number.isInteger(duration?.amount) && duration.amount >= 1 && duration.amount <= 999 && units.has(duration.unit);
+}
+
 function validDuration(duration) {
-    if (!Number.isInteger(duration?.amount) || duration.amount < 1 || duration.amount > 999 || !units.has(duration.unit)) {
+    if (!isValidDuration(duration)) {
         throw requestError(400, "Enter a duration between 1 and 999 days, weeks, or months.");
     }
     return duration;
@@ -42,8 +47,7 @@ function validate(data, reason, duration) {
     const missing = [];
     if (typeof data !== "string" || data.trim() === "") missing.push("data");
     if (typeof reason !== "string" || reason.trim() === "") missing.push("reason");
-    if (!Number.isInteger(duration?.amount) || duration.amount < 1 || duration.amount > 999
-        || !units.has(duration.unit)) missing.push("duration");
+    if (!isValidDuration(duration)) missing.push("duration");
     return missing;
 }
 
@@ -90,11 +94,13 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
         };
     }
 
+    // Which requests user $1 can see: their own, or (for an approver reviewing) the ones they can decide.
+    function visibleTo(review) {
+        return review ? "(assigned_approver_id IS NULL OR assigned_approver_id = $1)" : "user_id = $1";
+    }
+
     async function list(uid, review) {
-        const filter = review
-            ? "(assigned_approver_id IS NULL OR assigned_approver_id = $1)"
-            : "user_id = $1";
-        const { rows } = await query(`SELECT ${columns} FROM public.requests WHERE ${filter}
+        const { rows } = await query(`SELECT ${columns} FROM public.requests WHERE ${visibleTo(review)}
             ORDER BY date_of_request DESC, request_id DESC`, [uid]);
         return rows.map(serialize);
     }
@@ -143,20 +149,15 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
         return { isAllowed: row.status === "Submitted" || row.status === "Approved", status: row.status };
     }
 
+    // View Details: getDetails(UID, RID). Null when the user can't see a request with that ID.
     async function details(uid, rid, review) {
-        const rows = await find(uid, rid, review);
-        return rows[0] ? serialize(rows[0]) : null;
+        const { rows: [row] } = await query(`SELECT ${columns} FROM public.requests
+            WHERE ${visibleTo(review)} AND request_id = $2`, [uid, rid]);
+        return row ? serialize(row) : null;
     }
 
-    async function find(uid, rid, review) {
-        const filter = review
-            ? "(assigned_approver_id IS NULL OR assigned_approver_id = $1)"
-            : "user_id = $1";
-        const { rows } = await query(`SELECT ${columns} FROM public.requests
-            WHERE ${filter} AND request_id = $2`, [uid, rid]);
-        return rows;
-    }
-
+    // Request Data: validate the form, then saveRequest. Returns the new request ID,
+    // or throws MISSING_SECTIONS with the sections to highlight.
     async function submit(uid, input) {
         const { data, reason, duration } = input;
         const missingSections = validate(data, reason, duration);
@@ -207,6 +208,8 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
         return serialize(row);
     }
 
+    // Close Request: close(UID, RID, reason) sets the status to Completed.
+    // Throws 400 when the reason is empty, or 409 when the request is already Completed or Declined.
     async function close(uid, rid, input) {
         const reason = text(input.reason, "Enter a reason for closing the request.");
         const { rows: [row] } = await query(`UPDATE public.requests SET status = 'Completed',

@@ -12,8 +12,6 @@
 (function (window) {
     "use strict";
 
-    const idex = window.idex;
-
     const requestsPath = "/api/requests";
     const reviewPath = "/api/review/requests";
 
@@ -99,7 +97,7 @@
         return requestApi(`${reviewPathFor(rid)}/decision`, decision);
     }
 
-    idex.requestService = {
+    window.idex.requestService = {
         saveRequest,
         getRequests,
         filterRequests,

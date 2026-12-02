@@ -59,11 +59,6 @@
         return new Date(`${isoDate}T00:00:00`);
     }
 
-    // Returns the ISO date that is "days" days from today (negative = in the past).
-    function addDaysToToday(days) {
-        return toIsoDate(new Date(getToday().getTime() + days * MILLISECONDS_PER_DAY));
-    }
-
     // Shows a date the way the design does, for example "Nov 18, 2026".
     function formatDate(isoDate) {
         return fromIsoDate(isoDate).toLocaleDateString("en-US", {
@@ -77,12 +72,6 @@
     // ---------------------------------------------------------------------
     // Request helpers. Each one takes a request object (see the top of this file).
     // ---------------------------------------------------------------------
-
-    // Only requests that are still Submitted or Approved can be closed.
-    // Completed and Declined requests have nothing left to close.
-    function canBeClosed(request) {
-        return request.status === REQUEST_STATUS.SUBMITTED || request.status === REQUEST_STATUS.APPROVED;
-    }
 
     // Whole days of access left for an Approved request, or null when it doesn't apply.
     function getDaysLeft(request) {
@@ -106,6 +95,6 @@
 
 
     idex.REQUEST_STATUS = REQUEST_STATUS;
-    idex.dateUtils = { getToday, toIsoDate, fromIsoDate, addDaysToToday, formatDate };
-    idex.requestHelpers = { canBeClosed, getDaysLeft, formatDuration, getBadgeClassName };
+    idex.dateUtils = { getToday, toIsoDate, formatDate };
+    idex.requestHelpers = { getDaysLeft, formatDuration, getBadgeClassName };
 })(window);
