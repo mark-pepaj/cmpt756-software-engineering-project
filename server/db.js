@@ -47,9 +47,17 @@ async function createUser({ firstName, lastName, dateOfBirth, phoneNumber, email
     }
 }
 
+// Opens a connection without waiting for it, which wakes the database if Neon has put it
+// to sleep. Called when the login page loads, so the database is ready by the time the
+// user presses Login.
+function wakeUp() {
+    if (!process.env.DATABASE_URL) return;
+    getPool().query("SELECT 1").catch(() => console.error("Couldn't reach the user database."));
+}
+
 async function closePool() {
     await pool?.end();
     pool = undefined;
 }
 
-module.exports = { getPool, findUserByEmail, setPassword, createUser, closePool };
+module.exports = { getPool, findUserByEmail, setPassword, createUser, wakeUp, closePool };

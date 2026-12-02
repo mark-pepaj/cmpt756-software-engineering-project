@@ -340,7 +340,20 @@
     datasetSelect.addEventListener("change", renderFields);
     form.addEventListener("submit", submitDecision);
 
+    // Home links here with ?status= to filter the list, or ?id= to open one request.
+    const params = new URLSearchParams(window.location.search);
+    const linkedId = params.get("id");
+    const linkedStatus = params.get("status");
+    if (linkedId) {
+        statusFilter.value = "";   // All requests, so the opened request shows in the list
+    } else if ([...statusFilter.options].some((option) => option.value === linkedStatus)) {
+        statusFilter.value = linkedStatus;
+    }
+
     // Load the list once we know who is signed in (signed-out visitors go to the login page).
     // The server only lets approvers see incoming requests.
-    session.requireUser().then(() => loadList());
+    session.requireUser().then(async () => {
+        await loadList();
+        if (linkedId) loadDetails(linkedId);
+    });
 })(window, document);

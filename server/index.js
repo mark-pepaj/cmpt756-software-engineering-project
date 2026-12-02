@@ -19,6 +19,8 @@ const mediaTypes = {
     ".png": "image/png",
 };
 const maxBodySize = 16_384;
+// Pages anyone can open. Every other page needs a signed-in user.
+const publicPages = new Set(["/", "/index.html", "/create_account.html", "/forgot_password.html"]);
 
 function json(response, status, value) {
     response.writeHead(status, {
@@ -56,7 +58,7 @@ async function readJson(request) {
     }
 }
 
-async function servePage(request, response, url) {
+async function servePage(request, response, url, auth) {
     if (request.method !== "GET" && request.method !== "HEAD") {
         throw httpError(405, "Use GET or HEAD.");
     }
@@ -73,7 +75,23 @@ async function servePage(request, response, url) {
     }
     const info = await stat(filePath).catch(() => null);
     if (!info?.isFile()) throw httpError(404, "Not found.");
-    response.writeHead(200, { "Content-Type": contentType, "Content-Length": info.size, "X-Content-Type-Options": "nosniff" });
+    if (pathname === "/" || pathname === "/index.html") {
+        // Wake the user database while the user types, so pressing Login doesn't wait for it.
+        db.wakeUp();
+    }
+    const signedInPage = extname(filePath) === ".html" && !publicPages.has(pathname);
+    if (signedInPage && !auth.getUser(readSessionId(request))) {
+        // Send signed-out visitors to the login page before the page is ever shown.
+        response.writeHead(302, { Location: "/", "Cache-Control": "no-store" }).end();
+        return;
+    }
+    response.writeHead(200, {
+        "Content-Type": contentType,
+        "Content-Length": info.size,
+        "X-Content-Type-Options": "nosniff",
+        // Don't keep signed-in pages, so Back after logging out can't show them again.
+        ...(signedInPage ? { "Cache-Control": "no-store" } : {}),
+    });
     if (request.method === "HEAD") {
         response.end();
         return;
@@ -207,7 +225,7 @@ function createApp(
             } else if (/^\/api\/(?:review\/)?requests(?:\/|$)/.test(url.pathname)) {
                 await handleRequests(request, response, url, auth, requests, access);
             } else {
-                await servePage(request, response, url);
+                await servePage(request, response, url, auth);
             }
         } catch (error) {
             if (response.headersSent) {
@@ -242,6 +260,7 @@ if (require.main === module) {
     });
     server.listen(port, "127.0.0.1", () => {
         console.log(`IDeX running at http://127.0.0.1:${port}`);
+        db.wakeUp();
     });
 }
 

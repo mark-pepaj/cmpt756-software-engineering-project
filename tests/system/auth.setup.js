@@ -15,7 +15,7 @@ for (const { email, password, file } of accounts) {
         await page.getByLabel("Email").fill(email);
         await page.getByLabel("Password").fill(password);
         await page.getByRole("button", { name: "Login" }).click();
-        await expect(page.getByRole("heading", { name: /Welcome back/ })).toBeVisible();
+        await expect(page.getByRole("heading", { name: /Welcome/ })).toBeVisible();
         await page.context().storageState({ path: file });
     });
 }

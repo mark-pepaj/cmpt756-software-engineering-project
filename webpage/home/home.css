@@ -17,10 +17,6 @@
     margin-bottom: 0;
 }
 
-.home__subtitle {
-    color: var(--color-text-secondary);
-}
-
 .home__overview {
     display: flex;
     flex-direction: column;
@@ -38,51 +34,18 @@
     align-self: stretch;
 }
 
-.action-cards {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
-}
-
-.action-card {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-    padding: 32px;
-}
-
-.action-card__icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    background-color: var(--color-id-box);
-    border-radius: 50%;
-}
-
-.action-card__icon img {
-    display: block;
-}
-
-.action-card__title {
-    font-size: var(--font-size-heading);
-    font-weight: 700;
-}
-
-.action-card__text {
-    flex: 1;
-    color: var(--color-text-secondary);
-    line-height: 1.5;
-}
-
 .section-top {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 4px 16px;
+}
+
+/* The note sits under the heading instead of beside it. */
+.section-top--stacked {
+    flex-direction: column;
+    align-items: flex-start;
 }
 
 .section-top__title {
@@ -167,12 +130,6 @@
     font-weight: 700;
 }
 
-.home__lower {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
-    gap: 24px;
-}
-
 .recent-card {
     display: flex;
     flex-direction: column;
@@ -246,89 +203,10 @@
     border-top: 1px solid var(--color-divider);
 }
 
-.attention-card {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 28px 32px;
-}
-
-.attention-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.attention-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 16px 0;
-    border-top: 1px solid var(--color-divider);
-}
-
-.attention-item:first-child {
-    padding-top: 0;
-    border-top: 0;
-}
-
-.attention-item:last-child {
-    padding-bottom: 0;
-}
-
-.attention-item__icon {
-    flex-shrink: 0;
-    display: block;
-}
-
-.attention-item__body {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    font-size: var(--font-size-small);
-}
-
-.attention-item__title {
-    font-weight: 600;
-}
-
-.attention-item__text {
-    color: var(--color-text-secondary);
-    line-height: 1.4;
-}
-
-.attention-item--approved .attention-item__title,
-.attention-item--expiring .attention-item__title {
-    color: var(--color-success);
-}
-
-.attention-item--declined .attention-item__title {
-    color: var(--color-red);
-}
-
-.attention-item--waiting .attention-item__title {
-    color: var(--color-navy);
-}
-
-.attention-card__message {
-    color: var(--color-text-secondary);
-}
-
 @media (max-width: 720px) {
     .home,
     .home__overview {
         gap: 24px;
-    }
-
-    .action-cards,
-    .home__lower {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 16px;
-    }
-
-    .action-card {
-        padding: 24px;
     }
 
     .status-counts {
@@ -336,8 +214,7 @@
         gap: 12px;
     }
 
-    .glance-card,
-    .attention-card {
+    .glance-card {
         padding: 24px 16px;
     }
 
