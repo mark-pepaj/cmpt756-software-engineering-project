@@ -21,16 +21,15 @@
  *   closeRequest()       checks whether the request can be closed (canCloseRequest).
  *   submitCloseReason()  closes the request with the user's reason ("submit(reason)").
  *
- * Needs: data-request.js, request-service.js and demo-panel.js.
+ * Only signed-in users can use this page; anyone else is sent to the login page.
+ *
+ * Needs: data-request.js, session.js and request-service.js.
  */
 
 (function (window, document) {
     "use strict";
 
-    const { requestService, REQUEST_STATUS, requestHelpers, dateUtils, demoPanel } = window.idex;
-
-    // The signed-in user. Every request to the server is made for this user.
-    const currentUserId = requestService.currentUserId;
+    const { requestService, REQUEST_STATUS, requestHelpers, dateUtils, session } = window.idex;
 
     const DETAILS_PAGE_URL = "request-details.html";
     const SAVED_FILTERS_STORAGE_KEY = "idex-view-requests-filters";
@@ -218,7 +217,7 @@
 
         let checkResult = null;
         try {
-            checkResult = await requestService.canCloseRequest(currentUserId, rid);
+            checkResult = await requestService.canCloseRequest(rid);
         } catch (error) {
             checkResult = null;
         }
@@ -253,7 +252,7 @@
         closeAlert.hidden = true;
         setClosingRequest(true);
 
-        requestService.closeRequest(currentUserId, requestToClose, reason)
+        requestService.closeRequest(requestToClose, reason)
             .then((closedRequest) => {
                 // "Closed" state: swap the reason box for the confirmation message.
                 wasRequestClosed = true;
@@ -304,8 +303,8 @@
 
         // No filters -> getRequests (the default list); otherwise filterRequests.
         const serverCall = hasActiveFilters(filtersForThisLoad)
-            ? requestService.filterRequests(currentUserId, filtersForThisLoad)
-            : requestService.getRequests(currentUserId);
+            ? requestService.filterRequests(filtersForThisLoad)
+            : requestService.getRequests();
 
         serverCall
             .then((result) => {
@@ -858,17 +857,13 @@
         saveFilters();
     }
     writeFilterInputs(appliedFilters);
-    if (hasActiveFilters(appliedFilters)) {
-        loadRequestWindow(appliedFilters);
-    } else {
-        viewRequests();
-    }
 
-    demoPanel.init({
-        onSettingChange: () => loadRequestWindow(appliedFilters),
-        onReset: () => {
+    // Load the list once we know who is signed in (signed-out visitors go to the login page).
+    session.requireUser().then(() => {
+        if (hasActiveFilters(appliedFilters)) {
             loadRequestWindow(appliedFilters);
-            showToast("Demo data reset.");
-        },
+        } else {
+            viewRequests();
+        }
     });
 })(window, document);

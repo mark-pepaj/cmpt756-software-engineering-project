@@ -1,5 +1,7 @@
 /node_modules/
 /test-results/
+/tests/results/
+/tests/.auth/
 /.env
 /.vscode
 /tests/.auth/

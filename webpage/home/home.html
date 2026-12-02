@@ -15,7 +15,6 @@
         <script src="../requests/shared/js/data-request.js" defer></script>
         <script src="../requests/shared/js/request-service.js" defer></script>
         <script src="../requests/shared/js/session.js" defer></script>
-        <script src="../requests/shared/js/demo-panel.js" defer></script>
         <script src="home.js" defer></script>
     </head>
 
@@ -25,43 +24,23 @@
             <nav class="site-nav" aria-label="Main">
                 <ul class="site-nav__list">
                     <li><a class="site-nav__link" href="home.html" aria-current="page">Home</a></li>
-                    <li><a class="site-nav__link" href="../requests/request-data/request-data.html">Request Data</a></li>
-                    <li><a class="site-nav__link" href="../requests/view-requests/view-requests.html">View Requests</a></li>
-                    <li><a class="site-nav__link" id="approvals-link" href="../request_approval.html?demo=1">Approver Demo</a></li>
+                    <li data-nav-for="requester" hidden><a class="site-nav__link" href="../requests/request-data/request-data.html">Request Data</a></li>
+                    <li data-nav-for="requester" hidden><a class="site-nav__link" href="../requests/view-requests/view-requests.html">View Requests</a></li>
+                    <li data-nav-for="approver" hidden><a class="site-nav__link" href="../request_approval.html">Request Approval</a></li>
+                    <li><a class="site-nav__link" id="manage-account-link" href="#">Manage Account</a></li>
                 </ul>
             </nav>
-            <img class="site-header__account" src="../requests/shared/icons/account-icon.svg" alt="Account" width="40" height="40">
+            <button class="site-header__logout" id="logout-button" type="button">
+                <img src="../requests/shared/icons/white-logout-icon.svg" alt="" width="28" height="28">
+                Logout
+            </button>
         </header>
 
         <main class="page">
             <div class="home">
                 <div class="home__welcome">
-                    <h1 class="page-title home__title" id="welcome-title">Welcome back</h1>
-                    <p class="home__subtitle">What would you like to do today?</p>
+                    <h1 class="page-title home__title" id="welcome-title">Welcome</h1>
                 </div>
-
-                <section class="action-cards" aria-label="What would you like to do?">
-                    <article class="card action-card">
-                        <span class="action-card__icon"><img src="../requests/shared/icons/file-plus-icon.svg" alt="" width="24" height="24"></span>
-                        <h2 class="action-card__title">Request Data</h2>
-                        <p class="action-card__text">Ask for access to a dataset. An approver will review your request.</p>
-                        <a class="btn btn--primary" href="../requests/request-data/request-data.html">Request Data</a>
-                    </article>
-
-                    <article class="card action-card">
-                        <span class="action-card__icon"><img src="../requests/shared/icons/list-icon.svg" alt="" width="24" height="24"></span>
-                        <h2 class="action-card__title">View Requests</h2>
-                        <p class="action-card__text">Check the status of your requests, see their details, or close one you no longer need.</p>
-                        <a class="btn btn--primary" href="../requests/view-requests/view-requests.html">View Requests</a>
-                    </article>
-
-                    <article class="card action-card">
-                        <span class="action-card__icon"><img src="../requests/shared/icons/user-icon.svg" alt="" width="24" height="24"></span>
-                        <h2 class="action-card__title">My Account</h2>
-                        <p class="action-card__text">Update your name, email, phone number and other account information.</p>
-                        <a class="btn btn--primary" id="manage-account-link" href="#">Manage Account</a>
-                    </article>
-                </section>
 
                 <div class="home__alert" id="home-alert" hidden>
                     <div class="alert" role="alert">
@@ -76,9 +55,9 @@
 
                 <div class="home__overview" id="home-overview" aria-busy="true">
                     <section class="card glance-card" aria-labelledby="glance-heading">
-                        <div class="section-top">
+                        <div class="section-top section-top--stacked">
                             <h2 class="section-top__title" id="glance-heading">Your Requests at a Glance</h2>
-                            <p class="section-top__note">Select a status to see those requests</p>
+                            <p class="section-top__note">Select a Specific Status to See Those Requests</p>
                         </div>
                         <ul class="status-counts">
                             <li>
@@ -120,50 +99,24 @@
                         </ul>
                     </section>
 
-                    <div class="home__lower">
-                        <section class="card recent-card" aria-labelledby="recent-heading">
-                            <div class="section-top recent-card__top">
-                                <h2 class="section-top__title" id="recent-heading">Recent Requests</h2>
-                                <p class="section-top__note">Newest first</p>
-                            </div>
-                            <ul class="recent-list" id="recent-list"></ul>
-                            <div class="recent-card__empty" id="recent-empty" hidden>
-                                <p>You haven’t made any requests yet.</p>
-                                <a class="btn btn--primary" href="../requests/request-data/request-data.html">Request Data</a>
-                            </div>
-                            <p class="recent-card__message" id="recent-message">Loading your requests…</p>
-                            <div class="recent-card__footer">
-                                <a class="btn btn--primary" href="../requests/view-requests/view-requests.html">View All Requests</a>
-                            </div>
-                        </section>
-
-                        <section class="card attention-card" aria-labelledby="attention-heading">
-                            <h2 class="section-top__title" id="attention-heading">Needs Your Attention</h2>
-                            <ul class="attention-list" id="attention-list"></ul>
-                            <p class="attention-card__message" id="attention-message">Loading…</p>
-                        </section>
-                    </div>
+                    <section class="card recent-card" aria-labelledby="recent-heading">
+                        <div class="section-top recent-card__top">
+                            <h2 class="section-top__title" id="recent-heading">Recent Requests</h2>
+                        </div>
+                        <ul class="recent-list" id="recent-list"></ul>
+                        <div class="recent-card__empty" id="recent-empty" hidden>
+                            <p id="recent-empty-text">You haven’t made any requests yet.</p>
+                            <a class="btn btn--primary" id="recent-empty-link" href="../requests/request-data/request-data.html">Request Data</a>
+                        </div>
+                        <p class="recent-card__message" id="recent-message">Loading requests…</p>
+                        <div class="recent-card__footer">
+                            <a class="btn btn--primary" id="view-all-link" href="../requests/view-requests/view-requests.html">View All Requests</a>
+                        </div>
+                    </section>
                 </div>
             </div>
         </main>
 
         <div class="toast" id="toast" role="status"></div>
-
-        <aside class="demo-panel" aria-label="Demo controls">
-            <p class="demo-panel__title">Demo</p>
-            <label class="demo-panel__option">
-                <input type="checkbox" data-demo-setting="simulateNoRequests">
-                Simulate no requests
-            </label>
-            <label class="demo-panel__option">
-                <input type="checkbox" data-demo-setting="simulateServerFailure">
-                Simulate server failure
-            </label>
-            <label class="demo-panel__option">
-                <input type="checkbox" data-demo-setting="simulateSlowLoading">
-                Simulate slow loading
-            </label>
-            <button class="demo-panel__reset" type="button" data-demo-action="reset">Reset demo data</button>
-        </aside>
     </body>
 </html>

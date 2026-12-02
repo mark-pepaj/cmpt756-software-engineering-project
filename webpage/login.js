@@ -20,7 +20,9 @@
       return;
     }
 
+    // Show that the click worked while the server checks the password.
     submit.disabled = true;
+    submit.textContent = "Logging in…";
     try {
       const response = await fetch("/auth/login", {
         method: "POST",
@@ -28,17 +30,18 @@
         body: JSON.stringify({ email: email.value.trim(), password: password.value }),
       });
       const body = await response.json().catch(() => null);
-      if (!response.ok) {
-        showError(body?.error || "Sign-in isn't available right now. Try again later.");
-        password.value = "";
-        password.focus();
+      if (response.ok) {
+        // Leave the button as "Logging in…" while the homepage loads.
+        window.location.assign("home/home.html");
         return;
       }
-      window.location.assign("home/home.html");
+      showError(body?.error || "Sign-in isn't available right now. Try again later.");
+      password.value = "";
+      password.focus();
     } catch {
       showError("Couldn't reach IDeX. Check your connection and try again.");
-    } finally {
-      submit.disabled = false;
     }
+    submit.disabled = false;
+    submit.textContent = "Login";
   });
 })();

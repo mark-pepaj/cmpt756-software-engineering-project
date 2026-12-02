@@ -10,16 +10,15 @@
  * (viewTokens in the Token Issuance sequence). The requester uses these in their own tools,
  * or run a scoped GraphQL query from the Data Access card.
  *
- * Needs: data-request.js, request-service.js, demo-panel.js and clipboard.js.
+ * Only signed-in users can use this page; anyone else is sent to the login page.
+ *
+ * Needs: data-request.js, access-service.js, session.js, request-service.js and clipboard.js.
  */
 
 (function (window, document) {
     "use strict";
 
-    const { accessService, requestService, REQUEST_STATUS, requestHelpers, dateUtils, demoPanel, copyText } = window.idex;
-
-    // The signed-in user. The request is looked up for this user.
-    const currentUserId = requestService.currentUserId;
+    const { accessService, requestService, REQUEST_STATUS, requestHelpers, dateUtils, session, copyText } = window.idex;
 
     const CLOCK_ICON_URL = "../shared/icons/clock-icon.svg";
     const ERROR_ICON_URL = "../shared/icons/error-icon.svg";
@@ -125,7 +124,7 @@
 
         showStatus({ message: "Loading request…" });
 
-        requestService.getDetails(currentUserId, rid)
+        requestService.getDetails(rid)
             .then((request) => {
                 if (request) {
                     renderDetails(request);
@@ -258,7 +257,7 @@
         queryResult.textContent = "";
         queryResult.hidden = true;
 
-        requestService.viewTokens(currentUserId, rid)
+        requestService.viewTokens(rid)
             .then((access) => {
                 if (loadNumber === latestTokenLoadNumber) {
                     renderDataAccess(access);
@@ -267,7 +266,8 @@
             .catch((error) => {
                 if (loadNumber === latestTokenLoadNumber) {
                     dataAccessMessage.hidden = true;
-                    dataAccessError.textContent = error.message === "invalidAccess" || error.status === 403
+                    // 404: the server has no active API access for this request.
+                    dataAccessError.textContent = error.status === 404 || error.status === 403
                         ? "Access has expired or is unavailable for this request."
                         : "Try again, or contact an admin if it keeps happening.";
                     dataAccessAlert.hidden = false;
@@ -360,14 +360,6 @@
     copyEndpointButton.addEventListener("click", () => copyAndShowTip(apiEndpoint, endpointCopiedTip));
     copyTokenButton.addEventListener("click", () => copyAndShowTip(apiToken, tokenCopiedTip));
 
-    loadDetails();
-
-    // Turning "Simulate server failure" on or off reloads the request.
-    demoPanel.init({
-        onSettingChange: (settingName) => {
-            if (settingName === "simulateServerFailure") {
-                loadDetails();
-            }
-        },
-    });
+    // Load the request once we know who is signed in (signed-out visitors go to the login page).
+    session.requireUser().then(loadDetails);
 })(window, document);

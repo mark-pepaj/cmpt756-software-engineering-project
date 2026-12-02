@@ -48,18 +48,29 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Seed the organization database
-        run: docker exec -i "${{ job.services.postgres.id }}" psql -v ON_ERROR_STOP=1 -U postgres -d idex_organization < server/sql/organization-data.sql
+        run: docker exec -i "${{ job.services.postgres.id }}" psql -v ON_ERROR_STOP=1 -U postgres -d idex_organization < tests/fixtures/organization-data.sql
+      - name: Create the IDeX test database
+        run: docker exec -i "${{ job.services.postgres.id }}" psql -v ON_ERROR_STOP=1 -U postgres -c "CREATE DATABASE idex"
+      - name: Run the migrations
+        run: npm run migrate -- up
+        env:
+          DATABASE_URL: postgresql://postgres:idex-ci@127.0.0.1:${{ job.services.postgres.ports[5432] }}/idex
+      - name: Add the test accounts
+        run: docker exec -i "${{ job.services.postgres.id }}" psql -v ON_ERROR_STOP=1 -U postgres -d idex < tests/fixtures/test-users.sql
+      - name: Create a throwaway token key
+        run: echo "REQUEST_TOKEN_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - run: npx playwright install --with-deps chromium
       - name: Run system tests
         id: playwright
         run: npm run test:system
         env:
+          DATABASE_URL: postgresql://postgres:idex-ci@127.0.0.1:${{ job.services.postgres.ports[5432] }}/idex
           ORG_DATABASE_URL: postgresql://postgres:idex-ci@127.0.0.1:${{ job.services.postgres.ports[5432] }}/idex_organization
       - name: Upload browser failure diagnostics
         if: ${{ failure() && steps.playwright.outcome == 'failure' }}
         uses: actions/upload-artifact@v6
         with:
           name: playwright-failures
-          path: test-results/
+          path: tests/results/
           if-no-files-found: ignore
           retention-days: 7

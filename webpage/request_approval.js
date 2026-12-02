@@ -1,8 +1,7 @@
 (function (window, document) {
     "use strict";
 
-    const { requestService, accessService, REQUEST_STATUS, dateUtils, requestHelpers } = window.idex;
-    const approverId = requestService.demoApproverId;
+    const { requestService, accessService, REQUEST_STATUS, dateUtils, requestHelpers, session } = window.idex;
     const byId = (id) => document.getElementById(id);
 
     const form = byId("review-form");
@@ -82,7 +81,7 @@
         listMessage.hidden = false;
         listMessage.textContent = "Loading requests…";
         try {
-            requests = await requestService.viewIncomingRequests(approverId);
+            requests = await requestService.viewIncomingRequests();
             renderList();
             statusFilter.disabled = false;
         } catch (error) {
@@ -199,7 +198,7 @@
         showFeedback("");
 
         try {
-            const request = await requestService.viewReviewDetails(approverId, rid);
+            const request = await requestService.viewReviewDetails(rid);
             if (load === detailLoad) {
                 renderDetails(request);
             }
@@ -304,7 +303,7 @@
         setSavingState(true);
         showFeedback("Recording the decision…");
         try {
-            const saved = await requestService.recordDecision(approverId, rid, input);
+            const saved = await requestService.recordDecision(rid, input);
             requests = requests.map((row) => row.rid === rid ? { ...row, status: saved.status } : row);
             renderList();
             renderDetails({ ...saved, containsPii: selectedRequest.containsPii });
@@ -341,12 +340,20 @@
     datasetSelect.addEventListener("change", renderFields);
     form.addEventListener("submit", submitDecision);
 
-    const isDemo = new URLSearchParams(window.location.search).get("demo") === "1";
-    window.idex.session.getCurrentUser().then((user) => {
-        if (!user && !isDemo) {
-            window.location.assign("/");
-            return;
-        }
-        loadList();
+    // Home links here with ?status= to filter the list, or ?id= to open one request.
+    const params = new URLSearchParams(window.location.search);
+    const linkedId = params.get("id");
+    const linkedStatus = params.get("status");
+    if (linkedId) {
+        statusFilter.value = "";   // All requests, so the opened request shows in the list
+    } else if ([...statusFilter.options].some((option) => option.value === linkedStatus)) {
+        statusFilter.value = linkedStatus;
+    }
+
+    // Load the list once we know who is signed in (signed-out visitors go to the login page).
+    // The server only lets approvers see incoming requests.
+    session.requireUser().then(async () => {
+        await loadList();
+        if (linkedId) loadDetails(linkedId);
     });
 })(window, document);

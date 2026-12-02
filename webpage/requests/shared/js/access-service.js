@@ -1,7 +1,13 @@
+/*
+ * access-service.js
+ * The list of datasets approvers can grant (getCatalog) and running a GraphQL query
+ * with an approved request's API token (queryData).
+ */
+
 (function (window) {
     "use strict";
 
-    const grantRoute = "/demo/access/grants";
+    const CATALOG_URL = "/requests/shared/data/access-catalog.json";
 
     async function fetchJson(url, options) {
         const response = await window.fetch(url, options);
@@ -11,43 +17,15 @@
                 status: response.status,
             });
         }
-        return response.status === 204 ? null : response.json();
+        return response.json();
     }
 
-    async function getCatalog() {
-        try {
-            return { ...await fetchJson("/demo/access/catalog"), live: true };
-        } catch (error) {
-            if (error.status !== 404) throw error;
-            return { ...await fetchJson("/requests/shared/data/access-catalog.json"), live: false };
-        }
+    // The datasets and fields an approver can choose from.
+    function getCatalog() {
+        return fetchJson(CATALOG_URL);
     }
 
-    function grantUrl(uid, rid, grantId) {
-        const params = new URLSearchParams({ uid, rid });
-        return `${grantRoute}/${encodeURIComponent(grantId)}?${params}`;
-    }
-
-    function withEndpoint(grant) {
-        return { ...grant, endpoint: new URL("/graphql", window.location.origin).href };
-    }
-
-    async function issueAccess(input) {
-        return withEndpoint(await fetchJson(grantRoute, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(input),
-        }));
-    }
-
-    async function viewAccess(uid, rid, grantId = "sample") {
-        return withEndpoint(await fetchJson(grantUrl(uid, rid, grantId)));
-    }
-
-    function revokeAccess(uid, rid, grantId = "sample") {
-        return fetchJson(grantUrl(uid, rid, grantId), { method: "DELETE" });
-    }
-
+    // Runs a GraphQL query with the request's API token.
     function queryData(endpoint, token, query) {
         return fetchJson(endpoint, {
             method: "POST",
@@ -56,5 +34,5 @@
         });
     }
 
-    window.idex.accessService = { getCatalog, issueAccess, viewAccess, revokeAccess, queryData };
+    window.idex.accessService = { getCatalog, queryData };
 })(window);

@@ -1,9 +1,9 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { createAuthService } = require("./auth");
-const { createAccessService } = require("./access");
-const { hashPassword, verifyPassword } = require("./passwords");
-const { createApp } = require("./index");
+const { createAuthService } = require("../../server/auth");
+const { createAccessService } = require("../../server/access");
+const { hashPassword, verifyPassword } = require("../../server/passwords");
+const { createApp } = require("../../server/index");
 
 const password = "correct horse battery";
 
@@ -105,6 +105,40 @@ test("HTTP login sets an HttpOnly session cookie that /auth/me and logout honour
     assert.equal(logout.status, 204);
     assert.match(logout.headers.get("set-cookie"), /Max-Age=0/);
     assert.equal((await fetch(base + "/auth/me", { headers: { Cookie: cookie } })).status, 401);
+});
+
+test("signed-in pages send signed-out visitors to the login page before showing anything", async (t) => {
+    const auth = createAuthService({ findUserByEmail: await makeUsers() });
+    const server = createApp(createAccessService(), auth);
+    await new Promise((resolve, reject) => {
+        server.once("error", reject);
+        server.listen(0, "127.0.0.1", resolve);
+    });
+    t.after(() => new Promise((resolve) => server.close(resolve)));
+    const base = `http://127.0.0.1:${server.address().port}`;
+    const open = (path, headers = {}) => fetch(base + path, { headers, redirect: "manual" });
+
+    const signedOut = await open("/home/home.html");
+    assert.equal(signedOut.status, 302);
+    assert.equal(signedOut.headers.get("location"), "/");
+    assert.equal((await open("/home/home.html", { Cookie: "idex_session=expired-or-made-up" })).status, 302);
+
+    // The login and sign-up pages, and the files they load, stay open to everyone.
+    assert.equal((await open("/")).status, 200);
+    assert.equal((await open("/index.html")).status, 200);
+    assert.equal((await open("/create_account.html")).status, 200);
+    assert.equal((await open("/forgot_password.html")).status, 200);
+    assert.equal((await open("/requests/shared/css/common.css")).status, 200);
+
+    const login = await fetch(base + "/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: "ada@example.org", password }),
+    });
+    const cookie = login.headers.get("set-cookie").split(";")[0];
+    const signedIn = await open("/home/home.html", { Cookie: cookie });
+    assert.equal(signedIn.status, 200);
+    assert.equal(signedIn.headers.get("cache-control"), "no-store");
 });
 
 function makeSignupStore() {
