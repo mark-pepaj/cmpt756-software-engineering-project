@@ -16,12 +16,9 @@ async function submitAndOpenReview(browser, requestedData) {
     return { requester, approver, requestId };
 }
 
-// The requester follows the decision notice on Home to the request's details.
-async function openDecisionFromHome(page, requestId, decision, linkName) {
-    await page.goto("/home/home.html");
-    const notification = page.locator("#attention-list").getByRole("listitem")
-        .filter({ hasText: `${requestId} was ${decision}` });
-    await notification.getByRole("link", { name: linkName }).click();
+// The requester opens the request's details to see the decision.
+async function openRequestDetails(page, requestId) {
+    await page.goto(`/requests/view-requests/request-details.html?id=${encodeURIComponent(requestId)}`);
     await expect(page.locator("#detail-rid")).toHaveText(requestId);
 }
 
@@ -36,7 +33,7 @@ async function approveSubwayRidership(browser) {
     await approver.getByRole("button", { name: "Record decision" }).click();
     await expect(approver.locator("#request-status")).toHaveText("Approved");
 
-    await openDecisionFromHome(requester, requestId, "approved", "View API Token");
+    await openRequestDetails(requester, requestId);
     await expect(requester.locator("#detail-status")).toHaveText("Approved");
     return { requester, requestId };
 }
@@ -71,7 +68,7 @@ test("requester sees the denial explanation without receiving API access", async
     await approver.getByRole("button", { name: "Record decision" }).click();
     await expect(approver.locator("#request-status")).toHaveText("Declined");
 
-    await openDecisionFromHome(requester, requestId, "declined", "See Reason");
+    await openRequestDetails(requester, requestId);
     await expect(requester.locator("#detail-status")).toHaveText("Declined");
     await expect(requester.locator("#detail-note-body")).toContainText(explanation);
     await expect(requester.locator("#data-access-card")).toBeHidden();

@@ -26,11 +26,16 @@
             <nav class="site-nav" aria-label="Main">
                 <ul class="site-nav__list">
                     <li><a class="site-nav__link" href="../../home/home.html">Home</a></li>
-                    <li><a class="site-nav__link" href="../request-data/request-data.html">Request Data</a></li>
-                    <li><a class="site-nav__link" href="view-requests.html" aria-current="true">View Requests</a></li>
+                    <li data-nav-for="requester" hidden><a class="site-nav__link" href="../request-data/request-data.html">Request Data</a></li>
+                    <li data-nav-for="requester" hidden><a class="site-nav__link" href="view-requests.html" aria-current="true">View Requests</a></li>
+                    <li data-nav-for="approver" hidden><a class="site-nav__link" href="../../request_approval.html">Request Approval</a></li>
+                    <li><a class="site-nav__link" id="manage-account-link" href="#">Manage Account</a></li>
                 </ul>
             </nav>
-            <img class="site-header__account" src="../shared/icons/account-icon.svg" alt="Account" width="40" height="40">
+            <button class="site-header__logout" id="logout-button" type="button">
+                <img src="../shared/icons/white-logout-icon.svg" alt="" width="28" height="28">
+                Logout
+            </button>
         </header>
 
         <main class="page">
@@ -160,5 +165,7 @@
                 </section>
             </div>
         </main>
+
+        <div class="toast" id="toast" role="status"></div>
     </body>
 </html>
