@@ -61,7 +61,8 @@
     let isApprover = false;
 
     // Approvers get the requests they review; requesters get all of their own requests.
-    // Both lists come back from the server newest first (newest date, then highest ID).
+    // Either way, the list comes back from the server newest first (newest date, then highest ID),
+    // so its first few requests are the most recent ones.
     // getRequests answers { requests: [...], totalCount }, so only the list is kept.
     async function getHomeRequests() {
         if (isApprover) {

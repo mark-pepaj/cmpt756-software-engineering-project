@@ -293,8 +293,8 @@
     }
 
     // Picks the message for an empty window:
-    //   filters match nothing             -> No Requests Found, with a Clear Filters button
-    //   no filters, so the user has never made a request -> No Requests Were Made, with a Request Data link
+    //   filters are used and match nothing  -> No Requests Found, with a Clear Filters button
+    //   no filters (so no requests at all)  -> No Requests Were Made, with a Request Data link
     function showEmptyWindow(isFiltered) {
         if (isFiltered) {
             showWindowMessage({
