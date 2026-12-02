@@ -2,3 +2,5 @@
 /test-results/
 /.env
 /.vscode
+/tests/.auth/
+/tests/results/
