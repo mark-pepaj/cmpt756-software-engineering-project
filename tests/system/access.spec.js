@@ -13,6 +13,8 @@ async function submitAndOpenReview(browser, requestedData) {
     await approver.goto("/request_approval.html");
     await approver.getByRole("button", { name: new RegExp(requestId) }).click();
     await expect(approver.locator("#requested-data")).toHaveText(requestedData);
+    await expect(approver.locator("#requester")).toHaveText("Test Requester");
+    await expect(approver.locator("#requester-department")).toHaveText("Research");
     return { requester, approver, requestId };
 }
 

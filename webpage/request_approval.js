@@ -156,7 +156,9 @@
         const status = byId("request-status");
         status.className = requestHelpers.getBadgeClassName(request.status);
         status.textContent = request.status;
-        byId("requester").textContent = request.uid;
+        const { firstName, lastName, department } = request.requester ?? {};
+        byId("requester").textContent = [firstName, lastName].filter(Boolean).join(" ") || request.uid;
+        byId("requester-department").textContent = department || "Unavailable";
         byId("requested-duration").textContent = requestHelpers.formatDuration(request.duration);
         byId("requested-data").textContent = request.data;
         byId("request-reason").textContent = request.reason;

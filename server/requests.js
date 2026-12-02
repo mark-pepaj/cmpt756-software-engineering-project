@@ -196,9 +196,15 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
 
     // View Details: getDetails(UID, RID). Null when the user can't see a request with that ID.
     async function details(uid, rid, review) {
-        const { rows: [row] } = await query(`SELECT ${columns} FROM public.requests
+        const requesterColumn = review ? `, (
+            SELECT json_build_object('firstName', u.first_name, 'lastName', u.last_name, 'department', u.department)
+            FROM public.users AS u WHERE u.user_id = requests.user_id
+        ) AS requester` : "";
+        const { rows: [row] } = await query(`SELECT ${columns}${requesterColumn} FROM public.requests
             WHERE ${visibleTo(review)} AND request_id = $2`, [uid, rid]);
-        return row ? serialize(row) : null;
+        if (!row) return null;
+        const request = serialize(row);
+        return review ? { ...request, requester: row.requester } : request;
     }
 
     // Request Data: validate the form, then saveRequest. Returns the new request ID,
@@ -256,7 +262,7 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
             RETURNING ${columns}`, [uid, rid, status, approved ? null : explanation,
             saved.grant?.expiresAt.slice(0, 10) ?? null, approved ? "/graphql" : null, token]);
         if (!row) throw requestError(409, "This request has already been decided or closed.", "ALREADY_DECIDED");
-        return serialize(row);
+        return { ...serialize(row), requester: request.requester };
     }
 
     // Close Request: close(UID, RID, reason) sets the status to Completed.
