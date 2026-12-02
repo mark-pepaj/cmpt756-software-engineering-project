@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Request Approvals | IDeX</title>
+    <title>Data Request Submissions | IDeX</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="requests/shared/css/common.css">
+    <link rel="stylesheet" href="requests/request-data/request-data.css">
     <link rel="stylesheet" href="request_approval_style.css">
     <script defer src="requests/shared/js/data-request.js"></script>
     <script defer src="requests/shared/js/access-service.js"></script>
@@ -12,135 +15,152 @@
     <script defer src="request_approval.js"></script>
 </head>
 <body>
-    <header>
-        <a class="home-link" href="home/home.html">IDeX Home</a>
-        <h1 id="heading">Data Request Approvals</h1>
+    <header class="site-header">
+        <span class="site-header__logo">IDeX</span>
+        <nav class="site-nav" aria-label="Main">
+            <ul class="site-nav__list">
+                <li><a class="site-nav__link" href="home/home.html">Home</a></li>
+                <li data-nav-for="requester" hidden><a class="site-nav__link" href="requests/request-data/request-data.html">Request Data</a></li>
+                <li data-nav-for="requester" hidden><a class="site-nav__link" href="requests/view-requests/view-requests.html">View Requests</a></li>
+                <li data-nav-for="approver" hidden><a class="site-nav__link" href="request_approval.html" aria-current="page">Request Approval</a></li>
+                <li><a class="site-nav__link" id="manage-account-link" href="#">Manage Account</a></li>
+            </ul>
+        </nav>
+        <button class="site-header__logout" id="logout-button" type="button">
+            <img src="requests/shared/icons/white-logout-icon.svg" alt="" width="28" height="28">
+            Logout
+        </button>
     </header>
 
-    <main class="content">
-        <aside class="request-panel" aria-label="Incoming data requests">
-            <h2>Incoming Requests</h2>
-            <div class="request-filters">
-                <label for="status-filter">Request status</label>
-                <select id="status-filter">
-                    <option value="Submitted">Pending</option>
-                    <option value="Approved">Approved</option>
-                    <option value="Declined">Declined</option>
-                    <option value="Completed">Completed</option>
-                    <option value="">All requests</option>
-                </select>
-            </div>
-            <p id="list-message" class="list-message" role="status">Loading requests…</p>
-            <button type="button" id="retry-list" class="btn secondary list-retry" hidden>Retry</button>
-            <div id="request-list"></div>
-        </aside>
-
-        <section class="review-panel" aria-label="Data request review">
-            <p id="selection-message" role="status">Select an incoming request to review its details.</p>
-            <button type="button" id="retry-details" class="btn secondary" hidden>Retry request details</button>
-            <form id="review-form" hidden novalidate>
-                <div class="request-heading">
-                    <div>
-                        <h2 id="request-title"></h2>
-                        <p id="request-date"></p>
-                    </div>
-                    <span id="request-status" class="status"></span>
+    <main class="page">
+        <h1 class="page-title">Data Request Submissions</h1>
+        <div class="content">
+            <aside class="request-panel" aria-label="Incoming data requests">
+                <h2>Incoming Requests</h2>
+                <div class="request-filters field">
+                    <label class="field__label" for="status-filter">Request status</label>
+                    <select class="input" id="status-filter">
+                        <option value="Submitted">Submitted</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Declined">Declined</option>
+                        <option value="Completed">Completed</option>
+                        <option value="">All requests</option>
+                    </select>
                 </div>
+                <p id="list-message" class="list-message" role="status">Loading requests…</p>
+                <button type="button" id="retry-list" class="btn btn--secondary list-retry" hidden>Retry</button>
+                <div id="request-list"></div>
+            </aside>
 
-                <fieldset class="form-section">
-                    <legend>Request Details</legend>
-                    <dl class="request-facts">
+            <section class="review-panel" aria-label="Data request review">
+                <p id="selection-message" role="status">Select an incoming request to review its details.</p>
+                <button type="button" id="retry-details" class="btn btn--secondary" hidden>Retry request details</button>
+                <form id="review-form" hidden novalidate>
+                    <div class="request-heading">
                         <div>
-                            <dt>Requester</dt>
-                            <dd id="requester"></dd>
+                            <h2 id="request-title"></h2>
+                            <p id="request-date"></p>
                         </div>
-                        <div>
-                            <dt>Requested duration</dt>
-                            <dd id="requested-duration"></dd>
-                        </div>
-                        <div class="wide">
-                            <dt>Specific data needed</dt>
-                            <dd id="requested-data"></dd>
-                        </div>
-                        <div class="wide">
-                            <dt>Reason for request</dt>
-                            <dd id="request-reason"></dd>
-                        </div>
-                    </dl>
-                </fieldset>
-
-                <fieldset class="form-section">
-                    <legend>Personally Identifiable Information (PII)</legend>
-                    <div class="input-box">
-                        <p id="pii-result"></p>
-                        <div id="pii-controls">
-                            <label for="pii-status">PII determination</label>
-                            <select id="pii-status">
-                                <option value="">Select a determination</option>
-                                <option value="none">No PII in approved data</option>
-                                <option value="excluded">PII identified and excluded from the scope</option>
-                                <option value="authorized">PII identified and authorized for the scope</option>
-                            </select>
-                            <label id="pii-confirmation" class="checkbox-label" hidden>
-                                <input id="pii-confirmed" type="checkbox">
-                                I verified the approved PII scope and handling requirements.
-                            </label>
-                        </div>
+                        <span id="request-status"></span>
                     </div>
-                </fieldset>
 
-                <fieldset id="decision-summary" class="form-section" hidden>
-                    <legend>Recorded Decision</legend>
-                    <dl id="decision-facts" class="request-facts"></dl>
-                </fieldset>
+                    <section class="card form-card request-form review-card" aria-labelledby="request-details-heading">
+                        <h2 id="request-details-heading">Request Details</h2>
+                        <dl class="request-facts">
+                            <div>
+                                <dt>Requester</dt>
+                                <dd id="requester"></dd>
+                            </div>
+                            <div>
+                                <dt>Requested duration</dt>
+                                <dd id="requested-duration"></dd>
+                            </div>
+                            <div class="wide">
+                                <dt>Specific data needed</dt>
+                                <dd id="requested-data"></dd>
+                            </div>
+                            <div class="wide">
+                                <dt>Reason for request</dt>
+                                <dd id="request-reason"></dd>
+                            </div>
+                        </dl>
+                    </section>
 
-                <fieldset id="decision-controls" class="form-section" hidden>
-                    <legend>Administrative Review</legend>
-                    <div class="input-box">
-                        <label for="decision">Decision</label>
-                        <select id="decision" required>
-                            <option value="">Select approval or denial</option>
-                            <option value="Approved">Approve and grant access</option>
-                            <option value="Declined">Deny access</option>
-                        </select>
-                    </div>
-                    <div id="approval-scope" hidden>
-                        <div class="form-row">
-                            <div class="input-box">
-                                <label for="approved-dataset">Approved dataset</label>
-                                <select id="approved-dataset"></select>
-                            </div>
-                        </div>
-                        <fieldset id="approved-fields" class="approved-fields">
-                            <legend>Permitted fields</legend>
-                            <div id="field-choices"></div>
-                        </fieldset>
-                        <div class="form-row">
-                            <div class="input-box">
-                                <label for="approved-duration">Approved duration</label>
-                                <input id="approved-duration" type="number" min="1" step="1">
-                            </div>
-                            <div class="input-box">
-                                <label for="duration-unit">Duration unit</label>
-                                <select id="duration-unit">
-                                    <option value="days">Days</option>
-                                    <option value="weeks">Weeks</option>
-                                    <option value="months">Months</option>
+                    <section class="card form-card request-form review-card" aria-labelledby="pii-heading">
+                        <h2 id="pii-heading">Personally Identifiable Information (PII)</h2>
+                        <div class="field">
+                            <p id="pii-result"></p>
+                            <div id="pii-controls" class="field">
+                                <label class="field__label" for="pii-status">PII determination</label>
+                                <select class="input" id="pii-status">
+                                    <option value="">Select a determination</option>
+                                    <option value="none">No PII in approved data</option>
+                                    <option value="excluded">PII identified and excluded from the scope</option>
+                                    <option value="authorized">PII identified and authorized for the scope</option>
                                 </select>
+                                <label id="pii-confirmation" class="checkbox-label" hidden>
+                                    <input id="pii-confirmed" type="checkbox">
+                                    I verified the approved PII scope and handling requirements.
+                                </label>
                             </div>
                         </div>
-                    </div>
-                    <div id="explanation-control" class="input-box" hidden>
-                        <label for="review-notes">Decision explanation</label>
-                        <textarea id="review-notes" required></textarea>
-                    </div>
-                    <div id="submit-control" class="input-box" hidden>
-                        <button type="submit" id="submit-decision" class="btn">Record decision</button>
-                    </div>
-                </fieldset>
-            </form>
-            <p id="review-feedback" class="review-feedback" role="status"></p>
-        </section>
+                    </section>
+
+                    <section id="decision-summary" class="card form-card request-form review-card" aria-labelledby="decision-summary-heading" hidden>
+                        <h2 id="decision-summary-heading">Recorded Decision</h2>
+                        <dl id="decision-facts" class="request-facts"></dl>
+                    </section>
+
+                    <section id="decision-controls" class="card form-card request-form review-card" aria-labelledby="decision-heading" hidden>
+                        <h2 id="decision-heading">Administrative Review</h2>
+                        <p class="form-card__required-note">* Required</p>
+                        <div class="field">
+                            <label class="field__label" for="decision">Decision <span class="field__required" aria-hidden="true">*</span></label>
+                            <select class="input" id="decision" required>
+                                <option value="">Select approval or denial</option>
+                                <option value="Approved">Approve and grant access</option>
+                                <option value="Declined">Deny access</option>
+                            </select>
+                        </div>
+                        <div id="approval-scope" class="request-form" hidden>
+                            <div class="field">
+                                <label class="field__label" for="approved-dataset">Approved dataset <span class="field__required" aria-hidden="true">*</span></label>
+                                <select class="input" id="approved-dataset" required></select>
+                            </div>
+                            <fieldset id="approved-fields" class="approved-fields">
+                                <legend class="field__label">Permitted fields <span class="field__required" aria-hidden="true">*</span></legend>
+                                <div id="field-choices"></div>
+                            </fieldset>
+                            <div class="approved-duration-row">
+                                <div class="field">
+                                    <label class="field__label" for="approved-duration">Approved duration <span class="field__required" aria-hidden="true">*</span></label>
+                                    <input class="input duration-row__amount" id="approved-duration" type="number" min="1" step="1" required>
+                                </div>
+                                <div class="field">
+                                    <label class="field__label" for="duration-unit">Duration unit</label>
+                                    <select class="input" id="duration-unit">
+                                        <option value="days">Days</option>
+                                        <option value="weeks">Weeks</option>
+                                        <option value="months">Months</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="explanation-control" class="field" hidden>
+                            <label class="field__label" for="review-notes">Decision explanation <span class="field__required" aria-hidden="true">*</span></label>
+                            <textarea class="input input--textarea request-form__textarea--tall" id="review-notes" required></textarea>
+                        </div>
+                        <div id="submit-control" class="request-form__footer" hidden>
+                            <div class="button-group">
+                                <button type="submit" id="submit-decision" class="btn btn--primary">Record decision</button>
+                            </div>
+                        </div>
+                    </section>
+                </form>
+                <p id="review-feedback" class="alert review-feedback" role="status"></p>
+            </section>
+        </div>
     </main>
+    <div class="toast" id="toast" role="status"></div>
 </body>
 </html>

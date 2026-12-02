@@ -35,10 +35,6 @@
         feedback.dataset.error = error;
     }
 
-    function displayStatus(status) {
-        return status === REQUEST_STATUS.SUBMITTED ? "Pending" : status;
-    }
-
     function renderList() {
         list.replaceChildren();
         const visible = requests.filter((row) => !statusFilter.value || row.status === statusFilter.value);
@@ -60,7 +56,7 @@
                 ["request-title", request.rid],
                 ["request-excerpt", request.data],
                 ["", `Submitted ${dateUtils.formatDate(request.date)}`],
-                ["status", displayStatus(request.status)],
+                [requestHelpers.getBadgeClassName(request.status), request.status],
             ];
             content.forEach(([className, label]) => {
                 const item = document.createElement("span");
@@ -157,7 +153,9 @@
         fieldChoices.replaceChildren();
         byId("request-title").textContent = request.rid;
         byId("request-date").textContent = `Submitted ${dateUtils.formatDate(request.date)}`;
-        byId("request-status").textContent = displayStatus(request.status);
+        const status = byId("request-status");
+        status.className = requestHelpers.getBadgeClassName(request.status);
+        status.textContent = request.status;
         byId("requester").textContent = request.uid;
         byId("requested-duration").textContent = requestHelpers.formatDuration(request.duration);
         byId("requested-data").textContent = request.data;
