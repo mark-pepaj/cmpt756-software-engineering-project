@@ -98,6 +98,23 @@ test("organization reader projects allowlisted columns in stable order", async (
     assert.deepEqual(statements, [`SELECT to_char("date", 'YYYY-MM-DD') AS "date", "subways_ridership" AS "subwaysRidership" FROM public.mta_daily_ridership ORDER BY date`]);
 });
 
+// SQL injection: the organization reader puts column names into its SQL, so it must refuse
+// any dataset or field that isn't on the allowed list before building a statement.
+test("SQL injection: the organization reader refuses field and dataset names that aren't allowed", async () => {
+    const statements = [];
+    const read = createOrganizationReader({
+        async query(sql) {
+            statements.push(sql);
+            return { rows: [] };
+        },
+    });
+    await assert.rejects(read("mtaDailyRidership", ["date\" FROM users; --"]), /Unknown organization dataset or field/);
+    await assert.rejects(read("mtaDailyRidership", ["subwaysRidership", "1; DROP TABLE requests; --"]),
+        /Unknown organization dataset or field/);
+    await assert.rejects(read("mtaDailyRidership; DROP TABLE requests; --", ["date"]), /Unknown organization dataset or field/);
+    assert.equal(statements.length, 0);
+});
+
 test("database failures return a GraphQL error without exposing connection details", async () => {
     const access = createAccess({
         read: async () => {
