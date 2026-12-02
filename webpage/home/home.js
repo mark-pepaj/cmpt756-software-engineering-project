@@ -14,7 +14,7 @@
  *      (signed-out visitors are sent to the login page instead).
  *   2. The welcome title gets the user's first name. For an approver, showApproverView()
  *      changes the wording and points the links at Data Request Approvals.
- *   3. loadHome() asks the server for the requests, sorts them newest first, then fills in
+ *   3. loadHome() asks the server for the requests (which come back newest first), then fills in
  *      the status counts (showStatusCounts) and the three newest requests (showRecentRequests).
  *   4. If the server can't be reached, an error banner with Try Again shows instead.
  *      Try Again simply runs loadHome() again.
@@ -60,19 +60,15 @@
     // Set once we know who is signed in.
     let isApprover = false;
 
-    // Approvers get the requests they review. Requesters get their own requests:
-    // getRequests leaves out Completed ones, so those are asked for separately.
-    // Promise.all sends both calls at the same time and waits for both answers.
-    // Each answer looks like { requests: [...], totalCount }, so the two lists are joined.
+    // Approvers get the requests they review; requesters get all of their own requests.
+    // Both lists come back from the server newest first (newest date, then highest ID).
+    // getRequests answers { requests: [...], totalCount }, so only the list is kept.
     async function getHomeRequests() {
         if (isApprover) {
             return requestService.viewIncomingRequests();
         }
-        const [active, completed] = await Promise.all([
-            requestService.getRequests(),
-            requestService.filterRequests({ statusFilter: REQUEST_STATUS.COMPLETED }),
-        ]);
-        return active.requests.concat(completed.requests);
+        const result = await requestService.getRequests();
+        return result.requests;
     }
 
     // Loads the requests and fills in the page. Runs on start, and again from Try Again.
@@ -94,11 +90,6 @@
             return;
         }
 
-        // Newest date first, then the highest ID first (the same order as View Requests).
-        // Dates are "YYYY-MM-DD" text, so comparing them as text also compares them as dates.
-        // localeCompare gives a negative, zero or positive number, as sort() expects;
-        // when the dates are equal it gives 0, so the || moves on to compare the IDs.
-        requests.sort((a, b) => b.date.localeCompare(a.date) || b.rid.localeCompare(a.rid));
         showStatusCounts(requests);
         showRecentRequests(requests.slice(0, RECENT_REQUEST_COUNT));
         homeOverview.setAttribute("aria-busy", "false");

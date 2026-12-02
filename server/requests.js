@@ -145,7 +145,7 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
     }
 
     // View Requests: the user's requests that match the filters, newest first.
-    // With no status chosen, Completed requests are left out (getRequests).
+    // With no filters at all, that is every one of the user's requests (getRequests).
     // options = { searchRid, statusFilter, startDate, endDate } from the address; empty ones are skipped.
     // Each filter that is used adds one condition and one value. The condition's placeholder
     // number is the value's position in params ($2, $3, ...), which is why params.length is used.
@@ -158,8 +158,6 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
             if (!statuses.includes(options.statusFilter)) throw requestError(400, "Choose a valid status.");
             params.push(options.statusFilter);
             conditions.push(`status = $${params.length}`);
-        } else {
-            conditions.push("status <> 'Completed'");
         }
         if (options.searchRid) {
             // ILIKE with % on both sides finds IDs that contain the text, ignoring upper/lower case

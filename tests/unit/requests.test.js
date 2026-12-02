@@ -106,11 +106,11 @@ test("view requests filters in the database and checks whether a request can be 
         headers: { Cookie: "idex_session=requester" },
     });
 
-    // getRequests: every request that isn't Completed, for the signed-in user only.
+    // getRequests: every request the signed-in user has, whatever its status.
     const list = await get("/api/requests");
     assert.equal(list.status, 200);
     assert.deepEqual(await list.json(), { requests: [], totalCount: 5 });
-    assert.match(queries[0].sql, /status <> 'Completed'/);
+    assert.doesNotMatch(queries[0].sql, /status\s*(=|<>)/);
     assert.deepEqual(queries[0].params, ["requester-id"]);
 
     // filterRequests: the chosen options become part of the query.

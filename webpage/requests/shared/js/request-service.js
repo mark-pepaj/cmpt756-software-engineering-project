@@ -72,8 +72,8 @@
         return requestApi(`${requestsPath}?${new URLSearchParams(options)}`);
     }
 
-    // View Requests sequence: getRequests(). Every request that isn't Completed.
-    // It is filterRequests with no filters: with no status chosen, the server leaves out Completed.
+    // View Requests sequence: getRequests(). Every one of the user's requests, whatever the status.
+    // It is filterRequests with no filters.
     function getRequests() {
         return filterRequests({});
     }

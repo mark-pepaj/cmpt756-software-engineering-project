@@ -4,7 +4,7 @@
  * view-requests.html?status=Approved to start filtered by one status (the Home page's links).
  *
  * Follows the View Requests diagrams:
- *   Display Window  viewRequests() lists the requests that aren't Completed (getRequests).
+ *   Display Window  viewRequests() lists all of the user's requests, whatever the status (getRequests).
  *   Filter          applyFilters() lists only the matching requests (filterRequests).
  *   View Details    viewDetails() opens the Request Details page.
  *   Checking        closeRequest() asks the server whether the request can be closed (canCloseRequest).
@@ -124,7 +124,7 @@
     let toastTimer = null;
 
 
-    // Display Window: every request that isn't Completed, newest first.
+    // Display Window: all of the user's requests, newest first ("All Requests" under Status).
     function viewRequests() {
         appliedFilters = createEmptyFilters();
         loadRequestWindow();
@@ -280,7 +280,7 @@
 
         if (requests.length === 0) {
             resultCount.textContent = countText;
-            showEmptyWindow(isFiltered, totalCount);
+            showEmptyWindow(isFiltered);
             return;
         }
 
@@ -293,10 +293,9 @@
     }
 
     // Picks the message for an empty window:
-    //   filters match nothing            -> No Requests Found, with a Clear Filters button
-    //   the user has never made a request -> No Requests Were Made, with a Request Data link
-    //   all their requests are Completed  -> No Active Requests, with a Request Data link
-    function showEmptyWindow(isFiltered, totalCount) {
+    //   filters match nothing             -> No Requests Found, with a Clear Filters button
+    //   no filters, so the user has never made a request -> No Requests Were Made, with a Request Data link
+    function showEmptyWindow(isFiltered) {
         if (isFiltered) {
             showWindowMessage({
                 icon: NO_RESULTS_ICON_URL,
@@ -304,18 +303,11 @@
                 text: "No requests match these filters. Try a different request ID, status or date range.",
                 button: windowClearButton,
             });
-        } else if (totalCount === 0) {
+        } else {
             showWindowMessage({
                 icon: INBOX_ICON_URL,
                 title: "No Requests Were Made",
                 text: "When you submit a data request, it will show up here so you can track it.",
-                button: windowRequestDataLink,
-            });
-        } else {
-            showWindowMessage({
-                icon: INBOX_ICON_URL,
-                title: "No Active Requests",
-                text: "All of your requests are completed. Choose Completed under Status to see them.",
                 button: windowRequestDataLink,
             });
         }
