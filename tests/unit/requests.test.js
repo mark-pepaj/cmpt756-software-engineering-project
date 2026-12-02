@@ -106,11 +106,11 @@ test("view requests filters in the database and checks whether a request can be 
         headers: { Cookie: "idex_session=requester" },
     });
 
-    // getRequests: every request that isn't Completed, for the signed-in user only.
+    // getRequests: every request the signed-in user has, whatever its status.
     const list = await get("/api/requests");
     assert.equal(list.status, 200);
     assert.deepEqual(await list.json(), { requests: [], totalCount: 5 });
-    assert.match(queries[0].sql, /status <> 'Completed'/);
+    assert.doesNotMatch(queries[0].sql, /status\s*(=|<>)/);
     assert.deepEqual(queries[0].params, ["requester-id"]);
 
     // filterRequests: the chosen options become part of the query.
@@ -198,6 +198,78 @@ test("a request the user doesn't have is not found, whatever is asked about it",
     assert.equal((await send("/api/requests/REQ-9999/token")).status, 404);
     // Every lookup is limited to the signed-in user.
     assert.ok(params.every((values) => values[0] === "requester-id"));
+});
+
+// SQL injection: text a user types must reach the database only as a value ($1, $2, ...),
+// never as part of the SQL statement itself. This text would break out of a quoted value,
+// match every row and delete the table if it were pasted into the SQL.
+const SQL_ATTACK = "x' OR '1'='1'; DROP TABLE requests; --";
+
+// True when none of the SQL statements contains any part of the attack.
+function sqlIsClean(statements) {
+    return statements.every((sql) => !sql.includes(SQL_ATTACK) && !sql.includes("DROP TABLE") && !sql.includes("'1'='1'"));
+}
+
+test("SQL injection: filter values are sent as values, never as SQL", async (t) => {
+    const queries = [];
+    const send = await startRequesterApp(t, async (sql, params) => {
+        queries.push({ sql, params });
+        return { rows: sql.includes("count(*)") ? [{ total: 0 }] : [] };
+    });
+
+    // The Request ID search is the one free-text filter: it goes to the database as a value.
+    const search = await send(`/api/requests?searchRid=${encodeURIComponent(SQL_ATTACK)}`);
+    assert.equal(search.status, 200);
+    assert.deepEqual(queries[0].params, ["requester-id", `%${SQL_ATTACK}%`]);
+    assert.ok(sqlIsClean(queries.map(({ sql }) => sql)));
+
+    // A status or date with SQL in it is refused before anything reaches the database.
+    queries.length = 0;
+    assert.equal((await send(`/api/requests?statusFilter=${encodeURIComponent("Submitted' OR '1'='1")}`)).status, 400);
+    assert.equal((await send(`/api/requests?startDate=${encodeURIComponent("2026-01-01' OR '1'='1")}`)).status, 400);
+    assert.equal((await send(`/api/requests?endDate=${encodeURIComponent("2026-12-31'; DROP TABLE requests; --")}`)).status, 400);
+    assert.equal(queries.length, 0);
+});
+
+test("SQL injection: typed request text and close reasons are saved as values, never as SQL", async (t) => {
+    const queries = [];
+    const send = await startRequesterApp(t, async (sql, params) => {
+        queries.push({ sql, params });
+        return { rows: [{ request_id: "REQ-0001", user_id: "requester-id", status: "Completed",
+            duration_amount: 7, duration_unit: "days" }] };
+    });
+
+    // Request Data: the data needed and the reason are saved exactly as typed, as values.
+    const saved = await send("/api/requests", { data: SQL_ATTACK, reason: SQL_ATTACK, duration: { amount: 7, unit: "days" } });
+    assert.equal(saved.status, 201);
+    assert.deepEqual(queries[0].params, ["requester-id", SQL_ATTACK, SQL_ATTACK, 7, "days"]);
+
+    // Close Request: the reason for closing is saved as a value too.
+    const closed = await send("/api/requests/REQ-0001/close", { reason: SQL_ATTACK });
+    assert.equal(closed.status, 200);
+    assert.deepEqual(queries[1].params, ["requester-id", "REQ-0001", SQL_ATTACK]);
+    assert.ok(sqlIsClean(queries.map(({ sql }) => sql)));
+
+    // A duration unit with SQL in it isn't one of days, weeks or months, so nothing is saved.
+    queries.length = 0;
+    const badUnit = await send("/api/requests", { data: "x", reason: "y", duration: { amount: 7, unit: "days'; DROP TABLE requests; --" } });
+    assert.deepEqual((await badUnit.json()).missingSections, ["duration"]);
+    assert.equal(queries.length, 0);
+});
+
+test("SQL injection: a request ID with SQL in it is refused before reaching the database", async (t) => {
+    const queries = [];
+    const send = await startRequesterApp(t, async (sql) => {
+        queries.push(sql);
+        return { rows: [] };
+    });
+
+    // Request IDs in the address may only contain letters, digits, "-" and "_".
+    const rid = encodeURIComponent("REQ-0001' OR '1'='1");
+    assert.equal((await send(`/api/requests/${rid}`)).status, 404);
+    assert.equal((await send(`/api/requests/${rid}/can-close`)).status, 404);
+    assert.equal((await send(`/api/requests/${rid}/close`, { reason: "No longer needed." })).status, 404);
+    assert.equal(queries.length, 0);
 });
 
 test("when two approvers decide at once, only one decision is recorded", async () => {

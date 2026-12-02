@@ -1,7 +1,7 @@
 const { test, expect } = require("@playwright/test");
 const { REQUESTER, openPageAs, submitRequest, failRequestsApi } = require("./helpers");
 
-// Searches the list for one request ID with the given status filter ("" = all active).
+// Searches the list for one request ID with the given status filter ("" = all requests).
 async function filterList(page, requestId, status) {
     await page.getByLabel("Request ID").fill(requestId);
     await page.getByLabel("Status").selectOption(status);
@@ -35,8 +35,8 @@ test("a request can be closed once, and then cannot be closed again", async ({ b
     await expect(page.getByRole("dialog", { name: "Request Closed" })).toContainText(requestId);
     await page.getByRole("dialog", { name: "Request Closed" }).getByRole("button", { name: "Back" }).click();
 
-    // Completed requests are left out of the default list, so look under Completed.
-    await expect(idButton).toBeHidden();
+    // The default list shows all requests, so the closed one stays there as Completed.
+    await expect(page.getByRole("row").filter({ has: idButton })).toContainText("Completed");
     await filterList(page, requestId, "Completed");
     await idButton.click();
     await page.getByRole("menuitem", { name: "Close Request" }).click();
