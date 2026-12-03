@@ -54,6 +54,7 @@
         return `${requestsPath}/${encodeURIComponent(rid)}`;
     }
 
+    // Builds the review API path for one request.
     function reviewPathFor(rid) {
         return `${reviewPath}/${encodeURIComponent(rid)}`;
     }
@@ -113,10 +114,12 @@
         return result.requests;
     }
 
+    // Loads one request from the approver’s view.
     function viewReviewDetails(rid) {
         return requestApi(reviewPathFor(rid));
     }
 
+    // Sends the approval or denial to the review API.
     function recordDecision(rid, decision) {
         return requestApi(`${reviewPathFor(rid)}/decision`, decision);
     }

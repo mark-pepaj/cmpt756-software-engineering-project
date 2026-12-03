@@ -23,6 +23,7 @@ const columns = `request_id, user_id, status, data, reason, duration_amount, dur
     date_of_request::text, access_end_date::text, decline_reason, close_reason,
     assigned_approver_id, api_token`;
 
+// Builds the SQL expression that looks up a user’s name and department.
 function profileColumn(userIdColumn) {
     return `(
         SELECT json_build_object('firstName', u.first_name, 'lastName', u.last_name, 'department', u.department)
@@ -222,8 +223,7 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
         return row.request_id;
     }
 
-    // Approver's decision on a Submitted request: Approved (with a duration, the data scope and,
-    // if needed, permission for personal data) or Declined (with an explanation).
+    // Records an approval with a duration and data scope, or a denial with an explanation.
     // Approving also creates the sealed API token. The UPDATE only changes the request while it is
     // still Submitted, so if two approvers decide at once, only the first one counts (409 for the other).
     async function decide(uid, rid, input, access) {

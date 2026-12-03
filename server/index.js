@@ -19,10 +19,9 @@ const mediaTypes = {
     ".png": "image/png",
 };
 const maxBodySize = 16_384;
-// Pages anyone can open. Every other page needs a signed-in user.
 const publicPages = new Set(["/", "/index.html", "/create_account.html", "/forgot_password.html"]);
 
-function json(response, status, value) {
+function json(response, status, value) { // Sends a JSON response with the given status.
     response.writeHead(status, {
         "Content-Type": "application/json; charset=utf-8",
         "Cache-Control": "no-store",
@@ -31,11 +30,11 @@ function json(response, status, value) {
     response.end(JSON.stringify(value));
 }
 
-function httpError(status, message) {
+function httpError(status, message) { // Creates an error with an HTTP status.
     return Object.assign(new Error(message), { status });
 }
 
-async function readJson(request) {
+async function readJson(request) { // Reads and validates a JSON request body.
     if (!/^application\/json(?:\s*;|$)/i.test(request.headers["content-type"] ?? "")) {
         throw httpError(415, "Use Content-Type: application/json.");
     }
@@ -58,7 +57,7 @@ async function readJson(request) {
     }
 }
 
-async function servePage(request, response, url, auth) {
+async function servePage(request, response, url, auth) { // Serves site files and checks sessions for protected pages.
     if (request.method !== "GET" && request.method !== "HEAD") {
         throw httpError(405, "Use GET or HEAD.");
     }
@@ -76,12 +75,10 @@ async function servePage(request, response, url, auth) {
     const info = await stat(filePath).catch(() => null);
     if (!info?.isFile()) throw httpError(404, "Not found.");
     if (pathname === "/" || pathname === "/index.html") {
-        // Wake the user database while the user types, so pressing Login doesn't wait for it.
         db.wakeUp();
     }
     const signedInPage = extname(filePath) === ".html" && !publicPages.has(pathname);
     if (signedInPage && !auth.getUser(readSessionId(request))) {
-        // Send signed-out visitors to the login page before the page is ever shown.
         response.writeHead(302, { Location: "/", "Cache-Control": "no-store" }).end();
         return;
     }
@@ -89,7 +86,6 @@ async function servePage(request, response, url, auth) {
         "Content-Type": contentType,
         "Content-Length": info.size,
         "X-Content-Type-Options": "nosniff",
-        // Don't keep signed-in pages, so Back after logging out can't show them again.
         ...(signedInPage ? { "Cache-Control": "no-store" } : {}),
     });
     if (request.method === "HEAD") {
@@ -101,7 +97,7 @@ async function servePage(request, response, url, auth) {
 
 const sessionCookie = "idex_session";
 
-function readSessionId(request) {
+function readSessionId(request) { // Extracts the session ID from the request cookies.
     for (const part of (request.headers.cookie ?? "").split(";")) {
         const [name, ...value] = part.trim().split("=");
         if (name === sessionCookie) return value.join("=");
@@ -109,12 +105,12 @@ function readSessionId(request) {
     return null;
 }
 
-function sessionCookieHeader(value, maxAgeSeconds) {
+function sessionCookieHeader(value, maxAgeSeconds) { // Formats the session cookie.
     const secure = process.env.COOKIE_SECURE === "true" ? "; Secure" : "";
     return `${sessionCookie}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAgeSeconds}${secure}`;
 }
 
-function requireSameOrigin(request) {
+function requireSameOrigin(request) { // Rejects cross-site requests.
     const { host, origin, "sec-fetch-site": fetchSite } = request.headers;
     if ((origin && origin !== `http://${host}` && origin !== `https://${host}`) ||
         (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none")) {
@@ -122,16 +118,13 @@ function requireSameOrigin(request) {
     }
 }
 
-// Returns the signed-in user ({ userId, firstName, lastName, role, department, email }) or
-// throws a 401. Routes that query the users or requests tables should take the user ID from
-// here, never from the request body or URL, so nobody can ask for another user's records.
-function requireUser(request, auth) {
+function requireUser(request, auth) { // Returns the signed-in user or throws a 401.
     const user = auth.getUser(readSessionId(request));
     if (!user) throw httpError(401, "Not signed in.");
     return user;
 }
 
-async function handleAuth(request, response, url, auth) {
+async function handleAuth(request, response, url, auth) { // Handles authentication and account routes.
     const { method } = request;
     if (url.pathname === "/auth/login" && method === "POST") {
         requireSameOrigin(request);
@@ -176,7 +169,7 @@ async function handleAuth(request, response, url, auth) {
     throw httpError(404, "Not found.");
 }
 
-async function handleRequests(request, response, url, auth, requests, access) {
+async function handleRequests(request, response, url, auth, requests, access) { // Handles data request and review routes.
     const user = requireUser(request, auth);
     const review = url.pathname.startsWith("/api/review/requests");
     if (review && user.role !== "Approver") throw httpError(403, "You need an approver account.");
@@ -187,7 +180,6 @@ async function handleRequests(request, response, url, auth, requests, access) {
 
     if (!suffix && method === "GET") {
         if (review) return json(response, 200, { requests: await requests.list(user.userId, true) });
-        // View Requests: getRequests / filterRequests, filtered by the database.
         return json(response, 200, await requests.filterRequests(user.userId, Object.fromEntries(url.searchParams)));
     }
     if (!suffix && method === "POST" && !review) {
@@ -226,8 +218,8 @@ function createApp(
         findUserByEmail: db.findUserByEmail, createUser: db.createUser, findUserById: db.findUserById, updateUser: db.updateUser,
     }),
     requests = createRequestService(),
-) {
-    const server = createServer(async (request, response) => {
+) { // Creates the HTTP server and wires up its services.
+    const server = createServer(async (request, response) => { // Dispatches HTTP requests and handles errors.
         let url;
         try {
             url = new URL(request.url, "http://localhost");
@@ -258,7 +250,6 @@ function createApp(
                     ...(error.code === "MISSING_SECTIONS" ? { code: error.code, missingSections: error.missingSections } : {}) });
         }
     });
-    // Every minute, forget sign-in sessions that have expired.
     const sessionCleanup = setInterval(() => auth.pruneExpired(), 60_000);
     sessionCleanup.unref();
     server.on("close", () => clearInterval(sessionCleanup));
@@ -272,11 +263,11 @@ if (require.main === module) {
     const requests = createRequestService();
     const access = createAccessService(Date.now, createOrganizationReader(database), requests.findGrant);
     const server = createApp(access, undefined, requests);
-    server.on("close", () => {
+    server.on("close", () => { // Closes both database pools.
         database.end();
         db.closePool();
     });
-    server.listen(port, "127.0.0.1", () => {
+    server.listen(port, "127.0.0.1", () => { // Logs the server address and warms the user database.
         console.log(`IDeX running at http://127.0.0.1:${port}`);
         db.wakeUp();
     });
