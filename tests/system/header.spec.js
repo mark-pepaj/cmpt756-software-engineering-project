@@ -7,6 +7,7 @@ const PAGES = [
     { name: "Request Data", path: "/requests/request-data/request-data.html" },
     { name: "View Requests", path: "/requests/view-requests/view-requests.html" },
     { name: "Request Details", path: "/requests/view-requests/request-details.html" },
+    { name: "Manage Account", path: "/account/account.html" },
 ];
 
 for (const { name, path } of PAGES) {
@@ -27,13 +28,12 @@ for (const { name, path } of PAGES) {
         const logoutIcon = page.locator("#logout-button img");
         await expect.poll(() => logoutIcon.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
 
-        // Manage Account says it's coming instead of leaving the page.
-        await nav.getByRole("link", { name: "Manage Account" }).click();
-        await expect(page.locator("#toast")).toHaveText("Account management is coming soon.");
-        await expect(page.locator("#toast")).toHaveClass(/is-visible/);
-        await expect(page).toHaveURL(path);
-
         expect(errors).toEqual([]);
+
+        // Manage Account opens the account page.
+        await nav.getByRole("link", { name: "Manage Account" }).click();
+        await expect(page).toHaveURL("/account/account.html");
+        await expect(page.getByRole("heading", { name: "Manage Account" })).toBeVisible();
     });
 
     test(`${name} shows the approver's header`, async ({ browser }) => {

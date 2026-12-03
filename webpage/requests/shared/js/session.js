@@ -13,7 +13,7 @@
  * The page header is set up here too:
  *   - Links marked data-nav-for="requester" show only for requesters, and links marked
  *     data-nav-for="approver" only for approvers.
- *   - #manage-account-link goes to the account page once it exists.
+ *   - #manage-account-link goes to the Manage Account page.
  *   - #logout-button signs the user out.
  *
  * How it works:
@@ -26,11 +26,8 @@
 (function (window) {
     "use strict";
 
-    // Set this to the account management page's address (from the site root, such as
-    // "/account/account.html") once it exists. While it is null, Manage Account shows a
-    // "coming soon" message instead.
-    const ACCOUNT_PAGE_URL = null;
-    const TOAST_DURATION_MS = 2500;
+    // The Manage Account page's address, from the site root.
+    const ACCOUNT_PAGE_URL = "/account/account.html";
 
     // The signed-in user (or null), asked for once and shared by the header and the page.
     let currentUser;
@@ -75,16 +72,6 @@
         });
     }
 
-    // Manage Account while there's no account page yet: stay on the page (preventDefault stops
-    // the link from opening "#") and show "coming soon" in the toast for a few seconds.
-    function showAccountComingSoon(event) {
-        event.preventDefault();
-        const toast = window.document.getElementById("toast");
-        toast.textContent = "Account management is coming soon.";
-        toast.classList.add("is-visible");
-        window.setTimeout(() => toast.classList.remove("is-visible"), TOAST_DURATION_MS);
-    }
-
     // Share requireUser() with the page scripts (the other functions are only used here).
     window.idex = window.idex || {};
     window.idex.session = { requireUser };
@@ -97,10 +84,8 @@
 
     // Each header element is checked first, so the script doesn't fail on a page without it.
     const manageAccountLink = window.document.getElementById("manage-account-link");
-    if (manageAccountLink && ACCOUNT_PAGE_URL) {
+    if (manageAccountLink) {
         manageAccountLink.href = ACCOUNT_PAGE_URL;
-    } else if (manageAccountLink) {
-        manageAccountLink.addEventListener("click", showAccountComingSoon);
     }
 
     const logoutButton = window.document.getElementById("logout-button");

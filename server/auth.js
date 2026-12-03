@@ -28,6 +28,21 @@ function requiredText(value, label, maxLength = 100) {
     return text;
 }
 
+// What Manage Account shows: everything the user gave when creating the account, except the password.
+function accountDetails({ first_name, last_name, date_of_birth, phone_number, email, role, department }) {
+    return {
+        firstName: first_name, lastName: last_name, dateOfBirth: date_of_birth, phoneNumber: phone_number,
+        email, role, department,
+    };
+}
+
+function checkNewPassword(password) {
+    if (password.length < minPasswordLength) {
+        throw authError(`Use a password of at least ${minPasswordLength} characters.`, 400);
+    }
+    if (password.length > maxPasswordLength) throw authError("That password is too long.", 400);
+}
+
 // Checks the account-creation form and returns the cleaned fields, or throws a 400.
 function validateSignup(input, today) {
     const firstName = requiredText(input.firstName, "first name");
@@ -54,17 +69,15 @@ function validateSignup(input, today) {
 
     const { password } = input;
     if (typeof password !== "string" || !password.trim()) throw authError("Enter a password.", 400);
-    if (password.length < minPasswordLength) {
-        throw authError(`Use a password of at least ${minPasswordLength} characters.`, 400);
-    }
-    if (password.length > maxPasswordLength) throw authError("That password is too long.", 400);
+    checkNewPassword(password);
 
     return { firstName, lastName, dateOfBirth, phoneNumber, email, role: input.role, department, password };
 }
 
-// findUserByEmail(email) resolves to a users row (including password) or null.
+// findUserByEmail(email) and findUserById(userId) resolve to a users row (including password) or null.
 // createUser(fields) inserts a users row and resolves to it; it rejects with status 409 for a taken email.
-function createAuthService({ findUserByEmail, createUser, now = Date.now }) {
+// updateUser(userId, fields) changes a users row and resolves to it; it rejects with status 409 for a taken email.
+function createAuthService({ findUserByEmail, createUser, findUserById, updateUser, now = Date.now }) {
     const sessions = new Map();
     const failures = new Map();
     // Hash a throwaway password once so unknown emails cost the same time as wrong passwords.
@@ -114,6 +127,68 @@ function createAuthService({ findUserByEmail, createUser, now = Date.now }) {
         return startSession(user);
     }
 
+    // Forgot Password: resolves when a user has this email, or throws a 400 or 404.
+    async function findAccount({ email } = {}) {
+        const text = typeof email === "string" ? email.trim() : "";
+        if (!text || text.length > 320 || !emailPattern.test(text)) throw authError("Enter a valid email address.", 400);
+        if (!await findUserByEmail(text.toLowerCase())) throw authError("No IDeX account uses that email.", 404);
+    }
+
+    // Manage Account: the signed-in user's details, or a 404 if the account is gone.
+    async function getAccount(userId) {
+        const row = await findUserById(userId);
+        if (!row) throw authError("Your account could not be found.", 404);
+        return accountDetails(row);
+    }
+
+    // Manage Account's Save: changes the name, email and (if newPassword is filled in) password of the
+    // user signed in with sessionId. The current password must be right. A new password signs out the
+    // user's other sessions. Resolves to the updated details.
+    async function updateAccount(sessionId, input) {
+        const user = getUser(sessionId);
+        if (!user) throw authError("Not signed in.", 401);
+        if (!input || typeof input !== "object") throw authError("Fill in every field.", 400);
+        const firstName = requiredText(input.firstName, "first name");
+        const lastName = requiredText(input.lastName, "last name");
+        const email = requiredText(input.email, "email address", 320).toLowerCase();
+        if (!emailPattern.test(email)) throw authError("Enter a valid email address.", 400);
+        const newPassword = typeof input.newPassword === "string" && input.newPassword !== "" ? input.newPassword : null;
+        if (newPassword !== null) {
+            if (!newPassword.trim()) throw authError("Enter a new password, or leave it blank.", 400);
+            checkNewPassword(newPassword);
+        }
+        const { currentPassword } = input;
+        if (typeof currentPassword !== "string" || !currentPassword || currentPassword.length > maxPasswordLength) {
+            throw authError("Enter your current password.", 400);
+        }
+
+        const key = `account:${user.userId}`;
+        const entry = failures.get(key);
+        if (entry && entry.resetAt > now() && entry.count >= maxFailures) {
+            throw authError("Too many incorrect passwords. Try again in 15 minutes.", 429);
+        }
+        const row = await findUserById(user.userId);
+        if (!row) throw authError("Your account could not be found.", 404);
+        if (!await verifyPassword(currentPassword, row.password ?? await dummyHash)) {
+            recordFailure(key);
+            throw authError("Your current password is incorrect.", 403);
+        }
+        failures.delete(key);
+
+        const passwordHash = newPassword === null ? null : await hashPassword(newPassword);
+        const updated = await updateUser(user.userId, { firstName, lastName, email, passwordHash });
+        if (!updated) throw authError("Your account could not be found.", 404);
+
+        // Every session for this user shows the new name and email. A new password ends the others.
+        const current = fingerprint(sessionId);
+        for (const [sessionKey, session] of sessions) {
+            if (session.user.userId !== user.userId) continue;
+            if (passwordHash && sessionKey !== current) sessions.delete(sessionKey);
+            else session.user = publicUser(updated);
+        }
+        return accountDetails(updated);
+    }
+
     function getUser(sessionId) {
         if (!sessionId) return null;
         const key = fingerprint(sessionId);
@@ -140,7 +215,7 @@ function createAuthService({ findUserByEmail, createUser, now = Date.now }) {
         }
     }
 
-    return { login, signup, logout, getUser, pruneExpired };
+    return { login, signup, findAccount, getAccount, updateAccount, logout, getUser, pruneExpired };
 }
 
 module.exports = { createAuthService, roles };

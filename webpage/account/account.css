@@ -1,0 +1,85 @@
+.account-card {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+.account-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.account-card__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.account-card__heading {
+    font-size: var(--font-size-heading);
+    font-weight: 700;
+}
+
+.account-card__actions {
+    display: flex;
+    gap: 12px;
+}
+
+.account-card__message {
+    color: var(--color-text-secondary);
+}
+
+.account-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 32px;
+}
+
+.account-fields__wide {
+    grid-column: 1 / -1;
+}
+
+/* Lines Confirm New Password's box up with New Password's, which has help text above it. */
+.account-fields__align-end {
+    justify-content: flex-end;
+}
+
+.account-fields__current {
+    padding-top: 24px;
+    border-top: 1px solid var(--color-divider);
+}
+
+.account-field__value {
+    min-height: 1.2em;
+    overflow-wrap: anywhere;
+}
+
+/* Details shown as text (all of them in view mode, the ones that can't change in edit mode)
+   have quieter labels than the values, so the editable fields stand out. */
+.account-form:not(.is-editing) .field__label,
+p.field__label {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-small);
+}
+
+@media (max-width: 720px) {
+    .account-card {
+        padding: 24px 16px;
+    }
+
+    .account-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .account-card__actions {
+        width: 100%;
+    }
+
+    .account-card__actions .btn {
+        flex: 1;
+        min-width: 0;
+    }
+}

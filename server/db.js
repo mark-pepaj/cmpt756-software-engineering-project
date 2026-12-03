@@ -47,6 +47,38 @@ async function createUser({ firstName, lastName, dateOfBirth, phoneNumber, email
     }
 }
 
+const accountColumns = `user_id, first_name, last_name, date_of_birth::text AS date_of_birth, phone_number,
+    role, department, email`;
+
+// One user's account details and password hash, for Manage Account. Resolves to null when there's no such user.
+async function findUserById(userId) {
+    const { rows: [row] } = await getPool().query(
+        `SELECT ${accountColumns}, password FROM users WHERE user_id = $1`,
+        [userId],
+    );
+    return row ?? null;
+}
+
+// Changes a user's name and email, and their password hash when one is given. Resolves to the
+// updated row (without the password hash), or null when there's no such user.
+// Rejects with status 409 when another account has the email.
+async function updateUser(userId, { firstName, lastName, email, passwordHash }) {
+    try {
+        const { rows: [row] } = await getPool().query(
+            `UPDATE users SET first_name = $2, last_name = $3, email = $4, password = coalesce($5, password)
+             WHERE user_id = $1
+             RETURNING ${accountColumns}`,
+            [userId, firstName, lastName, email, passwordHash ?? null],
+        );
+        return row ?? null;
+    } catch (error) {
+        if (error.code === "23505") {
+            throw Object.assign(new Error("Another account already uses that email."), { status: 409 });
+        }
+        throw error;
+    }
+}
+
 // Opens a connection without waiting for it, which wakes the database if Neon has put it
 // to sleep. Called when the login page loads, so the database is ready by the time the
 // user presses Login.
@@ -60,4 +92,4 @@ async function closePool() {
     pool = undefined;
 }
 
-module.exports = { getPool, findUserByEmail, setPassword, createUser, wakeUp, closePool };
+module.exports = { getPool, findUserByEmail, findUserById, setPassword, createUser, updateUser, wakeUp, closePool };

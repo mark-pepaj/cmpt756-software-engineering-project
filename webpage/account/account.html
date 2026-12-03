@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>IDeX - Manage Account</title>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+
+        <link rel="stylesheet" href="../requests/shared/css/common.css">
+        <link rel="stylesheet" href="account.css">
+
+        <script src="../requests/shared/js/session.js" defer></script>
+        <script src="account.js" defer></script>
+    </head>
+
+    <body>
+        <header class="site-header">
+            <span class="site-header__logo">IDeX</span>
+            <nav class="site-nav" aria-label="Main">
+                <ul class="site-nav__list">
+                    <li><a class="site-nav__link" href="../home/home.html">Home</a></li>
+                    <li data-nav-for="requester" hidden><a class="site-nav__link" href="../requests/request-data/request-data.html">Request Data</a></li>
+                    <li data-nav-for="requester" hidden><a class="site-nav__link" href="../requests/view-requests/view-requests.html">View Requests</a></li>
+                    <li data-nav-for="approver" hidden><a class="site-nav__link" href="../request_approval.html">Request Approval</a></li>
+                    <li><a class="site-nav__link" id="manage-account-link" href="account.html" aria-current="page">Manage Account</a></li>
+                </ul>
+            </nav>
+            <button class="site-header__logout" id="logout-button" type="button">
+                <img src="../requests/shared/icons/white-logout-icon.svg" alt="" width="28" height="28">
+                Logout
+            </button>
+        </header>
+
+        <main class="page">
+            <h1 class="page-title">Manage Account</h1>
+
+            <section class="card account-card" aria-labelledby="details-heading">
+                <form class="account-form" id="account-form" novalidate>
+                    <div class="account-card__top">
+                        <h2 class="account-card__heading" id="details-heading">Account Details</h2>
+                        <div class="account-card__actions">
+                            <button class="btn btn--secondary" id="cancel-button" type="button" hidden>Cancel</button>
+                            <button class="btn btn--primary" id="edit-button" type="button" disabled>Edit</button>
+                            <button class="btn btn--primary" id="save-button" type="submit" hidden>Save Changes</button>
+                        </div>
+                    </div>
+
+                    <div class="alert" id="account-alert" role="alert" tabindex="-1" hidden>
+                        <img class="alert__icon" src="../requests/shared/icons/error-icon.svg" alt="" width="20" height="20">
+                        <div class="alert__text">
+                            <p class="alert__title" id="account-alert-title"></p>
+                        </div>
+                    </div>
+
+                    <p class="account-card__message" id="account-message">Loading your account…</p>
+
+                    <div class="account-fields" id="account-fields" hidden>
+                        <div class="field">
+                            <label class="field__label" for="first-name-input" data-edit-label>First Name</label>
+                            <p class="account-field__value" id="first-name-value" data-view-only></p>
+                            <input class="input" id="first-name-input" name="firstName" type="text" autocomplete="given-name" maxlength="100" data-edit-only hidden>
+                        </div>
+
+                        <div class="field">
+                            <label class="field__label" for="last-name-input" data-edit-label>Last Name</label>
+                            <p class="account-field__value" id="last-name-value" data-view-only></p>
+                            <input class="input" id="last-name-input" name="lastName" type="text" autocomplete="family-name" maxlength="100" data-edit-only hidden>
+                        </div>
+
+                        <div class="field">
+                            <p class="field__label">Date of Birth</p>
+                            <p class="account-field__value" id="dob-value"></p>
+                        </div>
+
+                        <div class="field">
+                            <p class="field__label">Phone Number</p>
+                            <p class="account-field__value" id="phone-value"></p>
+                        </div>
+
+                        <div class="field account-fields__wide">
+                            <label class="field__label" for="email-input" data-edit-label>Email</label>
+                            <p class="account-field__value" id="email-value" data-view-only></p>
+                            <input class="input" id="email-input" name="email" type="email" autocomplete="email" maxlength="320" data-edit-only hidden>
+                        </div>
+
+                        <div class="field">
+                            <p class="field__label">Department</p>
+                            <p class="account-field__value" id="department-value"></p>
+                        </div>
+
+                        <div class="field">
+                            <p class="field__label">Role</p>
+                            <p class="account-field__value" id="role-value"></p>
+                        </div>
+
+                        <div class="field account-fields__wide" data-view-only>
+                            <p class="field__label">Password</p>
+                            <p class="account-field__value" aria-label="Hidden">••••••••••••</p>
+                        </div>
+
+                        <div class="field" data-edit-only hidden>
+                            <div class="field__label-group">
+                                <label class="field__label" for="new-password-input">New Password</label>
+                                <p class="field__help" id="new-password-help">At least 12 characters. Leave blank to keep your password.</p>
+                            </div>
+                            <input class="input" id="new-password-input" name="newPassword" type="password" autocomplete="new-password" aria-describedby="new-password-help">
+                        </div>
+
+                        <div class="field account-fields__align-end" data-edit-only hidden>
+                            <label class="field__label" for="confirm-password-input">Confirm New Password</label>
+                            <input class="input" id="confirm-password-input" type="password" autocomplete="new-password">
+                        </div>
+
+                        <div class="field account-fields__wide account-fields__current" data-edit-only hidden>
+                            <div class="field__label-group">
+                                <label class="field__label" for="current-password-input"><span class="field__required" aria-hidden="true">*</span>Current Password</label>
+                                <p class="field__help" id="current-password-help">Enter your current password to save your changes.</p>
+                            </div>
+                            <input class="input" id="current-password-input" name="currentPassword" type="password" autocomplete="current-password" aria-describedby="current-password-help">
+                        </div>
+                    </div>
+                </form>
+            </section>
+        </main>
+
+        <div class="toast" id="toast" role="status"></div>
+    </body>
+</html>

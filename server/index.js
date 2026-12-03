@@ -147,10 +147,26 @@ async function handleAuth(request, response, url, auth) {
         json(response, 201, { user });
         return;
     }
+    if (url.pathname === "/auth/forgot-password" && method === "POST") {
+        requireSameOrigin(request);
+        await auth.findAccount(await readJson(request));
+        response.writeHead(204, { "Cache-Control": "no-store" }).end();
+        return;
+    }
     if (url.pathname === "/auth/logout" && method === "POST") {
         requireSameOrigin(request);
         auth.logout(readSessionId(request));
         response.writeHead(204, { "Set-Cookie": sessionCookieHeader("", 0), "Cache-Control": "no-store" }).end();
+        return;
+    }
+    if (url.pathname === "/auth/account" && method === "GET") {
+        json(response, 200, { account: await auth.getAccount(requireUser(request, auth).userId) });
+        return;
+    }
+    if (url.pathname === "/auth/account" && method === "PUT") {
+        requireSameOrigin(request);
+        requireUser(request, auth);
+        json(response, 200, { account: await auth.updateAccount(readSessionId(request), await readJson(request)) });
         return;
     }
     if (url.pathname === "/auth/me" && method === "GET") {
@@ -206,7 +222,9 @@ async function handleRequests(request, response, url, auth, requests, access) {
 
 function createApp(
     access = createAccessService(),
-    auth = createAuthService({ findUserByEmail: db.findUserByEmail, createUser: db.createUser }),
+    auth = createAuthService({
+        findUserByEmail: db.findUserByEmail, createUser: db.createUser, findUserById: db.findUserById, updateUser: db.updateUser,
+    }),
     requests = createRequestService(),
 ) {
     const server = createServer(async (request, response) => {
