@@ -7,103 +7,88 @@
     <title>IDeX | Create Account</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=optional">
     <link rel="stylesheet" href="create_account_style.css">
     <script src="create_account.js" defer></script>
   </head>
 
   <body>
-    <header>
-        <h1 id="heading">Create Account</h1>
+    <header class="site-header">
+        <span class="site-header__logo">IDeX</span>
     </header>
 
-
     <main class="content">
+      <h1 class="page-title">Create Account</h1>
+
       <form id="create-account-form" novalidate>
         <p id="create-account-error" class="form-error" role="alert" tabindex="-1" hidden></p>
 
-        <div class="section-row">
-          <fieldset class="form-section">
-            <legend>Personal Info</legend>
+        <fieldset class="form-section">
+          <legend>Personal Info</legend>
 
-            <div class="form-row">
-              <div class="input-box">
-                <label for="first-name">First Name</label>
-                <input type="text" id="first-name" name="firstName" autocomplete="given-name" maxlength="100" required>
-              </div>
-
-              <div class="input-box">
-                <label for="last-name">Last Name</label>
-                <input type="text" id="last-name" name="lastName" autocomplete="family-name" maxlength="100" required>
-              </div>
+          <div class="form-row">
+            <div class="input-box">
+              <label for="first-name">First Name</label>
+              <input type="text" id="first-name" name="firstName" autocomplete="given-name" maxlength="100" required>
             </div>
 
-            <div class="form-row">
-              <div class="input-box">
-                <label for="dob">Date of Birth</label>
-                <input type="date" id="dob" name="dateOfBirth" autocomplete="bday" min="1900-01-01" required>
-              </div>
-            </div>
-          </fieldset>
-
-          <fieldset id="contact-info" class="form-section">
-            <legend>Contact Info</legend>
-
-            <div class="form-row">
-              <div class="input-box">
-                <label for="phone-number">Phone Number</label>
-                <input type="tel" id="phone-number" name="phoneNumber" autocomplete="tel" placeholder="212-555-0101" maxlength="20" required>
-              </div>
+            <div class="input-box">
+              <label for="last-name">Last Name</label>
+              <input type="text" id="last-name" name="lastName" autocomplete="family-name" maxlength="100" required>
             </div>
 
-            <div class="form-row">
-              <div class="input-box">
-                <label for="email">Email</label>
-                <input type="email" id="email" name="email" autocomplete="email" maxlength="320" required>
-              </div>
+            <div class="input-box">
+              <label for="dob">Date of Birth</label>
+              <input type="date" id="dob" name="dateOfBirth" autocomplete="bday" min="1900-01-01" required>
             </div>
-          </fieldset>
-        </div>
+          </div>
 
-
-        <div class="section-row">
-          <fieldset id="work-info" class="form-section">
-            <legend>Work Info</legend>
-
-            <div class="form-row">
-              <div class="input-box">
-                <label for="role">Role</label>
-                <select id="role" name="role" required>
-                  <option value="" selected disabled>Choose a role</option>
-                  <option value="Internal Requester">Internal Requester</option>
-                  <option value="External Requester">External Requester</option>
-                </select>
-              </div>
-
-              <div class="input-box">
-                <label for="department">Department</label>
-                <input type="text" id="department" name="department" autocomplete="organization-title" maxlength="100" required>
-              </div>
+          <div class="form-row">
+            <div class="input-box">
+              <label for="phone-number">Phone Number</label>
+              <input type="tel" id="phone-number" name="phoneNumber" autocomplete="tel" placeholder="212-555-0101" maxlength="20" required>
             </div>
-          </fieldset>
 
-          <fieldset id="account-info" class="form-section">
-            <legend>Password</legend>
-
-            <div class="form-row">
-              <div class="input-box">
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password" autocomplete="new-password" minlength="12" aria-describedby="password-hint" required>
-              </div>
-
-              <div class="input-box">
-                <label for="confirm-password">Confirm Password</label>
-                <input type="password" id="confirm-password" autocomplete="new-password" required>
-              </div>
+            <div class="input-box">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" autocomplete="email" maxlength="320" required>
             </div>
-            <p id="password-hint" class="hint">At least 12 characters.</p>
-          </fieldset>
-        </div>
+          </div>
+
+          <div class="form-row">
+            <div class="input-box">
+              <label for="company">Company Name</label>
+              <input type="text" id="company" name="companyName" autocomplete="organization" maxlength="100" required>
+            </div>
+
+            <div class="input-box">
+              <label for="department">Department</label>
+              <input type="text" id="department" name="department" autocomplete="organization-title" maxlength="100" required>
+            </div>
+
+            <div class="input-box">
+              <label for="role">Role</label>
+              <select id="role" name="role" required>
+                <option value="" selected disabled>Choose a role</option>
+                <option value="Internal Requester">Internal Requester</option>
+                <option value="External Requester">External Requester</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="input-box">
+              <label for="password">Password</label>
+              <input type="password" id="password" name="password" autocomplete="new-password" minlength="12" aria-describedby="password-hint" required>
+              <p id="password-hint" class="hint">At least 12 characters.</p>
+            </div>
+
+            <div class="input-box">
+              <label for="confirm-password">Confirm Password</label>
+              <input type="password" id="confirm-password" autocomplete="new-password" required>
+            </div>
+          </div>
+        </fieldset>
 
         <div class="buttons">
             <a id="back" class="btn" href="index.html">Go Back</a>

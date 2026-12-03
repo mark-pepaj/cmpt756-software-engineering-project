@@ -61,7 +61,7 @@ The browser tests need a throwaway database, never the team database. GitHub Act
 
 Login checks the `users` table through `DATABASE_URL`.
 
-Users sign in with their email. New users have no password, so set one before signing in. The script prompts for it without echoing.
+Users sign in with their email. Every user has a password: account creation sets one, and a user added by hand must be given one when the row is inserted. To reset a password, run the script below. It prompts for the new password without echoing.
 
 ```sh
 npm run set-password -- someone@example.com
@@ -71,6 +71,10 @@ Passwords are stored as scrypt hashes. Sessions are kept in server memory and la
 
 ## Create an account
 
-**Create Account** on the login page asks for first and last name, date of birth, phone number, email, requester role, department and a password of at least 12 characters. It posts to `/auth/signup`, which adds a row to the `users` table and signs the new user in. Each email can have only one account. The database administrator assigns the Approver role.
+**Create Account** on the login page asks for first and last name, date of birth, phone number, email, company, department, role (Internal Requester or External Requester) and a password of at least 12 characters. Approver accounts can't be created here, and the server rejects them. Internal requesters work for JFM, so choosing that role fills in the company as JFM Transportation Inc and locks it; only external requesters type their own. The server applies the same rule, whatever the browser sends. It posts to `/auth/signup`, which adds a row to the `users` table and signs the new user in. Each email can have only one account.
 
-Account creation needs the `date_of_birth` column, added by migration `001_add_users_date_of_birth.sql`.
+**Manage Account** (in the header) shows the details given at sign-up: name, date of birth, phone number, email, company, department and role. **Edit** lets the user change their first and last names, phone number, email, department and password, and, for external requesters only, their company; **Save Changes** needs their current password (`PUT /auth/account`). A new password signs out the user's other sessions. Date of birth and role can't be changed here, and neither can the company of an internal requester or approver.
+
+**Forgot Password** asks for an email and posts it to `/auth/forgot-password`, which answers 204 when a user has that email and 404 when none does. No reset email is sent: the page tells the user to ask an administrator, who runs `npm run set-password -- <email>`.
+
+Account creation needs the `date_of_birth` and `company_name` columns, added by migrations `001_add_users_date_of_birth.sql` and `002_add_users_company_name.sql`. Migrations `003_require_users_company_name_and_password.sql` and `004_require_users_date_of_birth.sql` make the company, password and date of birth required.

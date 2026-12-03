@@ -30,18 +30,51 @@ async function setPassword(email, passwordHash) {
 
 // Inserts a user and resolves to the new row (without the password hash).
 // Rejects with status 409 when the email is already taken (users_email_unique on lower(email)).
-async function createUser({ firstName, lastName, dateOfBirth, phoneNumber, email, role, department, passwordHash }) {
+async function createUser({ firstName, lastName, dateOfBirth, phoneNumber, email, role, department, companyName, passwordHash }) {
     try {
         const { rows } = await getPool().query(
-            `INSERT INTO users (first_name, last_name, date_of_birth, phone_number, email, role, department, password)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+            `INSERT INTO users (first_name, last_name, date_of_birth, phone_number, email, role, department, company_name, password)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
              RETURNING user_id, first_name, last_name, role, department, email`,
-            [firstName, lastName, dateOfBirth, phoneNumber, email, role, department, passwordHash],
+            [firstName, lastName, dateOfBirth, phoneNumber, email, role, department, companyName, passwordHash],
         );
         return rows[0];
     } catch (error) {
         if (error.code === "23505") {
             throw Object.assign(new Error("An account with that email already exists."), { status: 409 });
+        }
+        throw error;
+    }
+}
+
+const accountColumns = `user_id, first_name, last_name, date_of_birth::text AS date_of_birth, phone_number,
+    role, department, company_name, email`;
+
+// One user's account details and password hash, for Manage Account. Resolves to null when there's no such user.
+async function findUserById(userId) {
+    const { rows: [row] } = await getPool().query(
+        `SELECT ${accountColumns}, password FROM users WHERE user_id = $1`,
+        [userId],
+    );
+    return row ?? null;
+}
+
+// Changes a user's name, phone number, email, department and company, and their password hash when one is given.
+// Resolves to the updated row (without the password hash), or null when there's no such user.
+// Rejects with status 409 when another account has the email.
+async function updateUser(userId, { firstName, lastName, phoneNumber, email, department, companyName, passwordHash }) {
+    try {
+        const { rows: [row] } = await getPool().query(
+            `UPDATE users SET first_name = $2, last_name = $3, phone_number = $4, email = $5, department = $6,
+                company_name = $7, password = coalesce($8, password)
+             WHERE user_id = $1
+             RETURNING ${accountColumns}`,
+            [userId, firstName, lastName, phoneNumber, email, department, companyName, passwordHash ?? null],
+        );
+        return row ?? null;
+    } catch (error) {
+        if (error.code === "23505") {
+            throw Object.assign(new Error("Another account already uses that email."), { status: 409 });
         }
         throw error;
     }
@@ -60,4 +93,4 @@ async function closePool() {
     pool = undefined;
 }
 
-module.exports = { getPool, findUserByEmail, setPassword, createUser, wakeUp, closePool };
+module.exports = { getPool, findUserByEmail, findUserById, setPassword, createUser, updateUser, wakeUp, closePool };

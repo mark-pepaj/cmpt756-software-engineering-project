@@ -9,15 +9,46 @@ body {
   flex-direction: column;
 }
 
-header {
-    background-color: #203647;
-    padding: 1rem 0;
+/* The same header bar and page title as the signed-in pages (requests/shared/css/common.css). */
+.site-header {
+  display: flex;
+  align-items: center;
+  height: 72px;
+  padding: 0 max(80px, calc((100% - 1280px) / 2));
+  background-color: #203647;
+}
+
+.site-header__logo {
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+/* Tighter than the signed-in pages so the whole form and its buttons fit without scrolling. */
+.page-title {
+  margin: 32px 0 24px;
+  color: #1f1f1f;
+  font-size: 32px;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .site-header {
+    height: 60px;
+    padding: 0 16px;
+  }
+
+  .page-title {
+    margin: 24px 0 16px;
+  }
 }
 
 .content {
   flex-grow: 1;
   display: flex;
-  padding: 1rem;
+  flex-direction: column;
+  padding: 0 1rem 24px;
 }
 
 .input-box {
@@ -33,6 +64,13 @@ header {
   font: inherit;
   background-color: #ffffff;
   height: 32px;
+}
+
+/* Company is filled in and locked for internal requesters. */
+.input-box input[readonly] {
+  background-color: #e2e1df;
+  color: #4a4846;
+  cursor: not-allowed;
 }
 
 .btn {
@@ -51,13 +89,7 @@ header {
 }
 
 form {
-    margin: auto;
-    /*
-        margin-top: 1rem;
-        margin-left: auto;
-        margin-right: auto;
-    */
-
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -71,7 +103,15 @@ form {
 .form-section {
   border: 1px solid #203647;
   border-radius: 5px;
-  margin-left: 0;
+  margin: 0;
+  padding: 0.5rem 0.5rem 1rem;
+  width: 720px;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .form-section legend {
@@ -81,29 +121,20 @@ form {
   padding: 0 6px;
 }
 
-
+/* Each row fills the box: two fields split it in half, three in thirds. */
 .form-row {
   display: flex;
-  gap: 0px;
-  margin-bottom: 12px;
+  flex-wrap: wrap;
   row-gap: 12px;
-  justify-content: center;
 }
 
-.section-row {
-  display: flex;
-  gap: 20px;
-  /*align-items: flex-start;*/
-
+.form-row > .input-box {
+  flex: 1 1 180px;
 }
 
-.section-row,
-.form-row {
-    flex-wrap: wrap;
-}
-
-.section-row {
-    align-self: stretch;
+.form-row .input-box input,
+.form-row .input-box select {
+  width: 100%;
 }
 
 
@@ -137,30 +168,14 @@ form {
 
 
 
-#heading {
-    margin-bottom: 0;
-    text-align: left;
-    color: #EEEDEB;
-    font-size: clamp(2rem, 6vw, 3rem);
-    font-weight: 700;
-    margin-top: 0;
-    margin-left: clamp(1rem, 4vw, 3rem);
-}
-
-
 .input-box label {
   color: #203647;
   font-size: 14px;
   font-weight: 600;
 }
 
-.section-row > .form-section {
-  flex: 1;
-}
-
 .hint {
-  margin: 0 1em;
-  text-align: center;
+  margin: 4px 0 0;
   font-size: 14px;
   color: #6b6966;
 }

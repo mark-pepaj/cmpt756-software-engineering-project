@@ -7,10 +7,22 @@
   const password = document.getElementById("password");
   const confirmPassword = document.getElementById("confirm-password");
   const dateOfBirth = document.getElementById("dob");
+  const role = document.getElementById("role");
+  const company = document.getElementById("company");
   // Same rule the server uses (server/auth.js), so "a@b" is caught before submitting.
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  // Internal requesters work for JFM (server/auth.js saves the same name).
+  const internalCompany = "JFM Transportation Inc";
 
   dateOfBirth.max = new Date().toISOString().slice(0, 10);
+
+  // Only external requesters type a company; internal requesters get JFM, locked.
+  role.addEventListener("change", () => {
+    const external = role.value === "External Requester";
+    if (!external) company.value = internalCompany;
+    else if (company.readOnly) company.value = "";
+    company.readOnly = !external;
+  });
 
   function showError(message, field) {
     errorMessage.textContent = message;

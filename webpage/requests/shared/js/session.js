@@ -12,8 +12,10 @@
  *
  * The page header is set up here too:
  *   - Links marked data-nav-for="requester" show only for requesters, and links marked
- *     data-nav-for="approver" only for approvers.
- *   - #manage-account-link goes to the account page once it exists.
+ *     data-nav-for="approver" only for approvers. The tab remembers the role
+ *     (sessionStorage), so later pages show the right links at once; until the role is known
+ *     the nav stays invisible, so links never pop in and shift the header.
+ *   - #manage-account-link goes to the Manage Account page.
  *   - #logout-button signs the user out.
  *
  * How it works:
@@ -26,11 +28,10 @@
 (function (window) {
     "use strict";
 
-    // Set this to the account management page's address (from the site root, such as
-    // "/account/account.html") once it exists. While it is null, Manage Account shows a
-    // "coming soon" message instead.
-    const ACCOUNT_PAGE_URL = null;
-    const TOAST_DURATION_MS = 2500;
+    // The Manage Account page's address, from the site root.
+    const ACCOUNT_PAGE_URL = "/account/account.html";
+    // Where the tab remembers which header links to show ("requester" or "approver").
+    const NAV_ROLE_KEY = "idex.navRole";
 
     // The signed-in user (or null), asked for once and shared by the header and the page.
     let currentUser;
@@ -63,26 +64,17 @@
 
     // Logout button: the server ends the session (and clears its cookie), then the login page opens.
     async function logout() {
+        window.sessionStorage.removeItem(NAV_ROLE_KEY);
         await window.fetch("/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
         window.location.assign("/");
     }
 
-    // Shows the header links for the user's role and hides the others.
-    function showNavForRole(user) {
-        const navRole = user.role === "Approver" ? "approver" : "requester";
+    // Shows the header links for navRole ("requester" or "approver") and hides the others.
+    function showNav(navRole) {
         window.document.querySelectorAll("[data-nav-for]").forEach((item) => {
             item.hidden = item.dataset.navFor !== navRole;
         });
-    }
-
-    // Manage Account while there's no account page yet: stay on the page (preventDefault stops
-    // the link from opening "#") and show "coming soon" in the toast for a few seconds.
-    function showAccountComingSoon(event) {
-        event.preventDefault();
-        const toast = window.document.getElementById("toast");
-        toast.textContent = "Account management is coming soon.";
-        toast.classList.add("is-visible");
-        window.setTimeout(() => toast.classList.remove("is-visible"), TOAST_DURATION_MS);
+        window.document.querySelector(".site-nav")?.classList.add("is-ready");
     }
 
     // Share requireUser() with the page scripts (the other functions are only used here).
@@ -91,16 +83,21 @@
 
     // Everything below runs once, when the script loads, to set up the header.
     // The script loads with defer, so the header is already on the page.
+    // The role from the last page in this tab shows the links right away; the server's answer
+    // then confirms it (or corrects it, if someone else has signed in since).
+    const savedNavRole = window.sessionStorage.getItem(NAV_ROLE_KEY);
+    if (savedNavRole) showNav(savedNavRole);
     getCurrentUser().then((user) => {
-        if (user) showNavForRole(user);
+        if (!user) return;
+        const navRole = user.role === "Approver" ? "approver" : "requester";
+        window.sessionStorage.setItem(NAV_ROLE_KEY, navRole);
+        showNav(navRole);
     });
 
     // Each header element is checked first, so the script doesn't fail on a page without it.
     const manageAccountLink = window.document.getElementById("manage-account-link");
-    if (manageAccountLink && ACCOUNT_PAGE_URL) {
+    if (manageAccountLink) {
         manageAccountLink.href = ACCOUNT_PAGE_URL;
-    } else if (manageAccountLink) {
-        manageAccountLink.addEventListener("click", showAccountComingSoon);
     }
 
     const logoutButton = window.document.getElementById("logout-button");
