@@ -16,7 +16,7 @@
 
     const rid = (new URLSearchParams(window.location.search).get("id") || "").trim();
 
-    // Elements on request-details.html, looked up once by their IDs.
+    // Status card
     const statusCard = document.getElementById("status-card");
     const statusAlert = document.getElementById("status-alert");
     const statusAlertTitle = document.getElementById("status-alert-title");
@@ -148,6 +148,7 @@
             detailAccessEnd.textContent = accessEndText;
             detailAccessEndItem.hidden = false;
 
+            // Use the exact expiry time if there is one, otherwise the end date.
             const isExpired = request.accessGrant?.expiresAt
                 ? Date.parse(request.accessGrant.expiresAt) <= Date.now()
                 : request.accessEndDate < dateUtils.toIsoDate(dateUtils.getToday());
@@ -217,6 +218,7 @@
         queryResult.hidden = true;
         try {
             const result = await accessService.queryData(apiEndpoint, apiToken, queryEditor.value);
+            // GraphQL errors come back inside the result, not as an HTTP error.
             const errorCode = result.errors?.[0]?.extensions?.code;
             if (errorCode === "INVALID_TOKEN") {
                 queryStatus.textContent = "This token is invalid or has expired.";

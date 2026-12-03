@@ -24,7 +24,7 @@
     const applyFiltersButton = document.getElementById("apply-filters-button");
     const clearFiltersButton = document.getElementById("clear-filters-button");
 
-    // Requests card, and the message shown in the window instead of rows
+    // Requests card, its message, and the ID menu
     const requestsHeading = document.getElementById("requests-heading");
     const resultCount = document.getElementById("result-count");
     const loadAlert = document.getElementById("load-alert");
@@ -96,7 +96,7 @@
         window.location.href = `${DETAILS_PAGE_URL}?id=${encodeURIComponent(rid)}`;
     }
 
-    // Checking: ask the server whether the request can be closed, then show the reason box (Allowed) or the Cannot Close message (Completed or Declined).
+    // Checking: ask the server if the request can be closed.
     async function closeRequest(idButton) {
         const rid = idButton.dataset.rid; 
         closeTriggerButton = idButton;
@@ -181,6 +181,7 @@
             ? requestService.filterRequests(appliedFilters)
             : requestService.getRequests();
         const result = await loading.catch(() => null);
+        // Ignore this result if a newer load has started.
         if (loadNumber !== latestLoadNumber) {
             return;
         }
@@ -193,8 +194,7 @@
         }
     }
 
-    // Draws the rows, or the right message when there are none.
-    // totalCount is how many requests the user has in all, whatever the filters.
+    // Show the rows, or a message when there are none.
     function renderRequests({ requests, totalCount }) {
         const isFiltered = hasActiveFilters(appliedFilters);
         const countText = isFiltered
@@ -356,7 +356,7 @@
         try {
             window.sessionStorage.setItem(SAVED_FILTERS_KEY, JSON.stringify(appliedFilters));
         } catch {
-            // Not critical: see readSavedFilters().
+            // If saving fails, the filters just aren't remembered.
         }
     }
 
@@ -609,6 +609,7 @@
         });
     });
 
+    // A status in the link (from the home page) replaces the saved filters.
     const statusFromAddress = new URLSearchParams(window.location.search).get("status");
     if (Object.values(REQUEST_STATUS).includes(statusFromAddress)) {
         appliedFilters = Object.assign(createEmptyFilters(), { statusFilter: statusFromAddress });

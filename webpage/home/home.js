@@ -41,7 +41,7 @@
 
     // Loads the requests and fills in the page. Runs on start, and again from Try Again.
     async function loadHome() {
-        // Shows the overview
+        // Hide the error and show the overview while it loads.
         homeAlert.hidden = true;
         homeOverview.hidden = false;
         homeOverview.setAttribute("aria-busy", "true");
@@ -135,7 +135,7 @@
         viewAllLink.href = `${APPROVAL_PAGE_URL}?status=${encodeURIComponent(REQUEST_STATUS.SUBMITTED)}`;
     }
 
-    // If loading fails then another try is done
+    // Try Again loads the page again.
     retryButton.addEventListener("click", loadHome);
 
     // Start once we know who is signed in (signed-out visitors go to the login page).

@@ -150,8 +150,7 @@
         submitButton.textContent = isSubmitting ? "Submitting…" : "Submit Request";
     }
 
-    // Once a highlighted section has something in it, its error clears and the banner count drops.
-    // The server checks the section again on the next submit.
+    // Clear a section's error once the user types in it.
     function handleSectionInput(section) {
         const input = document.getElementById(`${section}-input`);
         if (isSectionMissing(section) && input.value.trim() !== "") {
@@ -209,8 +208,7 @@
     discardButton.addEventListener("click", () => {
         window.location.href = pendingLeaveUrl;
     });
-    // Clicking the dark area around the dialog counts as Keep Editing (Esc already closes it).
-    // A click on the dark area lands on the <dialog> itself; clicks inside land on its contents.
+    // Clicking outside the dialog works like Keep Editing.
     discardDialog.addEventListener("click", (event) => {
         if (event.target === discardDialog) {
             discardDialog.close();

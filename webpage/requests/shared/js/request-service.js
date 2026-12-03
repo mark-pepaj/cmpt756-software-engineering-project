@@ -28,7 +28,7 @@
         return `${reviewPath}/${encodeURIComponent(rid)}`;
     }
 
-    // Request Data sequence: saveRequest(data, reason, duration). Resolves to the new request ID.
+    // Saves a new request and returns its ID.
     async function saveRequest(data, reason, duration) {
         const result = await requestApi(requestsPath, { data, reason, duration });
         return result.rid;

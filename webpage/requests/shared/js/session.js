@@ -17,6 +17,7 @@
         return currentUser;
     }
 
+    // Send signed-out users to the login page.
     async function requireUser() {
         const user = await getCurrentUser();
         if (!user) {
@@ -42,6 +43,7 @@
     window.idex = window.idex || {};
     window.idex.session = { requireUser };
 
+    // Show the saved nav links first so the nav doesn't flicker.
     const savedNavRole = window.sessionStorage.getItem(NAV_ROLE_KEY);
     if (savedNavRole) showNav(savedNavRole);
     getCurrentUser().then((user) => {

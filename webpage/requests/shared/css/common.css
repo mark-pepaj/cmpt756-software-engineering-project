@@ -44,7 +44,6 @@
     display: none !important;
 }
 
-/* Always leave room for the scrollbar, so the page doesn't shift sideways when it appears. */
 html {
     scrollbar-gutter: stable;
 }
@@ -131,7 +130,6 @@ textarea {
     align-self: stretch;
 }
 
-/* session.js adds .is-ready once it knows which links to show, so they don't pop in and re-center. */
 .site-nav:not(.is-ready) {
     visibility: hidden;
 }
