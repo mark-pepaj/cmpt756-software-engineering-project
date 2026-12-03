@@ -1,24 +1,6 @@
-/*
- * server/requests.js
- * The "Request Manager" from the sequence diagrams: reads and changes rows in the requests table.
- *
- * How it works:
- *   server/index.js calls createRequestService() once and gets back the functions listed at the
- *   bottom (list, filterRequests, canCloseRequest, details, submit, decide, close, findGrant).
- *   Its handleRequests() calls one of them for each /api/requests route, passing the signed-in
- *   user's ID (uid) from the session cookie, so a user can only reach their own requests.
- *
- *   Every SQL statement uses placeholders ($1, $2, ...) with the values passed separately.
- *   The database fills them in safely, so text a user typed can never change the SQL itself.
- *
- *   When something is wrong, a function throws an error made by requestError(). index.js sends
- *   its status (for example 400 or 409) and message back to the browser as JSON.
- */
-
 const { createCipheriv, createDecipheriv, randomBytes } = require("node:crypto");
 const { getPool } = require("./db");
 
-// The columns every query reads. "::text" sends the dates back as "YYYY-MM-DD" text.
 const columns = `request_id, user_id, status, data, reason, duration_amount, duration_unit,
     date_of_request::text, access_end_date::text, decline_reason, close_reason,
     assigned_approver_id, api_token`;
@@ -35,26 +17,19 @@ const units = new Set(["days", "weeks", "months"]);
 const statuses = ["Submitted", "Approved", "Declined", "Completed"];
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;   // "YYYY-MM-DD"
 
-// An error that index.js turns into an HTTP answer: status (400, 404, 409...), the message to
-// show, and an optional code the browser can check (such as "MISSING_SECTIONS").
 function requestError(status, message, code) {
     return Object.assign(new Error(message), { status, code });
 }
 
-// Required text: returns it without spaces at the ends, or throws a 400 with the given message
-// when it is missing or only spaces.
 function text(value, message) {
     if (typeof value !== "string" || !value.trim()) throw requestError(400, message);
     return value.trim();
 }
 
-// A whole number from 1 to 999 of days, weeks or months.
-// "duration?.amount" gives undefined instead of an error when no duration was sent at all.
 function isValidDuration(duration) {
     return Number.isInteger(duration?.amount) && duration.amount >= 1 && duration.amount <= 999 && units.has(duration.unit);
 }
 
-// The approver's duration when approving (used by decide): returns it, or throws a 400.
 function validDuration(duration) {
     if (!isValidDuration(duration)) {
         throw requestError(400, "Enter a duration between 1 and 999 days, weeks, or months.");
@@ -62,9 +37,6 @@ function validDuration(duration) {
     return duration;
 }
 
-// When approved access ends: "now" plus the duration, as an ISO date and time (used by decide).
-// For months it moves to the same day of the month, or the month's last day if that day
-// doesn't exist (for example, January 31 plus 1 month is February 28 or 29).
 function expiresOn({ amount, unit }, now) {
     const expiry = new Date(now);
     if (unit === "months") {
@@ -78,8 +50,6 @@ function expiresOn({ amount, unit }, now) {
     return expiry.toISOString();
 }
 
-// Request Validation: returns the sections that are missing ([] when the form is complete).
-// The names ("data", "reason", "duration") match the form sections in request-data.js.
 function validate(data, reason, duration) {
     const missing = [];
     if (typeof data !== "string" || data.trim() === "") missing.push("data");
@@ -88,8 +58,6 @@ function validate(data, reason, duration) {
     return missing;
 }
 
-// The existing schema stores the bearer in api_token. Seal the approved scope with it
-// so GraphQL can recover it after a restart without trusting client-supplied fields.
 function encodeGrant(saved, key) {
     const iv = randomBytes(12);
     const cipher = createCipheriv("aes-256-gcm", key, iv);
@@ -97,8 +65,6 @@ function encodeGrant(saved, key) {
     return "idex_" + Buffer.concat([iv, cipher.getAuthTag(), payload]).toString("base64url");
 }
 
-// The reverse of encodeGrant: unlocks a token and returns what was sealed in it, or null when the
-// token is missing, not an IDeX token, or was changed (AES-GCM refuses a changed token).
 function decodeGrant(token, key) {
     if (!key || !token?.startsWith("idex_")) return null;
     try {
@@ -112,14 +78,9 @@ function decodeGrant(token, key) {
     }
 }
 
-// query runs SQL on the database by default. The unit tests pass in a fake query function
-// instead, so they can check the functions without a real database.
-// tokenKey (from the .env file) is the secret used to seal API tokens: 64 hex characters.
 function createRequestService(query = (sql, params) => getPool().query(sql, params), tokenKey = process.env.REQUEST_TOKEN_KEY) {
     const key = /^[a-f0-9]{64}$/i.test(tokenKey ?? "") ? Buffer.from(tokenKey, "hex") : null;
 
-    // Turns a database row (column names like date_of_request) into the request object the pages
-    // use (names like date; see the top of data-request.js), and adds what the token holds.
     function serialize(row) {
         const saved = decodeGrant(row.api_token, key);
         const decision = saved?.decision ?? (row.decline_reason ? {
@@ -134,7 +95,6 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
         };
     }
 
-    // Which requests user $1 can see: their own, or (for an approver reviewing) the ones they can decide.
     function visibleTo(review) {
         return review ? "(assigned_approver_id IS NULL OR assigned_approver_id = $1)" : "user_id = $1";
     }
@@ -146,11 +106,9 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
         return rows.map(serialize);
     }
 
-    // View Requests: the user's requests that match the filters, newest first.
-    // With no filters at all, that is every one of the user's requests (getRequests).
-    // options = { searchRid, statusFilter, startDate, endDate } from the address; empty ones are skipped.
-    // Each filter that is used adds one condition and one value. The condition's placeholder
-    // number is the value's position in params ($2, $3, ...), which is why params.length is used.
+    // The user can view requests that match the filters, newest first.
+    // If no filter is applied then every request is given.
+    // Each filter that is used adds one condition and one value.
     // Bad values are refused with a 400 before anything reaches the database.
     async function filterRequests(uid, options) {
         const conditions = ["user_id = $1"];
@@ -162,8 +120,7 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
             conditions.push(`status = $${params.length}`);
         }
         if (options.searchRid) {
-            // ILIKE with % on both sides finds IDs that contain the text, ignoring upper/lower case
-            // (so "421" finds "REQ-0421").
+
             params.push(`%${options.searchRid}%`);
             conditions.push(`request_id ILIKE $${params.length}`);
         }
@@ -181,13 +138,12 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
         const { rows } = await query(`SELECT ${columns} FROM public.requests
             WHERE ${conditions.join(" AND ")}
             ORDER BY date_of_request DESC, request_id DESC`, params);
-        // totalCount: how many requests the user has in all, for "Showing 3 of 10 requests".
         const { rows: [count] } = await query(
             "SELECT count(*)::int AS total FROM public.requests WHERE user_id = $1", [uid]);
         return { requests: rows.map(serialize), totalCount: count.total };
     }
 
-    // Close Request "Checking" step: getStatus(UID, RID), then Allowed or not.
+    // The status is checked using the function getStatus(UID, RID), then Allowed or not.
     // Only Submitted and Approved requests can be closed. Someone else's request is "not found" (404).
     async function canCloseRequest(uid, rid) {
         const { rows: [row] } = await query(
@@ -196,7 +152,7 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
         return { isAllowed: row.status === "Submitted" || row.status === "Approved", status: row.status };
     }
 
-    // View Details: getDetails(UID, RID). Null when the user can't see a request with that ID.
+    // Request details are found using getDetails(UID, RID). Null when the user can't see a request with that ID.
     async function details(uid, rid, review) {
         const profiles = review ? reviewProfiles : "";
         const { rows: [row] } = await query(`SELECT ${columns}${profiles} FROM public.requests
@@ -206,8 +162,7 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
         return review ? { ...request, requester: row.requester, approver: row.approver } : request;
     }
 
-    // Request Data: validate the form, then saveRequest. Returns the new request ID,
-    // or throws MISSING_SECTIONS with the sections to highlight.
+    // Validates the form and then runs saveRequest. Returns the new request ID or throws MISSING_SECTIONS with the sections to highlight.
     async function submit(uid, input) {
         const { data, reason, duration } = input;
         const missingSections = validate(data, reason, duration);
@@ -257,8 +212,10 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
         return { ...serialize(row), requester: request.requester, approver: row.approver };
     }
 
-    // Requesters can close their own requests. Approvers can revoke access to approved requests they can review.
-    // The update clears API access and checks the current status atomically.
+    // Close Request: close(UID, RID, reason) sets the status to Completed.
+    // Throws 400 when the reason is empty, or 409 when the request is already Completed or Declined.
+    // Closing also removes the access end date, endpoint and token, so API access stops at once.
+    // Approvers can also revoke access to approved requests they can review.
     async function close(uid, rid, input, review = false) {
         const reason = text(input.reason, review ? "Enter a reason for revoking access." : "Enter a reason for closing the request.");
         const eligibleStatus = review ? "status = 'Approved'" : "status IN ('Submitted', 'Approved')";
@@ -273,8 +230,7 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
     }
 
     // The active API access for an Approved request, or null when there is none or it has expired.
-    // Found either by token (when the GraphQL API receives a query) or by user and request ID
-    // (when Request Details asks for the token).
+    // Found either by token (when the GraphQL API receives a query) or by user and request ID (when Request Details asks for the token).
     async function findGrant(token, uid, rid) {
         const owned = uid != null;
         const filter = owned ? "user_id = $1 AND request_id = $2" : "api_token = $1";

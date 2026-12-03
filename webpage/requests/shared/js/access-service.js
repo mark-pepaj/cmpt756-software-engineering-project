@@ -1,9 +1,3 @@
-/*
- * access-service.js
- * The list of datasets approvers can grant (getCatalog) and running a GraphQL query
- * with an approved request's API token (queryData).
- */
-
 (function (window) {
     "use strict";
 
