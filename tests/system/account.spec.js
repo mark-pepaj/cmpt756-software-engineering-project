@@ -103,6 +103,9 @@ test("Manage Account shows the sign-up details and saves changes to them", async
     await page.getByLabel("Company").fill("Acme");
     await page.getByLabel("Department").fill("Research");
     await page.getByLabel("Role").selectOption("Internal Requester");
+    // Internal requesters always work for JFM, so the company is filled in and locked.
+    await expect(page.getByLabel("Company")).toHaveValue("JFM Transportation Inc");
+    await expect(page.getByLabel("Company")).not.toBeEditable();
     await page.getByLabel("Password", { exact: true }).fill("a-long-enough-password");
     await page.getByLabel("Confirm Password").fill("a-long-enough-password");
     await page.getByRole("button", { name: "Create Account" }).click();
@@ -112,15 +115,18 @@ test("Manage Account shows the sign-up details and saves changes to them", async
     page.on("pageerror", (error) => errors.push(error.message));
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Manage Account" }).click();
     await expect(page.getByRole("heading", { name: "Manage Account" })).toBeVisible();
-    for (const text of ["Mara", "Manager", "April 14, 1994", "212-555-0197", email, "Research", "Internal Requester"]) {
+    for (const text of ["Mara", "Manager", "April 14, 1994", "212-555-0197", email, "JFM Transportation Inc", "Research",
+        "Internal Requester"]) {
         await expect(page.locator(".account-fields").getByText(text, { exact: true })).toBeVisible();
     }
 
-    // Edit shows Cancel; Cancel throws the change away.
+    // Edit shows Cancel; Cancel throws the change away. An internal requester's company can't be edited.
     const cancel = page.getByRole("button", { name: "Cancel" });
     await expect(cancel).toBeHidden();
     await page.getByRole("button", { name: "Edit" }).click();
     await expect(cancel).toBeVisible();
+    await expect(page.locator("#company-input")).toBeHidden();
+    await expect(page.locator("#company-value")).toHaveText("JFM Transportation Inc");
     await page.getByLabel("First Name").fill("Changed");
     await cancel.click();
     await expect(cancel).toBeHidden();
@@ -157,4 +163,42 @@ test("Manage Account shows the sign-up details and saves changes to them", async
     await page.getByLabel("Password").fill("another-long-password");
     await page.getByRole("button", { name: "Login" }).click();
     await expect(page.getByRole("heading", { name: "Welcome, Marta" })).toBeVisible();
+});
+
+test("only external requesters type a company, and they can change it in Manage Account", async ({ page }) => {
+    // A new account, so changing it doesn't affect the shared test accounts.
+    await page.goto("/create_account.html");
+    await page.getByLabel("First Name").fill("Ezra");
+    await page.getByLabel("Last Name").fill("External");
+    await page.getByLabel("Date of Birth").fill("1993-03-13");
+    await page.getByLabel("Phone Number").fill("212-555-0196");
+    await page.getByLabel("Email").fill(`external-user-${Date.now()}@idex.test`);
+    await page.getByLabel("Department").fill("Research");
+
+    // Approvers work for JFM too; switching to External Requester empties the box for typing.
+    const company = page.getByLabel("Company");
+    await page.getByLabel("Role").selectOption("Approver");
+    await expect(company).toHaveValue("JFM Transportation Inc");
+    await expect(company).not.toBeEditable();
+    await page.getByLabel("Role").selectOption("External Requester");
+    await expect(company).toHaveValue("");
+    await expect(company).toBeEditable();
+    await company.fill("Acme");
+    await page.getByLabel("Password", { exact: true }).fill("a-long-enough-password");
+    await page.getByLabel("Confirm Password").fill("a-long-enough-password");
+    await page.getByRole("button", { name: "Create Account" }).click();
+    await expect(page.getByRole("heading", { name: "Welcome, Ezra" })).toBeVisible();
+
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Manage Account" }).click();
+    await expect(page.locator("#company-value")).toHaveText("Acme");
+    await page.getByRole("button", { name: "Edit" }).click();
+    await page.getByLabel("Company").fill("");
+    await page.getByLabel("Current Password").fill("a-long-enough-password");
+    await page.getByRole("button", { name: "Save Changes" }).click();
+    await expect(page.getByRole("alert")).toHaveText("Enter your company name.");
+
+    await page.getByLabel("Company").fill("Acme Logistics");
+    await page.getByRole("button", { name: "Save Changes" }).click();
+    await expect(page.locator("#toast")).toHaveText("Your account has been updated.");
+    await expect(page.locator("#company-value")).toHaveText("Acme Logistics");
 });

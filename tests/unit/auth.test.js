@@ -146,13 +146,14 @@ function makeSignupStore() {
     return {
         rows,
         findUserByEmail: async (email) => rows.find((user) => user.email === email.toLowerCase()) ?? null,
-        createUser: async ({ passwordHash, firstName, lastName, dateOfBirth, phoneNumber, email, role, department }) => {
+        createUser: async ({ passwordHash, firstName, lastName, dateOfBirth, phoneNumber, email, role, department, companyName }) => {
             if (rows.some((user) => user.email === email.toLowerCase())) {
                 throw Object.assign(new Error("An account with that email already exists."), { status: 409 });
             }
             const row = {
                 user_id: `6f1c1d1e-0000-4000-8000-00000000010${rows.length}`, first_name: firstName, last_name: lastName,
-                date_of_birth: dateOfBirth, phone_number: phoneNumber, email, role, department, password: passwordHash,
+                date_of_birth: dateOfBirth, phone_number: phoneNumber, email, role, department, company_name: companyName,
+                password: passwordHash,
             };
             rows.push(row);
             return row;
@@ -162,7 +163,8 @@ function makeSignupStore() {
 
 const signupForm = {
     firstName: " Grace ", lastName: "Hopper", dateOfBirth: "1990-12-09", phoneNumber: "212-555-0199",
-    email: "Grace.Hopper@Example.org", role: "External Requester", department: "Audit", password,
+    email: "Grace.Hopper@Example.org", role: "External Requester", department: "Audit",
+    companyName: " Harborline Freight Co. ", password,
 };
 
 test("signup stores a hashed password, signs the user in, and the new account can log in", async () => {
@@ -175,6 +177,7 @@ test("signup stores a hashed password, signs the user in, and the new account ca
     });
     assert.deepEqual(auth.getUser(sessionId), user);
     assert.equal(store.rows[0].date_of_birth, "1990-12-09");
+    assert.equal(store.rows[0].company_name, "Harborline Freight Co.");
     assert.equal(await verifyPassword(password, store.rows[0].password), true);
     assert.equal((await auth.login({ email: "grace.hopper@example.org", password })).user.userId, user.userId);
     await assert.rejects(auth.signup({ ...signupForm, email: "GRACE.hopper@example.org" }), { status: 409 });
@@ -191,8 +194,8 @@ test("signup rejects missing or invalid fields", async () => {
         [{ phoneNumber: "call me" }, "Enter a valid phone number."],
         [{ email: "not-an-email" }, "Enter a valid email address."],
         [{ role: "Admin" }, "Choose a role."],
-        [{ role: "Approver" }, "Choose a role."],
         [{ department: "" }, "Enter your department."],
+        [{ companyName: " " }, "Enter your company name."],
         [{ password: "pass123" }, "Use a password of at least 12 characters."],
         [{ password: " ".repeat(12) }, "Enter a password."],
         [{ dateOfBirth: "1899-12-31" }, "Enter a date of birth in 1900 or later."],
@@ -200,6 +203,17 @@ test("signup rejects missing or invalid fields", async () => {
         await assert.rejects(auth.signup({ ...signupForm, ...change }), { status: 400, message });
     }
     assert.equal(store.rows.length, 0);
+});
+
+test("internal requesters and approvers sign up with the JFM company name, whatever they send", async () => {
+    const store = makeSignupStore();
+    const auth = createAuthService({ ...store, now: () => Date.parse("2026-11-30T12:00:00Z") });
+    await auth.signup({ ...signupForm, role: "Internal Requester", companyName: "Somewhere Else" });
+    await auth.signup({ ...signupForm, email: "approver@example.org", role: "Approver", companyName: undefined });
+    assert.deepEqual(store.rows.map((row) => [row.role, row.company_name]), [
+        ["Internal Requester", "JFM Transportation Inc"],
+        ["Approver", "JFM Transportation Inc"],
+    ]);
 });
 
 test("HTTP signup returns 201 with a session cookie and 409 for a taken email", async (t) => {
@@ -257,12 +271,14 @@ async function makeAccountStore() {
         {
             user_id: "6f1c1d1e-0000-4000-8000-000000000201", first_name: "Ada", last_name: "Example",
             date_of_birth: "1990-12-09", phone_number: "212-555-0199", role: "External Requester",
-            department: "Audit", email: "ada@example.org", password: await hashPassword(password),
+            department: "Audit", company_name: "Harborline Freight Co.", email: "ada@example.org",
+            password: await hashPassword(password),
         },
         {
             user_id: "6f1c1d1e-0000-4000-8000-000000000202", first_name: "Bo", last_name: "Taken",
             date_of_birth: "1991-01-01", phone_number: "212-555-0100", role: "Internal Requester",
-            department: "Planning", email: "taken@example.org", password: await hashPassword(password),
+            department: "Planning", company_name: "JFM Transportation Inc", email: "taken@example.org",
+            password: await hashPassword(password),
         },
     ];
     const strip = ({ password: _, ...row }) => row;
@@ -270,14 +286,16 @@ async function makeAccountStore() {
         rows,
         findUserByEmail: async (email) => rows.find((user) => user.email === email.toLowerCase()) ?? null,
         findUserById: async (id) => rows.find((user) => user.user_id === id) ?? null,
-        updateUser: async (id, { firstName, lastName, phoneNumber, email, department, passwordHash }) => {
+        updateUser: async (id, { firstName, lastName, phoneNumber, email, department, companyName, passwordHash }) => {
             if (rows.some((user) => user.email === email && user.user_id !== id)) {
                 throw Object.assign(new Error("Another account already uses that email."), { status: 409 });
             }
             const row = rows.find((user) => user.user_id === id);
             if (!row) return null;
-            Object.assign(row, { first_name: firstName, last_name: lastName, phone_number: phoneNumber, email, department },
-                passwordHash ? { password: passwordHash } : {});
+            Object.assign(row, {
+                first_name: firstName, last_name: lastName, phone_number: phoneNumber, email, department,
+                company_name: companyName,
+            }, passwordHash ? { password: passwordHash } : {});
             return strip(row);
         },
     };
@@ -285,7 +303,7 @@ async function makeAccountStore() {
 
 const accountEdit = {
     firstName: "Ada", lastName: "Example", phoneNumber: "212-555-0199", email: "ada@example.org", department: "Audit",
-    currentPassword: password,
+    companyName: "Harborline Freight Co.", currentPassword: password,
 };
 
 test("Manage Account shows what was given at sign-up, without the password", async () => {
@@ -293,7 +311,7 @@ test("Manage Account shows what was given at sign-up, without the password", asy
     const auth = createAuthService(store);
     assert.deepEqual(await auth.getAccount(store.rows[0].user_id), {
         firstName: "Ada", lastName: "Example", dateOfBirth: "1990-12-09", phoneNumber: "212-555-0199",
-        email: "ada@example.org", role: "External Requester", department: "Audit",
+        email: "ada@example.org", role: "External Requester", department: "Audit", companyName: "Harborline Freight Co.",
     });
     await assert.rejects(auth.getAccount("6f1c1d1e-0000-4000-8000-000000000999"), { status: 404 });
 });
@@ -311,11 +329,12 @@ test("saving account changes needs the current password and updates the session"
 
     const account = await auth.updateAccount(sessionId, {
         ...accountEdit, firstName: " Grace ", lastName: "Hopper", phoneNumber: " (604) 555-0123 ",
-        email: "Grace@Example.org", department: " Data Office ",
+        email: "Grace@Example.org", department: " Data Office ", companyName: " Silverleaf Analytics LLC ",
     });
     assert.deepEqual(account, {
         firstName: "Grace", lastName: "Hopper", dateOfBirth: "1990-12-09", phoneNumber: "(604) 555-0123",
         email: "grace@example.org", role: "External Requester", department: "Data Office",
+        companyName: "Silverleaf Analytics LLC",
     });
     const { firstName, lastName, email, department } = auth.getUser(sessionId);
     assert.deepEqual([firstName, lastName, email, department], ["Grace", "Hopper", "grace@example.org", "Data Office"]);
@@ -333,6 +352,7 @@ test("saving account changes rejects bad fields and a taken email", async () => 
         [{ phoneNumber: "call me" }, 400, "Enter a valid phone number."],
         [{ phoneNumber: "" }, 400, "Enter your phone number."],
         [{ department: "  " }, 400, "Enter your department."],
+        [{ companyName: "" }, 400, "Enter your company name."],
         [{ newPassword: "short" }, 400, "Use a password of at least 12 characters."],
         [{ newPassword: " ".repeat(12) }, 400, "Enter a new password, or leave it blank."],
         [{ email: "TAKEN@example.org" }, 409, "Another account already uses that email."],
@@ -340,6 +360,17 @@ test("saving account changes rejects bad fields and a taken email", async () => 
         await assert.rejects(auth.updateAccount(sessionId, { ...accountEdit, ...change }), { status, message });
     }
     await assert.rejects(auth.updateAccount("made-up-session", accountEdit), { status: 401 });
+});
+
+test("internal requesters keep the JFM company name, whatever they send", async () => {
+    const store = await makeAccountStore();
+    const auth = createAuthService(store);
+    const { sessionId } = await auth.login({ email: "taken@example.org", password });
+    const account = await auth.updateAccount(sessionId, {
+        ...accountEdit, email: "taken@example.org", companyName: "Somewhere Else",
+    });
+    assert.equal(account.companyName, "JFM Transportation Inc");
+    assert.equal(store.rows[1].company_name, "JFM Transportation Inc");
 });
 
 test("a new password works, ends the user's other sessions and keeps this one", async () => {

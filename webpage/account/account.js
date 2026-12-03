@@ -4,7 +4,8 @@
  *
  * Shows the details the user gave when creating the account (GET /auth/account).
  * Edit switches the page to edit mode, where the first and last names, phone number, email,
- * department and password can be changed: Edit becomes Save Changes and Cancel appears beside it. Saving needs the current
+ * department, company (external requesters only) and password can be changed: Edit becomes Save Changes and Cancel
+ * appears beside it. Internal requesters and approvers always work for JFM, so their company stays fixed. Saving needs the current
  * password (PUT /auth/account). Cancel puts the saved details back and leaves edit mode.
  *
  * Needs: session.js.
@@ -30,6 +31,8 @@
     const saveButton = document.getElementById("save-button");
     const cancelButton = document.getElementById("cancel-button");
     const toast = document.getElementById("toast");
+    const companyLabel = document.getElementById("company-label");
+    const companyValue = document.getElementById("company-value");
 
     const inputs = {
         firstName: document.getElementById("first-name-input"),
@@ -37,6 +40,7 @@
         phoneNumber: document.getElementById("phone-input"),
         email: document.getElementById("email-input"),
         department: document.getElementById("department-input"),
+        companyName: document.getElementById("company-input"),
         newPassword: document.getElementById("new-password-input"),
         confirmPassword: document.getElementById("confirm-password-input"),
         currentPassword: document.getElementById("current-password-input"),
@@ -45,8 +49,11 @@
     // The details as last loaded or saved. Cancel puts these back.
     let account = null;
 
+    function canChangeCompany() {
+        return account.role === "External Requester";
+    }
+
     function formatDate(isoDate) {
-        if (!isoDate) return "Not provided";
         return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", dateStyle: "long" });
     }
 
@@ -58,6 +65,7 @@
         document.getElementById("phone-value").textContent = details.phoneNumber;
         document.getElementById("email-value").textContent = details.email;
         document.getElementById("department-value").textContent = details.department;
+        companyValue.textContent = details.companyName;
         document.getElementById("role-value").textContent = details.role;
     }
 
@@ -96,12 +104,17 @@
         editButton.hidden = editing;
         saveButton.hidden = !editing;
         cancelButton.hidden = !editing;
+        const editingCompany = editing && canChangeCompany();
+        companyValue.hidden = editingCompany;
+        inputs.companyName.hidden = !editingCompany;
+        companyLabel.classList.toggle("is-locked", !canChangeCompany());
 
         inputs.firstName.value = account.firstName;
         inputs.lastName.value = account.lastName;
         inputs.phoneNumber.value = account.phoneNumber;
         inputs.email.value = account.email;
         inputs.department.value = account.department;
+        inputs.companyName.value = account.companyName;
         inputs.newPassword.value = "";
         inputs.confirmPassword.value = "";
         inputs.currentPassword.value = "";
@@ -119,6 +132,9 @@
         }
         if (!EMAIL_PATTERN.test(inputs.email.value.trim())) return { input: inputs.email, text: "Enter a valid email address." };
         if (!inputs.department.value.trim()) return { input: inputs.department, text: "Enter your department." };
+        if (canChangeCompany() && !inputs.companyName.value.trim()) {
+            return { input: inputs.companyName, text: "Enter your company name." };
+        }
         const newPassword = inputs.newPassword.value;
         if (newPassword && newPassword.length < MIN_PASSWORD_LENGTH) {
             return { input: inputs.newPassword, text: `Use a new password of at least ${MIN_PASSWORD_LENGTH} characters.` };
@@ -153,6 +169,7 @@
                     phoneNumber: inputs.phoneNumber.value,
                     email: inputs.email.value,
                     department: inputs.department.value,
+                    companyName: inputs.companyName.value,
                     newPassword: inputs.newPassword.value,
                     currentPassword: inputs.currentPassword.value,
                 }),

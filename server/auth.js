@@ -5,7 +5,8 @@ const sessionLifetimeMs = 8 * 60 * 60 * 1000;
 const maxFailures = 5;
 const lockoutMs = 15 * 60 * 1000;
 const maxPasswordLength = 1024;
-const roles = ["Internal Requester", "External Requester"];
+const roles = ["Internal Requester", "External Requester", "Approver"];
+const internalCompany = "JFM Transportation Inc";
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^\+?[\d\s().-]{7,20}$/;
 
@@ -28,11 +29,16 @@ function requiredText(value, label, maxLength = 100) {
     return text;
 }
 
+// Internal requesters and approvers work for JFM; only external requesters name their own company.
+function companyFor(role, value) {
+    return role === "External Requester" ? requiredText(value, "company name") : internalCompany;
+}
+
 // What Manage Account shows: everything the user gave when creating the account, except the password.
-function accountDetails({ first_name, last_name, date_of_birth, phone_number, email, role, department }) {
+function accountDetails({ first_name, last_name, date_of_birth, phone_number, email, role, department, company_name }) {
     return {
         firstName: first_name, lastName: last_name, dateOfBirth: date_of_birth, phoneNumber: phone_number,
-        email, role, department,
+        email, role, department, companyName: company_name,
     };
 }
 
@@ -71,12 +77,13 @@ function validateSignup(input, today) {
 
     if (!roles.includes(input.role)) throw authError("Choose a role.", 400);
     const department = requiredText(input.department, "department");
+    const companyName = companyFor(input.role, input.companyName);
 
     const { password } = input;
     if (typeof password !== "string" || !password.trim()) throw authError("Enter a password.", 400);
     checkNewPassword(password);
 
-    return { firstName, lastName, dateOfBirth, phoneNumber, email, role: input.role, department, password };
+    return { firstName, lastName, dateOfBirth, phoneNumber, email, role: input.role, department, companyName, password };
 }
 
 // findUserByEmail(email) and findUserById(userId) resolve to a users row (including password) or null.
@@ -146,8 +153,8 @@ function createAuthService({ findUserByEmail, createUser, findUserById, updateUs
         return accountDetails(row);
     }
 
-    // Manage Account's Save: changes the name, phone number, email, department and (if newPassword is
-    // filled in) password of the user signed in with sessionId. The current password must be right.
+    // Manage Account's Save: changes the name, phone number, email, department, company (external requesters
+    // only) and (if newPassword is filled in) password of the user signed in with sessionId. The current password must be right.
     // A new password signs out the user's other sessions. Resolves to the updated details.
     async function updateAccount(sessionId, input) {
         const user = getUser(sessionId);
@@ -181,9 +188,13 @@ function createAuthService({ findUserByEmail, createUser, findUserById, updateUs
             throw authError("Your current password is incorrect.", 403);
         }
         failures.delete(key);
+        // The stored role decides whether the company can change, not anything the browser sends.
+        const companyName = companyFor(row.role, input.companyName);
 
         const passwordHash = newPassword === null ? null : await hashPassword(newPassword);
-        const updated = await updateUser(user.userId, { firstName, lastName, phoneNumber, email, department, passwordHash });
+        const updated = await updateUser(user.userId, {
+            firstName, lastName, phoneNumber, email, department, companyName, passwordHash,
+        });
         if (!updated) throw authError("Your account could not be found.", 404);
 
         // Every session for this user shows the new name and email. A new password ends the others.

@@ -7,7 +7,7 @@
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=optional">
 
         <link rel="stylesheet" href="../requests/shared/css/common.css">
         <link rel="stylesheet" href="account.css">
@@ -85,6 +85,13 @@
                             <label class="field__label" for="email-input" data-edit-label>Email</label>
                             <p class="account-field__value" id="email-value" data-view-only></p>
                             <input class="input" id="email-input" name="email" type="email" autocomplete="email" maxlength="320" data-edit-only hidden>
+                        </div>
+
+                        <!-- Only external requesters can change their company; account.js shows the input for them alone. -->
+                        <div class="field account-fields__wide">
+                            <label class="field__label" for="company-input" id="company-label">Company Name</label>
+                            <p class="account-field__value" id="company-value"></p>
+                            <input class="input" id="company-input" name="companyName" type="text" autocomplete="organization" maxlength="100" hidden>
                         </div>
 
                         <div class="field">

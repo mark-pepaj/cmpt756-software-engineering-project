@@ -65,6 +65,13 @@ body {
   height: 32px;
 }
 
+/* Company is filled in and locked for internal requesters and approvers. */
+.input-box input[readonly] {
+  background-color: #e2e1df;
+  color: #4a4846;
+  cursor: not-allowed;
+}
+
 .btn {
   background-color: #203647;
   color: #EEEDEB;

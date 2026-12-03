@@ -7,7 +7,7 @@
     <title>IDeX | Create Account</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=optional">
     <link rel="stylesheet" href="create_account_style.css">
     <script src="create_account.js" defer></script>
   </head>
@@ -59,8 +59,8 @@
 
           <div class="form-row">
             <div class="input-box">
-              <label for="company">Company</label>
-              <input type="text" id="company" name="company" autocomplete="organization" maxlength="100" required>
+              <label for="company">Company Name</label>
+              <input type="text" id="company" name="companyName" autocomplete="organization" maxlength="100" required>
             </div>
 
             <div class="input-box">
@@ -74,6 +74,7 @@
                 <option value="" selected disabled>Choose a role</option>
                 <option value="Internal Requester">Internal Requester</option>
                 <option value="External Requester">External Requester</option>
+                <option value="Approver">Approver</option>
               </select>
             </div>
           </div>

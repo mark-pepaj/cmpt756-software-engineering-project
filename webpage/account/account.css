@@ -60,6 +60,7 @@
 /* Details shown as text (all of them in view mode, the ones that can't change in edit mode)
    have quieter labels than the values, so the editable fields stand out. */
 .account-form:not(.is-editing) .field__label,
+.field__label.is-locked,
 p.field__label {
     color: var(--color-text-secondary);
     font-size: var(--font-size-small);
