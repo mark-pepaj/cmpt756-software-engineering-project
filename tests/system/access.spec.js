@@ -14,6 +14,7 @@ async function submitAndOpenReview(browser, requestedData) {
     await approver.getByRole("button", { name: new RegExp(requestId) }).click();
     await expect(approver.locator("#requested-data")).toHaveText(requestedData);
     await expect(approver.locator("#requester")).toHaveText("Test Requester");
+    await expect(approver.locator("#requester-email")).toHaveText("requester@idex.test");
     await expect(approver.locator("#requester-department")).toHaveText("Research");
     return { requester, approver, requestId };
 }
@@ -30,6 +31,8 @@ async function approveSubwayRidership(browser) {
     await approver.getByRole("combobox", { name: "Decision", exact: true }).selectOption("Approved");
     await approver.getByLabel("Approved dataset").selectOption("mtaDailyRidership");
     await approver.getByLabel("Subway ridership", { exact: true }).check();
+    await approver.getByLabel("First data month").fill("2020-03");
+    await approver.getByLabel("Last data month").fill("2020-03");
     await approver.getByLabel("Decision explanation").fill(approvalExplanation);
     await approver.getByRole("button", { name: "Record decision" }).click();
     await expect(approver.locator("#request-status")).toHaveText("Approved");
@@ -41,7 +44,7 @@ async function approveSubwayRidership(browser) {
 
     await openRequestDetails(requester, requestId);
     await expect(requester.locator("#detail-status")).toHaveText("Approved");
-    return { requester, requestId };
+    return { requester, approver, requestId };
 }
 
 async function runQuery(page, query, expectedStatus) {
@@ -53,9 +56,10 @@ async function runQuery(page, query, expectedStatus) {
     return JSON.parse(await result.innerText());
 }
 
-test("approval grants access to the selected GraphQL field only", async ({ browser }) => {
+test("approval grants access to the selected GraphQL field and data month", async ({ browser }) => {
     const { requester } = await approveSubwayRidership(browser);
     await expect(requester.locator("#decision-explanation")).toHaveText(approvalExplanation);
+    await expect(requester.locator("#approved-data-months")).toHaveText("2020-03 through 2020-03");
 
     const allowed = await runQuery(requester, allowedQuery, "Query completed.");
     expect(allowed).toEqual({ data: { mtaDailyRidership: [{ subwaysRidership: 100 }, { subwaysRidership: 200 }] } });
@@ -110,4 +114,31 @@ test("closing a request turns off a previously working token", async ({ browser,
     const revoked = await queryWithToken();
     expect(revoked.errors[0].extensions.code).toBe("INVALID_TOKEN");
     expect(revoked).not.toHaveProperty("data");
+});
+
+test("an approver can revoke access and invalidate a copied token", async ({ browser, request }) => {
+    const { requester, approver, requestId } = await approveSubwayRidership(browser);
+    await requester.getByRole("button", { name: "Show API token" }).click();
+    const token = await requester.locator("#token-value").innerText();
+    const endpoint = await requester.locator("#endpoint-value").innerText();
+    const reason = "The requester no longer needs the data.";
+
+    await approver.getByRole("button", { name: "Revoke access", exact: true }).click();
+    await approver.getByRole("button", { name: "Confirm revocation" }).click();
+    await expect(approver.getByRole("status").filter({ hasText: "Enter a reason for revoking access." })).toBeVisible();
+    await approver.getByLabel("Reason for revoking access").fill(reason);
+    await approver.getByRole("button", { name: "Confirm revocation" }).click();
+    await expect(approver.locator("#request-status")).toHaveText("Completed");
+    await expect(approver.locator("#decision-facts")).toContainText(reason);
+
+    await openRequestDetails(requester, requestId);
+    await expect(requester.locator("#detail-status")).toHaveText("Completed");
+    await expect(requester.locator("#detail-note-body")).toContainText(reason);
+    await expect(requester.locator("#data-access-card")).toBeHidden();
+
+    const response = await request.post(endpoint, {
+        headers: { Authorization: `Bearer ${token}` },
+        data: { query: allowedQuery },
+    });
+    expect((await response.json()).errors[0].extensions.code).toBe("INVALID_TOKEN");
 });

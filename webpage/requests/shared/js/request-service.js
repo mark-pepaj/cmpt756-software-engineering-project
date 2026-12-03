@@ -79,6 +79,11 @@
         return requestApi(`${reviewPathFor(rid)}/decision`, decision);
     }
 
+    // Sends the access revocation to the review API.
+    function revokeAccess(rid, reason) {
+        return requestApi(`${reviewPathFor(rid)}/revoke`, { reason });
+    }
+
     window.idex.requestService = {
         saveRequest,
         getRequests,
@@ -90,5 +95,6 @@
         viewIncomingRequests,
         viewReviewDetails,
         recordDecision,
+        revokeAccess,
     };
 })(window);

@@ -5,13 +5,14 @@ const columns = `request_id, user_id, status, data, reason, duration_amount, dur
     date_of_request::text, access_end_date::text, decline_reason, close_reason,
     assigned_approver_id, api_token`;
 
-// Builds the SQL expression that looks up a user’s name and department.
-function profileColumn(userIdColumn) {
+// Looks up a user’s profile and includes their email for requester review.
+function profileColumn(userIdColumn, includeEmail = false) {
     return `(
-        SELECT json_build_object('firstName', u.first_name, 'lastName', u.last_name, 'department', u.department)
+        SELECT json_build_object('firstName', u.first_name, 'lastName', u.last_name, 'department', u.department${includeEmail ? ", 'email', u.email" : ""})
         FROM public.users AS u WHERE u.user_id = requests.${userIdColumn}
     )`;
 }
+const reviewProfiles = `, ${profileColumn("user_id", true)} AS requester, ${profileColumn("assigned_approver_id")} AS approver`;
 const units = new Set(["days", "weeks", "months"]);
 const statuses = ["Submitted", "Approved", "Declined", "Completed"];
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;   // "YYYY-MM-DD"
@@ -107,7 +108,7 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
 
     // The user can view requests that match the filters, newest first.
     // If no filter is applied then every request is given.
-    // Each filter that is used adds one condition and one value. 
+    // Each filter that is used adds one condition and one value.
     // Bad values are refused with a 400 before anything reaches the database.
     async function filterRequests(uid, options) {
         const conditions = ["user_id = $1"];
@@ -119,7 +120,7 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
             conditions.push(`status = $${params.length}`);
         }
         if (options.searchRid) {
-        
+
             params.push(`%${options.searchRid}%`);
             conditions.push(`request_id ILIKE $${params.length}`);
         }
@@ -153,9 +154,7 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
 
     // Request details are found using getDetails(UID, RID). Null when the user can't see a request with that ID.
     async function details(uid, rid, review) {
-        const profiles = review
-            ? `, ${profileColumn("user_id")} AS requester, ${profileColumn("assigned_approver_id")} AS approver`
-            : "";
+        const profiles = review ? reviewProfiles : "";
         const { rows: [row] } = await query(`SELECT ${columns}${profiles} FROM public.requests
             WHERE ${visibleTo(review)} AND request_id = $2`, [uid, rid]);
         if (!row) return null;
@@ -216,14 +215,18 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
     // Close Request: close(UID, RID, reason) sets the status to Completed.
     // Throws 400 when the reason is empty, or 409 when the request is already Completed or Declined.
     // Closing also removes the access end date, endpoint and token, so API access stops at once.
-    async function close(uid, rid, input) {
-        const reason = text(input.reason, "Enter a reason for closing the request.");
+    // Approvers can also revoke access to approved requests they can review.
+    async function close(uid, rid, input, review = false) {
+        const reason = text(input.reason, review ? "Enter a reason for revoking access." : "Enter a reason for closing the request.");
+        const eligibleStatus = review ? "status = 'Approved'" : "status IN ('Submitted', 'Approved')";
+        const profiles = review ? reviewProfiles : "";
         const { rows: [row] } = await query(`UPDATE public.requests SET status = 'Completed',
             close_reason = $3, access_end_date = NULL, api_endpoint = NULL, api_token = NULL
-            WHERE user_id = $1 AND request_id = $2 AND status IN ('Submitted', 'Approved')
-            RETURNING ${columns}`, [uid, rid, reason]);
-        if (!row) throw requestError(409, "This request cannot be closed.");
-        return serialize(row);
+            WHERE ${visibleTo(review)} AND request_id = $2 AND ${eligibleStatus}
+            RETURNING ${columns}${profiles}`, [uid, rid, reason]);
+        if (!row) throw requestError(409, review ? "Access can no longer be revoked for this request." : "This request cannot be closed.");
+        const request = serialize(row);
+        return review ? { ...request, requester: row.requester, approver: row.approver } : request;
     }
 
     // The active API access for an Approved request, or null when there is none or it has expired.

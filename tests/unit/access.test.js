@@ -73,6 +73,31 @@ test("rejects malformed approval scopes and keeps field restrictions", async () 
     assert.equal(outsideScope.errors[0].message, "invalid_access");
 });
 
+test("approved months restrict the SQL query even when date is not a selected field", async () => {
+    const scope = {
+        dataset: "mtaDailyRidership", fields: ["subwaysRidership"], startMonth: "2020-12", endMonth: "2021-01",
+    };
+    const read = createOrganizationReader({
+        async query(sql, parameters) {
+            assert.match(sql, /WHERE date >= \$1::date AND date < \$2::date \+ INTERVAL '1 month' ORDER BY date$/);
+            assert.deepEqual(parameters, ["2020-12-01", "2021-01-01"]);
+            return { rows: [{ subwaysRidership: 100 }] };
+        },
+    });
+    const access = createAccessService(() => epoch, read, async () => ({ scope, expiresAt }));
+    for (const range of [
+        { startMonth: "", endMonth: "2021-01" },
+        { endMonth: undefined },
+        { startMonth: "2020-13" },
+        { startMonth: "2021-02" },
+    ]) {
+        assert.throws(() => access.validateScope({ ...scope, ...range }), { status: 400 });
+    }
+    assert.deepEqual(plain(await access.queryData(auth, { query: approvedQuery })), {
+        data: { mtaDailyRidership: [{ subwaysRidership: 100 }] },
+    });
+});
+
 test("unknown and expired tokens get invalid_token", async () => {
     let now = epoch;
     const access = createAccess({ now: () => now });

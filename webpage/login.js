@@ -20,7 +20,7 @@
       return;
     }
 
-    // Show that the click worked while the server checks the password.
+    // show that the click worked while the server checks the password
     submit.disabled = true;
     submit.textContent = "Logging in…";
     try {
@@ -31,7 +31,7 @@
       });
       const body = await response.json().catch(() => null);
       if (response.ok) {
-        // Leave the button as "Logging in…" while the homepage loads.
+        // when user clicks submit, set the button to "Logging in..." while homepage is loading
         window.location.assign("home/home.html");
         return;
       }

@@ -19,6 +19,9 @@
     const durationUnit = byId("duration-unit");
     const feedback = byId("review-feedback");
     const submit = byId("submit-decision");
+    const openRevoke = byId("open-revoke");
+    const revokeConfirmation = byId("revoke-confirmation");
+    const revokeReason = byId("revoke-reason");
 
     let requests = [];
     let selectedId;
@@ -120,6 +123,9 @@
         if (grant) {
             appendDecisionFact("Dataset", grant.scope.dataset);
             appendDecisionFact("Permitted fields", grant.scope.fields.join(", "));
+            if (grant.scope.startMonth) {
+                appendDecisionFact("Data month range", `${grant.scope.startMonth} through ${grant.scope.endMonth}`);
+            }
             appendDecisionFact("Granted duration", requestHelpers.formatDuration(grant.duration));
             appendDecisionFact("Access ends", new Date(grant.expiresAt).toLocaleString());
         } else if (request.accessEndDate) {
@@ -147,14 +153,17 @@
         const status = byId("request-status");
         status.className = requestHelpers.getBadgeClassName(request.status);
         status.textContent = request.status;
-        const { firstName, lastName, department } = request.requester ?? {};
+        const { firstName, lastName, department, email } = request.requester ?? {};
         byId("requester").textContent = [firstName, lastName].filter(Boolean).join(" ") || request.uid;
+        byId("requester-email").textContent = email || "Unavailable";
         byId("requester-department").textContent = department || "Unavailable";
         byId("requested-duration").textContent = requestHelpers.formatDuration(request.duration);
         byId("requested-data").textContent = request.data;
         byId("request-reason").textContent = request.reason;
         const pending = request.status === REQUEST_STATUS.SUBMITTED;
         byId("decision-controls").hidden = !pending;
+        byId("revoke-controls").hidden = request.status !== REQUEST_STATUS.APPROVED;
+        setRevokeConfirmation(false);
         byId("approval-scope").hidden = true;
         byId("explanation-control").hidden = true;
         byId("submit-control").hidden = true;
@@ -271,12 +280,15 @@
             return;
         }
 
+        const startMonth = byId("approved-start-month").value.trim();
+        const endMonth = byId("approved-end-month").value.trim();
         const rid = selectedId;
         const input = {
             status: decision.value,
             explanation: explanation.value,
             scope: {
                 dataset: datasetSelect.value,
+                ...((startMonth || endMonth) && { startMonth, endMonth }),
                 fields: [...fieldChoices.querySelectorAll("input:checked")].map((field) => field.value),
             },
             duration: { amount: durationAmount.valueAsNumber, unit: durationUnit.value },
@@ -304,6 +316,50 @@
         }
     }
 
+    function setRevokeConfirmation(open) { // Shows or hides the revocation confirmation.
+        revokeConfirmation.hidden = !open;
+        openRevoke.setAttribute("aria-expanded", String(open));
+    }
+
+    async function revokeAccess() { // Revokes the token and displays the completed request.
+        if (saving || selectedRequest?.status !== REQUEST_STATUS.APPROVED) return;
+        const reason = revokeReason.value.trim();
+        if (!reason) {
+            showFeedback("Enter a reason for revoking access.", true);
+            revokeReason.focus();
+            return;
+        }
+
+        const rid = selectedId;
+        setSavingState(true);
+        showFeedback("Revoking access…");
+        try {
+            const saved = await requestService.revokeAccess(rid, reason);
+            requests = requests.map((row) => row.rid === rid ? { ...row, status: saved.status } : row);
+            renderList();
+            renderDetails(saved);
+            showFeedback("Access revoked. The request is now Completed.");
+        } catch (error) {
+            if (error.status === 409) {
+                await Promise.all([loadList(), loadDetails(rid)]);
+            }
+            showFeedback(error.message, true);
+        } finally {
+            setSavingState(false);
+        }
+    }
+
+    openRevoke.addEventListener("click", () => {
+        setRevokeConfirmation(true);
+        revokeReason.focus();
+    });
+    byId("cancel-revoke").addEventListener("click", () => {
+        setRevokeConfirmation(false);
+        revokeReason.value = "";
+        showFeedback("");
+        openRevoke.focus();
+    });
+    byId("confirm-revoke").addEventListener("click", revokeAccess);
     statusFilter.addEventListener("change", renderList);
     retryList.addEventListener("click", loadList);
     retryDetails.addEventListener("click", () => loadDetails(selectedId));
