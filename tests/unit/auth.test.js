@@ -270,19 +270,23 @@ async function makeAccountStore() {
         rows,
         findUserByEmail: async (email) => rows.find((user) => user.email === email.toLowerCase()) ?? null,
         findUserById: async (id) => rows.find((user) => user.user_id === id) ?? null,
-        updateUser: async (id, { firstName, lastName, email, passwordHash }) => {
+        updateUser: async (id, { firstName, lastName, phoneNumber, email, department, passwordHash }) => {
             if (rows.some((user) => user.email === email && user.user_id !== id)) {
                 throw Object.assign(new Error("Another account already uses that email."), { status: 409 });
             }
             const row = rows.find((user) => user.user_id === id);
             if (!row) return null;
-            Object.assign(row, { first_name: firstName, last_name: lastName, email }, passwordHash ? { password: passwordHash } : {});
+            Object.assign(row, { first_name: firstName, last_name: lastName, phone_number: phoneNumber, email, department },
+                passwordHash ? { password: passwordHash } : {});
             return strip(row);
         },
     };
 }
 
-const accountEdit = { firstName: "Ada", lastName: "Example", email: "ada@example.org", currentPassword: password };
+const accountEdit = {
+    firstName: "Ada", lastName: "Example", phoneNumber: "212-555-0199", email: "ada@example.org", department: "Audit",
+    currentPassword: password,
+};
 
 test("Manage Account shows what was given at sign-up, without the password", async () => {
     const store = await makeAccountStore();
@@ -305,14 +309,16 @@ test("saving account changes needs the current password and updates the session"
         { status: 403, message: "Your current password is incorrect." });
     assert.equal(store.rows[0].first_name, "Ada");
 
-    const account = await auth.updateAccount(sessionId, { ...accountEdit, firstName: " Grace ", lastName: "Hopper", email: "Grace@Example.org" });
-    assert.equal(account.firstName, "Grace");
-    assert.equal(account.email, "grace@example.org");
-    assert.equal(account.dateOfBirth, "1990-12-09");
-    assert.deepEqual(
-        [auth.getUser(sessionId).firstName, auth.getUser(sessionId).lastName, auth.getUser(sessionId).email],
-        ["Grace", "Hopper", "grace@example.org"],
-    );
+    const account = await auth.updateAccount(sessionId, {
+        ...accountEdit, firstName: " Grace ", lastName: "Hopper", phoneNumber: " (604) 555-0123 ",
+        email: "Grace@Example.org", department: " Data Office ",
+    });
+    assert.deepEqual(account, {
+        firstName: "Grace", lastName: "Hopper", dateOfBirth: "1990-12-09", phoneNumber: "(604) 555-0123",
+        email: "grace@example.org", role: "External Requester", department: "Data Office",
+    });
+    const { firstName, lastName, email, department } = auth.getUser(sessionId);
+    assert.deepEqual([firstName, lastName, email, department], ["Grace", "Hopper", "grace@example.org", "Data Office"]);
     assert.ok((await auth.login({ email: "grace@example.org", password })).sessionId);
 });
 
@@ -324,6 +330,9 @@ test("saving account changes rejects bad fields and a taken email", async () => 
         [{ firstName: " " }, 400, "Enter your first name."],
         [{ lastName: undefined }, 400, "Enter your last name."],
         [{ email: "not-an-email" }, 400, "Enter a valid email address."],
+        [{ phoneNumber: "call me" }, 400, "Enter a valid phone number."],
+        [{ phoneNumber: "" }, 400, "Enter your phone number."],
+        [{ department: "  " }, 400, "Enter your department."],
         [{ newPassword: "short" }, 400, "Use a password of at least 12 characters."],
         [{ newPassword: " ".repeat(12) }, 400, "Enter a new password, or leave it blank."],
         [{ email: "TAKEN@example.org" }, 409, "Another account already uses that email."],

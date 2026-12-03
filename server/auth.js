@@ -36,6 +36,14 @@ function accountDetails({ first_name, last_name, date_of_birth, phone_number, em
     };
 }
 
+function checkPhoneNumber(value) {
+    const phoneNumber = requiredText(value, "phone number", 20);
+    if (!phonePattern.test(phoneNumber) || phoneNumber.replace(/\D/g, "").length < 7) {
+        throw authError("Enter a valid phone number.", 400);
+    }
+    return phoneNumber;
+}
+
 function checkNewPassword(password) {
     if (password.length < minPasswordLength) {
         throw authError(`Use a password of at least ${minPasswordLength} characters.`, 400);
@@ -56,10 +64,7 @@ function validateSignup(input, today) {
     if (dateOfBirth < "1900-01-01") throw authError("Enter a date of birth in 1900 or later.", 400);
     if (dateOfBirth >= today) throw authError("Enter a date of birth in the past.", 400);
 
-    const phoneNumber = requiredText(input.phoneNumber, "phone number", 20);
-    if (!phonePattern.test(phoneNumber) || phoneNumber.replace(/\D/g, "").length < 7) {
-        throw authError("Enter a valid phone number.", 400);
-    }
+    const phoneNumber = checkPhoneNumber(input.phoneNumber);
 
     const email = requiredText(input.email, "email address", 320);
     if (!emailPattern.test(email)) throw authError("Enter a valid email address.", 400);
@@ -141,17 +146,19 @@ function createAuthService({ findUserByEmail, createUser, findUserById, updateUs
         return accountDetails(row);
     }
 
-    // Manage Account's Save: changes the name, email and (if newPassword is filled in) password of the
-    // user signed in with sessionId. The current password must be right. A new password signs out the
-    // user's other sessions. Resolves to the updated details.
+    // Manage Account's Save: changes the name, phone number, email, department and (if newPassword is
+    // filled in) password of the user signed in with sessionId. The current password must be right.
+    // A new password signs out the user's other sessions. Resolves to the updated details.
     async function updateAccount(sessionId, input) {
         const user = getUser(sessionId);
         if (!user) throw authError("Not signed in.", 401);
         if (!input || typeof input !== "object") throw authError("Fill in every field.", 400);
         const firstName = requiredText(input.firstName, "first name");
         const lastName = requiredText(input.lastName, "last name");
+        const phoneNumber = checkPhoneNumber(input.phoneNumber);
         const email = requiredText(input.email, "email address", 320).toLowerCase();
         if (!emailPattern.test(email)) throw authError("Enter a valid email address.", 400);
+        const department = requiredText(input.department, "department");
         const newPassword = typeof input.newPassword === "string" && input.newPassword !== "" ? input.newPassword : null;
         if (newPassword !== null) {
             if (!newPassword.trim()) throw authError("Enter a new password, or leave it blank.", 400);
@@ -176,7 +183,7 @@ function createAuthService({ findUserByEmail, createUser, findUserById, updateUs
         failures.delete(key);
 
         const passwordHash = newPassword === null ? null : await hashPassword(newPassword);
-        const updated = await updateUser(user.userId, { firstName, lastName, email, passwordHash });
+        const updated = await updateUser(user.userId, { firstName, lastName, phoneNumber, email, department, passwordHash });
         if (!updated) throw authError("Your account could not be found.", 404);
 
         // Every session for this user shows the new name and email. A new password ends the others.

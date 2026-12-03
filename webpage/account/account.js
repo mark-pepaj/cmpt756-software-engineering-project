@@ -3,8 +3,8 @@
  * Runs the Manage Account page.
  *
  * Shows the details the user gave when creating the account (GET /auth/account).
- * Edit switches the page to edit mode, where the first and last names, email and password can be
- * changed: Edit becomes Save Changes and Cancel appears beside it. Saving needs the current
+ * Edit switches the page to edit mode, where the first and last names, phone number, email,
+ * department and password can be changed: Edit becomes Save Changes and Cancel appears beside it. Saving needs the current
  * password (PUT /auth/account). Cancel puts the saved details back and leaves edit mode.
  *
  * Needs: session.js.
@@ -17,6 +17,7 @@
 
     // Same rules the server uses (server/auth.js), so most mistakes are caught before saving.
     const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const PHONE_PATTERN = /^\+?[\d\s().-]{7,20}$/;
     const MIN_PASSWORD_LENGTH = 12;
     const TOAST_DURATION_MS = 2500;
 
@@ -33,7 +34,9 @@
     const inputs = {
         firstName: document.getElementById("first-name-input"),
         lastName: document.getElementById("last-name-input"),
+        phoneNumber: document.getElementById("phone-input"),
         email: document.getElementById("email-input"),
+        department: document.getElementById("department-input"),
         newPassword: document.getElementById("new-password-input"),
         confirmPassword: document.getElementById("confirm-password-input"),
         currentPassword: document.getElementById("current-password-input"),
@@ -96,7 +99,9 @@
 
         inputs.firstName.value = account.firstName;
         inputs.lastName.value = account.lastName;
+        inputs.phoneNumber.value = account.phoneNumber;
         inputs.email.value = account.email;
+        inputs.department.value = account.department;
         inputs.newPassword.value = "";
         inputs.confirmPassword.value = "";
         inputs.currentPassword.value = "";
@@ -108,7 +113,12 @@
     function firstProblem() {
         if (!inputs.firstName.value.trim()) return { input: inputs.firstName, text: "Enter your first name." };
         if (!inputs.lastName.value.trim()) return { input: inputs.lastName, text: "Enter your last name." };
+        const phoneNumber = inputs.phoneNumber.value.trim();
+        if (!PHONE_PATTERN.test(phoneNumber) || phoneNumber.replace(/\D/g, "").length < 7) {
+            return { input: inputs.phoneNumber, text: "Enter a valid phone number." };
+        }
         if (!EMAIL_PATTERN.test(inputs.email.value.trim())) return { input: inputs.email, text: "Enter a valid email address." };
+        if (!inputs.department.value.trim()) return { input: inputs.department, text: "Enter your department." };
         const newPassword = inputs.newPassword.value;
         if (newPassword && newPassword.length < MIN_PASSWORD_LENGTH) {
             return { input: inputs.newPassword, text: `Use a new password of at least ${MIN_PASSWORD_LENGTH} characters.` };
@@ -140,7 +150,9 @@
                 body: JSON.stringify({
                     firstName: inputs.firstName.value,
                     lastName: inputs.lastName.value,
+                    phoneNumber: inputs.phoneNumber.value,
                     email: inputs.email.value,
+                    department: inputs.department.value,
                     newPassword: inputs.newPassword.value,
                     currentPassword: inputs.currentPassword.value,
                 }),

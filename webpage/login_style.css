@@ -38,10 +38,10 @@ form {
 .input-box input {
   border: none;
   border-radius: 8px;
-  padding: 8px;
-  height: 36px;
+  padding: 8px 12px;
+  height: 42px;
   font: inherit;
-  font-size: 0.75rem;
+  font-size: 0.9375rem;
 }
 
 .btn {
@@ -51,9 +51,11 @@ form {
   border-radius: 8px;
   cursor: pointer;
   font: inherit;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 600;
+  height: 42px;
   padding: 5px;
+  margin-top: 4px;
   margin-bottom: 6px;
 }
 
@@ -63,7 +65,7 @@ form {
 
 .input-box input,
 .btn {
-  width: 200px;
+  width: 270px;
   max-width: 100%;                 
   box-sizing: border-box;
 }
@@ -92,5 +94,5 @@ form {
   font-weight: 600;
   font-size: 0.875rem;
   margin: 0 auto 0.5rem;
-  max-width: 200px;
+  max-width: 270px;
 }

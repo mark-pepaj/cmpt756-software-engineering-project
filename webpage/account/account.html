@@ -76,8 +76,9 @@
                         </div>
 
                         <div class="field">
-                            <p class="field__label">Phone Number</p>
-                            <p class="account-field__value" id="phone-value"></p>
+                            <label class="field__label" for="phone-input" data-edit-label>Phone Number</label>
+                            <p class="account-field__value" id="phone-value" data-view-only></p>
+                            <input class="input" id="phone-input" name="phoneNumber" type="tel" autocomplete="tel" maxlength="20" data-edit-only hidden>
                         </div>
 
                         <div class="field account-fields__wide">
@@ -87,8 +88,9 @@
                         </div>
 
                         <div class="field">
-                            <p class="field__label">Department</p>
-                            <p class="account-field__value" id="department-value"></p>
+                            <label class="field__label" for="department-input" data-edit-label>Department</label>
+                            <p class="account-field__value" id="department-value" data-view-only></p>
+                            <input class="input" id="department-input" name="department" type="text" autocomplete="organization-title" maxlength="100" data-edit-only hidden>
                         </div>
 
                         <div class="field">

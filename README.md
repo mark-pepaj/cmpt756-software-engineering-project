@@ -73,7 +73,7 @@ Passwords are stored as scrypt hashes. Sessions are kept in server memory and la
 
 **Create Account** on the login page asks for first and last name, date of birth, phone number, email, company, department, requester role and a password of at least 12 characters. Company is not saved yet. It posts to `/auth/signup`, which adds a row to the `users` table and signs the new user in. Each email can have only one account. The database administrator assigns the Approver role.
 
-**Manage Account** (in the header) shows the details given at sign-up: name, date of birth, phone number, email, department and role. Company isn't stored, so it isn't shown. **Edit** lets the user change their first and last names, email and password; **Save Changes** needs their current password (`PUT /auth/account`). A new password signs out the user's other sessions. Date of birth, phone number, department and role can't be changed here.
+**Manage Account** (in the header) shows the details given at sign-up: name, date of birth, phone number, email, department and role. Company isn't stored, so it isn't shown. **Edit** lets the user change their first and last names, phone number, email, department and password; **Save Changes** needs their current password (`PUT /auth/account`). A new password signs out the user's other sessions. Date of birth and role can't be changed here.
 
 **Forgot Password** asks for an email and posts it to `/auth/forgot-password`, which answers 204 when a user has that email and 404 when none does. No reset email is sent: the page tells the user to ask an administrator, who runs `npm run set-password -- <email>`.
 

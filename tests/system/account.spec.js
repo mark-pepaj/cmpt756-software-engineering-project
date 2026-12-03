@@ -91,7 +91,7 @@ test("account creation explains what's wrong before sending anything", async ({ 
     await expect(page.getByRole("alert")).toHaveText("Enter your first name.");
 });
 
-test("Manage Account shows the sign-up details and saves name, email and password changes", async ({ page }) => {
+test("Manage Account shows the sign-up details and saves changes to them", async ({ page }) => {
     // A new account, so changing it doesn't affect the shared test accounts.
     const email = `manage-user-${Date.now()}@idex.test`;
     await page.goto("/create_account.html");
@@ -136,14 +136,18 @@ test("Manage Account shows the sign-up details and saves name, email and passwor
     await expect(page.getByRole("alert")).toHaveText("Your current password is incorrect.");
 
     const newEmail = `renamed-${email}`;
+    await page.getByLabel("Phone Number").fill("604-555-0123");
     await page.getByLabel("Email").fill(newEmail);
+    await page.getByLabel("Department").fill("Planning");
     await page.getByLabel("New Password", { exact: true }).fill("another-long-password");
     await page.getByLabel("Confirm New Password").fill("another-long-password");
     await page.getByLabel("Current Password").fill("a-long-enough-password");
     await page.getByRole("button", { name: "Save Changes" }).click();
     await expect(page.locator("#toast")).toHaveText("Your account has been updated.");
     await expect(page.locator("#first-name-value")).toHaveText("Marta");
+    await expect(page.locator("#phone-value")).toHaveText("604-555-0123");
     await expect(page.locator("#email-value")).toHaveText(newEmail);
+    await expect(page.locator("#department-value")).toHaveText("Planning");
     await expect(cancel).toBeHidden();
     expect(errors).toEqual([]);
 

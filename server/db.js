@@ -59,16 +59,17 @@ async function findUserById(userId) {
     return row ?? null;
 }
 
-// Changes a user's name and email, and their password hash when one is given. Resolves to the
+// Changes a user's name, phone number, email and department, and their password hash when one is given. Resolves to the
 // updated row (without the password hash), or null when there's no such user.
 // Rejects with status 409 when another account has the email.
-async function updateUser(userId, { firstName, lastName, email, passwordHash }) {
+async function updateUser(userId, { firstName, lastName, phoneNumber, email, department, passwordHash }) {
     try {
         const { rows: [row] } = await getPool().query(
-            `UPDATE users SET first_name = $2, last_name = $3, email = $4, password = coalesce($5, password)
+            `UPDATE users SET first_name = $2, last_name = $3, phone_number = $4, email = $5, department = $6,
+                password = coalesce($7, password)
              WHERE user_id = $1
              RETURNING ${accountColumns}`,
-            [userId, firstName, lastName, email, passwordHash ?? null],
+            [userId, firstName, lastName, phoneNumber, email, department, passwordHash ?? null],
         );
         return row ?? null;
     } catch (error) {
