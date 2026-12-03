@@ -19,7 +19,8 @@ function fakeRequestsTable(data) {
         if (row.status !== "Submitted") return { rows: [] };
         const [approverId, , status, declineReason, accessEndDate, , apiToken] = params;
         row = { ...row, status, assigned_approver_id: approverId, decline_reason: declineReason,
-            access_end_date: accessEndDate, api_token: apiToken };
+            access_end_date: accessEndDate, api_token: apiToken,
+            approver: { firstName: "Test", lastName: "Approver", department: "Audit" } };
         return { rows: [row] };
     }
     return { query, updates };
@@ -31,16 +32,17 @@ test("recording a decision approves with a token, declines with a reason, and re
     const approval = {
         status: "Approved",
         explanation: "Share the subway counts.",
-        piiStatus: "none",
         scope: { dataset: "mtaDailyRidership", fields: ["subwaysRidership"] },
         duration: { amount: 1, unit: "months" },
     };
 
     // Approval: the request becomes Approved and gets a token for the chosen field only.
-    const approvedTable = fakeRequestsTable("Daily subway ridership");
+    const approvedTable = fakeRequestsTable("Daily subway ridership and passenger names");
     const requests = createRequestService(approvedTable.query, tokenKey);
     const approved = await requests.decide("approver-id", "REQ-0001", approval, access);
     assert.equal(approved.status, "Approved");
+    assert.deepEqual(approved.approver, { firstName: "Test", lastName: "Approver", department: "Audit" });
+    assert.deepEqual((await requests.details("approver-id", "REQ-0001", true)).approver, approved.approver);
     assert.deepEqual(approved.accessGrant.scope, { dataset: "mtaDailyRidership", fields: ["subwaysRidership"] });
     assert.match(approvedTable.updates[0][6], /^idex_/);
 
@@ -54,12 +56,6 @@ test("recording a decision approves with a token, declines with a reason, and re
     assert.equal(declined.status, "Declined");
     assert.equal(declined.declineReason, "Personal data is out of scope.");
     assert.equal(declinedTable.updates[0][6], null);
-
-    // Approving a request that mentions personal data needs a PII decision first; nothing is saved.
-    const piiTable = fakeRequestsTable("Customer email addresses");
-    await assert.rejects(createRequestService(piiTable.query, tokenKey).decide("approver-id", "REQ-0001", approval, access),
-        /Resolve the PII requirement/);
-    assert.equal(piiTable.updates.length, 0);
 });
 
 test("submitting a request with empty sections returns the missing sections and saves nothing", async (t) => {
@@ -283,28 +279,6 @@ test("when two approvers decide at once, only one decision is recorded", async (
     ]);
     assert.equal(results.filter(({ status }) => status === "fulfilled").length, 1);
     assert.equal(results.find(({ status }) => status === "rejected").reason.code, "ALREADY_DECIDED");
-});
-
-test("personal data can be approved only when the approver authorizes and confirms it", async () => {
-    const approval = {
-        status: "Approved",
-        explanation: "Contact details are needed for the survey.",
-        piiStatus: "authorized",
-        scope: { dataset: "mtaDailyRidership", fields: ["subwaysRidership"] },
-        duration: { amount: 1, unit: "weeks" },
-    };
-    const access = createAccessService();
-
-    const unconfirmed = fakeRequestsTable("Customer email addresses");
-    await assert.rejects(createRequestService(unconfirmed.query, "ab".repeat(32))
-        .decide("approver-id", "REQ-0001", approval, access), /Resolve the PII requirement/);
-    assert.equal(unconfirmed.updates.length, 0);
-
-    const confirmed = fakeRequestsTable("Customer email addresses");
-    const approved = await createRequestService(confirmed.query, "ab".repeat(32))
-        .decide("approver-id", "REQ-0001", { ...approval, piiConfirmed: true }, access);
-    assert.equal(approved.status, "Approved");
-    assert.equal(approved.accessGrant.allowPii, true);
 });
 
 test("request routes use session identities and restrict access to adjudication", async (t) => {

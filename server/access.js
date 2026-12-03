@@ -19,13 +19,13 @@ function accessError(message, status = 400) {
     return Object.assign(new Error(message), { status });
 }
 
-function validateScope(scope, allowPii) {
+function validateScope(scope) {
     const dataset = datasets.get(scope?.dataset);
     const fields = new Set(Array.isArray(scope?.fields) ? scope.fields : []);
     if (!dataset || !fields.size) throw accessError("Select a dataset and at least one valid permitted field.");
     for (const fieldId of fields) {
         const field = dataset.fields.find(({ id }) => id === fieldId);
-        if (!field || (field.pii && !allowPii)) {
+        if (!field) {
             throw accessError("The approved scope contains a field without permission.");
         }
     }
@@ -33,7 +33,7 @@ function validateScope(scope, allowPii) {
 }
 
 // findStoredGrant(token) resolves to the approved grant saved with that token
-// ({ scope, allowPii, expiresAt }), or null when no Approved request has it.
+// ({ scope, expiresAt }), or null when no Approved request has it.
 function createAccessService(now = Date.now, readOrganizationData, findStoredGrant) {
     function authorizeAccess(grant, document, operation) {
         // Check field names, not aliases. Walk fragments (including on the query root)
@@ -74,7 +74,7 @@ function createAccessService(now = Date.now, readOrganizationData, findStoredGra
         const token = /^Bearer (idex_[A-Za-z0-9_-]{40,2400})$/i.exec(authorization ?? "")?.[1];
         const saved = token && findStoredGrant ? await findStoredGrant(token) : null;
         if (!saved || !(Date.parse(saved.expiresAt) > now())) return runQuery(null, input);
-        const scope = validateScope(saved.scope, saved.allowPii);
+        const scope = validateScope(saved.scope);
         return runQuery({ dataset: scope.dataset, fields: new Set(scope.fields) }, input);
     }
 

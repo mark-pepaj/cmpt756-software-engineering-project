@@ -22,6 +22,13 @@ const { getPool } = require("./db");
 const columns = `request_id, user_id, status, data, reason, duration_amount, duration_unit,
     date_of_request::text, access_end_date::text, decline_reason, close_reason,
     assigned_approver_id, api_token`;
+
+function profileColumn(userIdColumn) {
+    return `(
+        SELECT json_build_object('firstName', u.first_name, 'lastName', u.last_name, 'department', u.department)
+        FROM public.users AS u WHERE u.user_id = requests.${userIdColumn}
+    )`;
+}
 const units = new Set(["days", "weeks", "months"]);
 const statuses = ["Submitted", "Approved", "Declined", "Completed"];
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;   // "YYYY-MM-DD"
@@ -79,13 +86,6 @@ function validate(data, reason, duration) {
     return missing;
 }
 
-// True when the "data needed" text mentions personal information (names, emails, phone numbers...),
-// so the approver is asked to decide whether it may be released. \b matches whole words only,
-// and the "i" at the end ignores upper/lower case.
-function containsPii(data) {
-    return /\b(?:pii|personal(?:ly identifiable)?|names?|e[- ]?mails?|phone|addresses?|salary|salaries|passport|ssn|contact|payment|license plates?)\b/i.test(data);
-}
-
 // The existing schema stores the bearer in api_token. Seal the approved scope with it
 // so GraphQL can recover it after a restart without trusting client-supplied fields.
 function encodeGrant(saved, key) {
@@ -121,13 +121,13 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
     function serialize(row) {
         const saved = decodeGrant(row.api_token, key);
         const decision = saved?.decision ?? (row.decline_reason ? {
-            explanation: row.decline_reason, approverId: row.assigned_approver_id, piiStatus: "not-released",
+            explanation: row.decline_reason, approverId: row.assigned_approver_id,
         } : null);
         return {
             rid: row.request_id, uid: row.user_id, status: row.status, data: row.data, reason: row.reason,
             date: row.date_of_request, duration: { amount: row.duration_amount, unit: row.duration_unit },
             accessEndDate: row.access_end_date, declineReason: row.decline_reason, closeReason: row.close_reason,
-            containsPii: containsPii(row.data), decision, accessGrant: saved?.grant,
+            decision, accessGrant: saved?.grant,
             notification: saved && { rid: row.request_id, uid: row.user_id, status: row.status, date: decision.date },
         };
     }
@@ -196,15 +196,14 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
 
     // View Details: getDetails(UID, RID). Null when the user can't see a request with that ID.
     async function details(uid, rid, review) {
-        const requesterColumn = review ? `, (
-            SELECT json_build_object('firstName', u.first_name, 'lastName', u.last_name, 'department', u.department)
-            FROM public.users AS u WHERE u.user_id = requests.user_id
-        ) AS requester` : "";
-        const { rows: [row] } = await query(`SELECT ${columns}${requesterColumn} FROM public.requests
+        const profiles = review
+            ? `, ${profileColumn("user_id")} AS requester, ${profileColumn("assigned_approver_id")} AS approver`
+            : "";
+        const { rows: [row] } = await query(`SELECT ${columns}${profiles} FROM public.requests
             WHERE ${visibleTo(review)} AND request_id = $2`, [uid, rid]);
         if (!row) return null;
         const request = serialize(row);
-        return review ? { ...request, requester: row.requester } : request;
+        return review ? { ...request, requester: row.requester, approver: row.approver } : request;
     }
 
     // Request Data: validate the form, then saveRequest. Returns the new request ID,
@@ -232,26 +231,20 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
         if (!request) throw requestError(404, "This request could not be found.");
         if (request.status !== "Submitted") throw requestError(409, "This request has already been decided or closed.", "ALREADY_DECIDED");
         const explanation = text(input.explanation, "Enter a decision explanation.");
-        const { status, piiStatus, scope } = input;
+        const { status, scope } = input;
         if (status !== "Approved" && status !== "Declined") throw requestError(400, "Select approval or denial.");
 
         const now = new Date();
         const approved = status === "Approved";
-        const saved = { status, decision: { explanation, approverId: uid, piiStatus: approved ? piiStatus : "not-released", date: now.toISOString() } };
+        const saved = { status, decision: { explanation, approverId: uid, date: now.toISOString() } };
         let token = null;
         if (approved) {
-            if (!["none", "excluded", "authorized"].includes(piiStatus) ||
-                (request.containsPii && piiStatus === "none") ||
-                (piiStatus === "authorized" && input.piiConfirmed !== true)) {
-                throw requestError(400, "Resolve the PII requirement before approving this request.");
-            }
             if (!key) throw requestError(503, "The request token key is not configured.");
             if (Buffer.byteLength(explanation) > 1000) throw requestError(400, "Enter a shorter approval explanation.");
             const duration = validDuration(input.duration);
             const expiresAt = expiresOn(duration, now);
-            const allowPii = piiStatus === "authorized";
-            const approvedScope = access.validateScope(scope, allowPii);
-            saved.grant = { scope: approvedScope, duration, expiresAt, allowPii };
+            const approvedScope = access.validateScope(scope);
+            saved.grant = { scope: approvedScope, duration, expiresAt };
             token = encodeGrant(saved, key);
         }
 
@@ -259,10 +252,10 @@ function createRequestService(query = (sql, params) => getPool().query(sql, para
             decline_reason = $4, access_end_date = $5, api_endpoint = $6, api_token = $7
             WHERE request_id = $2 AND status = 'Submitted'
                 AND (assigned_approver_id IS NULL OR assigned_approver_id = $1)
-            RETURNING ${columns}`, [uid, rid, status, approved ? null : explanation,
+            RETURNING ${columns}, ${profileColumn("assigned_approver_id")} AS approver`, [uid, rid, status, approved ? null : explanation,
             saved.grant?.expiresAt.slice(0, 10) ?? null, approved ? "/graphql" : null, token]);
         if (!row) throw requestError(409, "This request has already been decided or closed.", "ALREADY_DECIDED");
-        return { ...serialize(row), requester: request.requester };
+        return { ...serialize(row), requester: request.requester, approver: row.approver };
     }
 
     // Close Request: close(UID, RID, reason) sets the status to Completed.

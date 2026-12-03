@@ -27,13 +27,17 @@ async function openRequestDetails(page, requestId) {
 async function approveSubwayRidership(browser) {
     const { requester, approver, requestId } = await submitAndOpenReview(browser,
         "Daily subway ridership for the operations report.");
-    await approver.getByLabel("Decision", { exact: true }).selectOption("Approved");
+    await approver.getByRole("combobox", { name: "Decision", exact: true }).selectOption("Approved");
     await approver.getByLabel("Approved dataset").selectOption("mtaDailyRidership");
     await approver.getByLabel("Subway ridership", { exact: true }).check();
-    await approver.getByLabel("PII determination").selectOption("none");
     await approver.getByLabel("Decision explanation").fill(approvalExplanation);
     await approver.getByRole("button", { name: "Record decision" }).click();
     await expect(approver.locator("#request-status")).toHaveText("Approved");
+    await expect(approver.locator("#decision-facts dd").first()).toHaveText("Test Approver, Audit");
+    await approver.reload();
+    await approver.locator("#status-filter").selectOption("Approved");
+    await approver.getByRole("button", { name: new RegExp(requestId) }).click();
+    await expect(approver.locator("#decision-facts dd").first()).toHaveText("Test Approver, Audit");
 
     await openRequestDetails(requester, requestId);
     await expect(requester.locator("#detail-status")).toHaveText("Approved");
@@ -65,7 +69,7 @@ test("approval grants access to the selected GraphQL field only", async ({ brows
 test("requester sees the denial explanation without receiving API access", async ({ browser }) => {
     const explanation = "Sharing employee contact details was not approved.";
     const { requester, approver, requestId } = await submitAndOpenReview(browser, "Employee names and email addresses.");
-    await approver.getByLabel("Decision", { exact: true }).selectOption("Declined");
+    await approver.getByRole("combobox", { name: "Decision", exact: true }).selectOption("Declined");
     await approver.getByLabel("Decision explanation").fill(explanation);
     await approver.getByRole("button", { name: "Record decision" }).click();
     await expect(approver.locator("#request-status")).toHaveText("Declined");

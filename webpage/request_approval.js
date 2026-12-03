@@ -13,8 +13,6 @@
     const statusFilter = byId("status-filter");
     const decision = byId("decision");
     const explanation = byId("review-notes");
-    const piiStatus = byId("pii-status");
-    const piiConfirmed = byId("pii-confirmed");
     const datasetSelect = byId("approved-dataset");
     const fieldChoices = byId("field-choices");
     const durationAmount = byId("approved-duration");
@@ -113,18 +111,11 @@
         byId("decision-facts").replaceChildren();
         const saved = request.decision;
         const grant = request.accessGrant;
-        if (saved) {
-            appendDecisionFact("Recorded by", saved.approverId);
-            if (saved.date) appendDecisionFact("Decision date", new Date(saved.date).toLocaleString());
-            const piiDeterminations = {
-                none: "No PII in approved data",
-                excluded: "PII excluded from approved data",
-                authorized: "PII authorized for approved data",
-                "not-released": "Access denied",
-            };
-            if (saved.piiStatus) {
-                appendDecisionFact("PII determination", piiDeterminations[saved.piiStatus]);
-            }
+        if (saved || (request.status === REQUEST_STATUS.APPROVED && request.approver)) {
+            const { firstName, lastName, department } = request.approver ?? {};
+            const name = [firstName, lastName].filter(Boolean).join(" ") || saved?.approverId;
+            appendDecisionFact("Recorded by", [name, department].filter(Boolean).join(", "));
+            if (saved?.date) appendDecisionFact("Decision date", new Date(saved.date).toLocaleString());
         }
         if (grant) {
             appendDecisionFact("Dataset", grant.scope.dataset);
@@ -162,14 +153,8 @@
         byId("requested-duration").textContent = requestHelpers.formatDuration(request.duration);
         byId("requested-data").textContent = request.data;
         byId("request-reason").textContent = request.reason;
-        byId("pii-result").textContent = request.containsPii
-            ? "The request text flags potential PII. Review the proposed scope before approving."
-            : "The request text did not flag potential PII. Check the selected fields separately.";
-
         const pending = request.status === REQUEST_STATUS.SUBMITTED;
         byId("decision-controls").hidden = !pending;
-        byId("pii-controls").hidden = true;
-        byId("pii-confirmation").hidden = true;
         byId("approval-scope").hidden = true;
         byId("explanation-control").hidden = true;
         byId("submit-control").hidden = true;
@@ -220,7 +205,7 @@
             const checkbox = document.createElement("input");
             checkbox.type = "checkbox";
             checkbox.value = field.id;
-            label.append(checkbox, document.createTextNode(field.pii ? ` ${field.label} (PII)` : ` ${field.label}`));
+            label.append(checkbox, document.createTextNode(` ${field.label}`));
             fieldChoices.append(label);
         });
     }
@@ -228,7 +213,6 @@
     async function showDecisionFields() {
         const load = ++scopeLoad;
         const approving = decision.value === REQUEST_STATUS.APPROVED;
-        byId("pii-controls").hidden = !approving;
         byId("approval-scope").hidden = !approving;
         byId("explanation-control").hidden = !decision.value;
         byId("submit-control").hidden = !decision.value;
@@ -291,8 +275,6 @@
         const input = {
             status: decision.value,
             explanation: explanation.value,
-            piiStatus: decision.value === REQUEST_STATUS.APPROVED ? piiStatus.value : "not-released",
-            piiConfirmed: piiConfirmed.checked,
             scope: {
                 dataset: datasetSelect.value,
                 fields: [...fieldChoices.querySelectorAll("input:checked")].map((field) => field.value),
@@ -306,7 +288,7 @@
             const saved = await requestService.recordDecision(rid, input);
             requests = requests.map((row) => row.rid === rid ? { ...row, status: saved.status } : row);
             renderList();
-            renderDetails({ ...saved, containsPii: selectedRequest.containsPii });
+            renderDetails(saved);
             showFeedback(saved.status === REQUEST_STATUS.APPROVED
                 ? "Approval recorded. The requester can view the updated decision and API access."
                 : "Denial recorded. The requester can view the updated decision and explanation.");
@@ -332,11 +314,6 @@
         }
     });
     decision.addEventListener("change", showDecisionFields);
-    piiStatus.addEventListener("change", () => {
-        const requiresConfirmation = piiStatus.value === "authorized";
-        byId("pii-confirmation").hidden = !requiresConfirmation;
-        piiConfirmed.checked = false;
-    });
     datasetSelect.addEventListener("change", renderFields);
     form.addEventListener("submit", submitDecision);
 

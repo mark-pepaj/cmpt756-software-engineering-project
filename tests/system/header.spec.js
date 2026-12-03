@@ -40,7 +40,7 @@ for (const { name, path } of PAGES) {
         const page = await openPageAs(browser, APPROVER);
         await page.goto(path);
         const nav = page.getByRole("navigation", { name: "Main" });
-        await expect(nav.getByRole("link")).toHaveText(["Home", "Request Approval", "Manage Account"]);
+        await expect(nav.getByRole("link")).toHaveText(["Home", "Request Submissions", "Manage Account"]);
         await expect(page.getByRole("button", { name: "Logout" })).toBeVisible();
     });
 }

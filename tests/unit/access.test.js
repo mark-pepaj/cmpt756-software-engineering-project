@@ -26,7 +26,7 @@ const approvedQuery = "{ mtaDailyRidership { subwaysRidership } }";
 function createAccess({ fields = ["subwaysRidership"], now = () => epoch, read = readRidership } = {}) {
     async function findStoredGrant(candidate) {
         if (candidate !== token) return null;
-        return { scope: { dataset: "mtaDailyRidership", fields }, allowPii: false, expiresAt };
+        return { scope: { dataset: "mtaDailyRidership", fields }, expiresAt };
     }
     return createAccessService(now, read, findStoredGrant);
 }
@@ -64,8 +64,8 @@ test("validates the token before authorizing a GraphQL selection", async () => {
 
 test("rejects malformed approval scopes and keeps field restrictions", async () => {
     const access = createAccess({ fields: ["busesRidership"] });
-    assert.throws(() => access.validateScope({ dataset: "mtaDailyRidership", fields: {} }, false), { status: 400 });
-    assert.throws(() => access.validateScope({ dataset: "missing", fields: ["busesRidership"] }, false), { status: 400 });
+    assert.throws(() => access.validateScope({ dataset: "mtaDailyRidership", fields: {} }), { status: 400 });
+    assert.throws(() => access.validateScope({ dataset: "missing", fields: ["busesRidership"] }), { status: 400 });
 
     const allowed = await access.queryData(auth, { query: "{ mtaDailyRidership { busesRidership } }" });
     assert.equal(allowed.data.mtaDailyRidership[0].busesRidership, 25);

@@ -22,7 +22,7 @@
                 <li><a class="site-nav__link" href="home/home.html">Home</a></li>
                 <li data-nav-for="requester" hidden><a class="site-nav__link" href="requests/request-data/request-data.html">Request Data</a></li>
                 <li data-nav-for="requester" hidden><a class="site-nav__link" href="requests/view-requests/view-requests.html">View Requests</a></li>
-                <li data-nav-for="approver" hidden><a class="site-nav__link" href="request_approval.html" aria-current="page">Request Approval</a></li>
+                <li data-nav-for="approver" hidden><a class="site-nav__link" href="request_approval.html" aria-current="page">Request Submissions</a></li>
                 <li><a class="site-nav__link" id="manage-account-link" href="#">Manage Account</a></li>
             </ul>
         </nav>
@@ -56,13 +56,13 @@
                 <p id="selection-message" role="status">Select an incoming request to review its details.</p>
                 <button type="button" id="retry-details" class="btn btn--secondary" hidden>Retry request details</button>
                 <form id="review-form" hidden novalidate>
-                    <div class="request-heading">
+                    <section class="card form-card review-card request-heading" aria-labelledby="request-title">
                         <div>
                             <h2 id="request-title"></h2>
                             <p id="request-date"></p>
                         </div>
                         <span id="request-status"></span>
-                    </div>
+                    </section>
 
                     <section class="card form-card request-form review-card" aria-labelledby="request-details-heading">
                         <h2 id="request-details-heading">Request Details</h2>
@@ -88,26 +88,6 @@
                                 <dd id="request-reason"></dd>
                             </div>
                         </dl>
-                    </section>
-
-                    <section class="card form-card request-form review-card" aria-labelledby="pii-heading">
-                        <h2 id="pii-heading">Personally Identifiable Information (PII)</h2>
-                        <div class="field">
-                            <p id="pii-result"></p>
-                            <div id="pii-controls" class="field">
-                                <label class="field__label" for="pii-status">PII determination</label>
-                                <select class="input" id="pii-status">
-                                    <option value="">Select a determination</option>
-                                    <option value="none">No PII in approved data</option>
-                                    <option value="excluded">PII identified and excluded from the scope</option>
-                                    <option value="authorized">PII identified and authorized for the scope</option>
-                                </select>
-                                <label id="pii-confirmation" class="checkbox-label" hidden>
-                                    <input id="pii-confirmed" type="checkbox">
-                                    I verified the approved PII scope and handling requirements.
-                                </label>
-                            </div>
-                        </div>
                     </section>
 
                     <section id="decision-summary" class="card form-card request-form review-card" aria-labelledby="decision-summary-heading" hidden>
