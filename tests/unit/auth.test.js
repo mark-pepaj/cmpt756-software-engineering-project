@@ -194,6 +194,7 @@ test("signup rejects missing or invalid fields", async () => {
         [{ phoneNumber: "call me" }, "Enter a valid phone number."],
         [{ email: "not-an-email" }, "Enter a valid email address."],
         [{ role: "Admin" }, "Choose a role."],
+        [{ role: "Approver" }, "Choose a role."],
         [{ department: "" }, "Enter your department."],
         [{ companyName: " " }, "Enter your company name."],
         [{ password: "pass123" }, "Use a password of at least 12 characters."],
@@ -205,14 +206,14 @@ test("signup rejects missing or invalid fields", async () => {
     assert.equal(store.rows.length, 0);
 });
 
-test("internal requesters and approvers sign up with the JFM company name, whatever they send", async () => {
+test("internal requesters sign up with the JFM company name, whatever they send", async () => {
     const store = makeSignupStore();
     const auth = createAuthService({ ...store, now: () => Date.parse("2026-11-30T12:00:00Z") });
     await auth.signup({ ...signupForm, role: "Internal Requester", companyName: "Somewhere Else" });
-    await auth.signup({ ...signupForm, email: "approver@example.org", role: "Approver", companyName: undefined });
+    await auth.signup({ ...signupForm, email: "internal@example.org", role: "Internal Requester", companyName: undefined });
     assert.deepEqual(store.rows.map((row) => [row.role, row.company_name]), [
         ["Internal Requester", "JFM Transportation Inc"],
-        ["Approver", "JFM Transportation Inc"],
+        ["Internal Requester", "JFM Transportation Inc"],
     ]);
 });
 

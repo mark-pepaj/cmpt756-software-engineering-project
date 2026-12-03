@@ -5,7 +5,8 @@ const sessionLifetimeMs = 8 * 60 * 60 * 1000;
 const maxFailures = 5;
 const lockoutMs = 15 * 60 * 1000;
 const maxPasswordLength = 1024;
-const roles = ["Internal Requester", "External Requester", "Approver"];
+// Approver accounts can't be created through sign-up.
+const signupRoles = ["Internal Requester", "External Requester"];
 const internalCompany = "JFM Transportation Inc";
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^\+?[\d\s().-]{7,20}$/;
@@ -75,7 +76,7 @@ function validateSignup(input, today) {
     const email = requiredText(input.email, "email address", 320);
     if (!emailPattern.test(email)) throw authError("Enter a valid email address.", 400);
 
-    if (!roles.includes(input.role)) throw authError("Choose a role.", 400);
+    if (!signupRoles.includes(input.role)) throw authError("Choose a role.", 400);
     const department = requiredText(input.department, "department");
     const companyName = companyFor(input.role, input.companyName);
 
@@ -236,4 +237,4 @@ function createAuthService({ findUserByEmail, createUser, findUserById, updateUs
     return { login, signup, findAccount, getAccount, updateAccount, logout, getUser, pruneExpired };
 }
 
-module.exports = { createAuthService, roles };
+module.exports = { createAuthService, signupRoles };

@@ -175,9 +175,10 @@ test("only external requesters type a company, and they can change it in Manage 
     await page.getByLabel("Email").fill(`external-user-${Date.now()}@idex.test`);
     await page.getByLabel("Department").fill("Research");
 
-    // Approvers work for JFM too; switching to External Requester empties the box for typing.
+    // Internal requesters work for JFM; switching to External Requester empties the box for typing.
     const company = page.getByLabel("Company");
-    await page.getByLabel("Role").selectOption("Approver");
+    await expect(page.getByLabel("Role").locator("option", { hasText: "Approver" })).toHaveCount(0);
+    await page.getByLabel("Role").selectOption("Internal Requester");
     await expect(company).toHaveValue("JFM Transportation Inc");
     await expect(company).not.toBeEditable();
     await page.getByLabel("Role").selectOption("External Requester");
