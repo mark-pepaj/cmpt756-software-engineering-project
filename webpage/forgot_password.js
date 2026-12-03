@@ -6,7 +6,7 @@
   const submit = document.getElementById("forgot-password-submit");
   const errorMessage = document.getElementById("forgot-password-error");
   const successMessage = document.getElementById("forgot-password-success");
-  // Same rule the server uses (server/auth.js).
+  // same rule the server uses (server/auth.js)
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   function showError(message, field) {
