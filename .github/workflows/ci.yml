@@ -74,3 +74,29 @@ jobs:
           path: tests/results/
           if-no-files-found: ignore
           retention-days: 7
+      - name: Run OWASP ZAP baseline scan
+        id: zap
+        if: ${{ !cancelled() && (steps.playwright.outcome == 'success' || steps.playwright.outcome == 'failure') }}
+        env:
+          PORT: "18081"
+          DATABASE_URL: postgresql://postgres:idex-ci@127.0.0.1:${{ job.services.postgres.ports[5432] }}/idex
+          ORG_DATABASE_URL: postgresql://postgres:idex-ci@127.0.0.1:${{ job.services.postgres.ports[5432] }}/idex_organization
+        run: |
+          report_dir="$RUNNER_TEMP/zap-reports"
+          mkdir -p "$report_dir"
+          chmod a+w "$report_dir"
+          node server/index.js &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+          target="http://127.0.0.1:$PORT/"
+          curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 "$target" --output /dev/null
+          docker run --rm --network host -v "$report_dir:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t "$target" -I -r baseline.html
+      - name: Upload OWASP ZAP report
+        if: ${{ !cancelled() && (steps.zap.outcome == 'success' || steps.zap.outcome == 'failure') }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: owasp-zap-baseline
+          path: ${{ runner.temp }}/zap-reports/baseline.html
+          if-no-files-found: error
+          retention-days: 7
