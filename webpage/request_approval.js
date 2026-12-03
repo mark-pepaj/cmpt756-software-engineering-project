@@ -2,7 +2,7 @@
     "use strict";
 
     const { requestService, accessService, REQUEST_STATUS, dateUtils, requestHelpers, session } = window.idex;
-    const byId = (id) => document.getElementById(id);
+    const byId = (id) => document.getElementById(id); // finds a page element by its id.
 
     const form = byId("review-form");
     const list = byId("request-list");
@@ -28,12 +28,12 @@
     let detailLoad = 0;
     let scopeLoad = 0;
 
-    function showFeedback(message, error = false) {
+    function showFeedback(message, error = false) { // updates the message shown below the review form.
         feedback.textContent = message;
         feedback.dataset.error = error;
     }
 
-    function renderList() {
+    function renderList() { // shows the incoming requests that match the selected status.
         list.replaceChildren();
         const visible = requests.filter((row) => !statusFilter.value || row.status === statusFilter.value);
         listMessage.textContent = visible.length ? "" : "No requests match this status.";
@@ -67,7 +67,7 @@
         });
     }
 
-    async function loadList() {
+    async function loadList() { // loads the inbox and shows a retry button if it fails.
         statusFilter.disabled = true;
         retryList.hidden = true;
         list.setAttribute("aria-busy", "true");
@@ -88,7 +88,7 @@
         }
     }
 
-    function setSelectedButton(rid) {
+    function setSelectedButton(rid) { // marks the request currently open in the review panel.
         list.querySelectorAll("button").forEach((button) => {
             const selected = button.dataset.rid === rid;
             button.classList.toggle("selected", selected);
@@ -96,7 +96,7 @@
         });
     }
 
-    function appendDecisionFact(label, value, wide = false) {
+    function appendDecisionFact(label, value, wide = false) { // adds one label and value to the recorded decision.
         const row = document.createElement("div");
         row.classList.toggle("wide", wide);
         const term = document.createElement("dt");
@@ -107,7 +107,7 @@
         byId("decision-facts").append(row);
     }
 
-    function displayDecision(request) {
+    function displayDecision(request) { // shows the saved decision and the access it granted.
         byId("decision-facts").replaceChildren();
         const saved = request.decision;
         const grant = request.accessGrant;
@@ -135,7 +135,7 @@
         byId("decision-summary").hidden = !byId("decision-facts").childElementCount;
     }
 
-    function renderDetails(request) {
+    function renderDetails(request) { // fills in the selected request and shows the controls for its status.
         form.reset();
         scopeLoad += 1;
         selectedRequest = request;
@@ -170,7 +170,7 @@
         form.hidden = false;
     }
 
-    async function loadDetails(rid) {
+    async function loadDetails(rid) { // loads the selected request and ignores a response if the selection has changed.
         const load = ++detailLoad;
         scopeLoad += 1;
         selectedId = rid;
@@ -197,7 +197,7 @@
         }
     }
 
-    function renderFields() {
+    function renderFields() { // shows the available field checkboxes for the selected dataset.
         fieldChoices.replaceChildren();
         const dataset = catalog.find((item) => item.id === datasetSelect.value);
         dataset?.fields.forEach((field) => {
@@ -210,7 +210,7 @@
         });
     }
 
-    async function showDecisionFields() {
+    async function showDecisionFields() { // shows the controls for the chosen decision and loads the catalog when needed.
         const load = ++scopeLoad;
         const approving = decision.value === REQUEST_STATUS.APPROVED;
         byId("approval-scope").hidden = !approving;
@@ -244,7 +244,7 @@
         }
     }
 
-    function setSavingState(isSaving) {
+    function setSavingState(isSaving) { // disables the review controls while the decision is being saved.
         saving = isSaving;
         form.setAttribute("aria-busy", String(isSaving));
         submit.textContent = isSaving ? "Recording…" : "Record decision";
@@ -255,7 +255,7 @@
         statusFilter.disabled = isSaving;
     }
 
-    async function submitDecision(event) {
+    async function submitDecision(event) { // checks the form, saves the decision, and updates the inbox and review panel.
         event.preventDefault();
         if (saving || !selectedRequest || selectedRequest.status !== REQUEST_STATUS.SUBMITTED) {
             return;
@@ -317,18 +317,18 @@
     datasetSelect.addEventListener("change", renderFields);
     form.addEventListener("submit", submitDecision);
 
-    // Home links here with ?status= to filter the list, or ?id= to open one request.
+    // home links here with ?status= to filter the list, or ?id= to open one request.
     const params = new URLSearchParams(window.location.search);
     const linkedId = params.get("id");
     const linkedStatus = params.get("status");
     if (linkedId) {
-        statusFilter.value = "";   // All requests, so the opened request shows in the list
+        statusFilter.value = "";   // all requests, so the opened request shows in the list
     } else if ([...statusFilter.options].some((option) => option.value === linkedStatus)) {
         statusFilter.value = linkedStatus;
     }
 
-    // Load the list once we know who is signed in (signed-out visitors go to the login page).
-    // The server only lets approvers see incoming requests.
+    // load the list once we know who is signed in (signed-out visitors go to the login page).
+    // the server only lets approvers see incoming requests.
     session.requireUser().then(async () => {
         await loadList();
         if (linkedId) loadDetails(linkedId);
