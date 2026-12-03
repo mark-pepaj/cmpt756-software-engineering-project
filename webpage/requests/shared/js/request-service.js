@@ -124,6 +124,10 @@
         return requestApi(`${reviewPathFor(rid)}/decision`, decision);
     }
 
+    function revokeAccess(rid, reason) {
+        return requestApi(`${reviewPathFor(rid)}/revoke`, { reason });
+    }
+
     // Share these with the page scripts as idex.requestService.
     window.idex.requestService = {
         saveRequest,
@@ -136,5 +140,6 @@
         viewIncomingRequests,
         viewReviewDetails,
         recordDecision,
+        revokeAccess,
     };
 })(window);

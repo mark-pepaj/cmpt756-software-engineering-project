@@ -30,7 +30,17 @@ function validateScope(scope) { // checks that the dataset and fields exist in t
             throw accessError("The approved scope contains a field without permission.");
         }
     }
-    return { dataset: dataset.id, fields: [...fields] }; // return a new dataset only containing the in-scope fields
+    const approved = { dataset: dataset.id, fields: [...fields] };
+    if (scope.startMonth === undefined && scope.endMonth === undefined) return approved;
+
+    const { startMonth, endMonth } = scope;
+    const monthPattern = /^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$/;
+    if (typeof startMonth !== "string" || typeof endMonth !== "string" ||
+        startMonth.length !== 7 || endMonth.length !== 7 ||
+        !monthPattern.test(startMonth) || !monthPattern.test(endMonth) || startMonth > endMonth) {
+        throw accessError("Enter a valid data month range in YYYY-MM format, with the first month on or before the last.");
+    }
+    return { ...approved, startMonth, endMonth };
 }
 
 
@@ -71,7 +81,7 @@ function createAccessService(now = Date.now, readOrganizationData, findStoredGra
         const saved = token && findStoredGrant ? await findStoredGrant(token) : null;
         if (!saved || !(Date.parse(saved.expiresAt) > now())) return runQuery(null, input); // rejects an unknown, closed, or expired token
         const scope = validateScope(saved.scope);
-        return runQuery({ dataset: scope.dataset, fields: new Set(scope.fields) }, input);
+        return runQuery({ ...scope, fields: new Set(scope.fields) }, input);
     }
 
     function runQuery(grant, { query, operationName, variables }) { // checks and executes the selected operation
@@ -107,7 +117,7 @@ function createAccessService(now = Date.now, readOrganizationData, findStoredGra
                 [grant.dataset]: () => {
                     rows ??= Promise.resolve().then(() => {
                         if (!readOrganizationData) throw new Error("Organization database unavailable");
-                        return readOrganizationData(grant.dataset, [...fields]);
+                        return readOrganizationData(grant.dataset, [...fields], grant.startMonth, grant.endMonth);
                     }).catch(() => {
                         throw new GraphQLError("Organization database unavailable.", {
                             extensions: { code: "ORGANIZATION_DATABASE_UNAVAILABLE" },

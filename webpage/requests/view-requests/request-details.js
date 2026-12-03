@@ -67,6 +67,8 @@
     const detailDuration = document.getElementById("detail-duration");
     const approvedDurationItem = document.getElementById("approved-duration-item");
     const approvedDuration = document.getElementById("approved-duration");
+    const approvedDataMonthsItem = document.getElementById("approved-data-months-item");
+    const approvedDataMonths = document.getElementById("approved-data-months");
     const detailAccessEndItem = document.getElementById("detail-access-end-item");
     const detailAccessEnd = document.getElementById("detail-access-end");
     const detailData = document.getElementById("detail-data");
@@ -172,6 +174,12 @@
             approvedDuration.textContent = requestHelpers.formatDuration(request.accessGrant.duration);
             approvedDurationItem.hidden = false;
         }
+
+        const { startMonth, endMonth } = request.accessGrant?.scope ?? {};
+        approvedDataMonthsItem.hidden = !startMonth;
+        approvedDataMonths.textContent = startMonth
+            ? `${startMonth} through ${endMonth}`
+            : "";
 
         showStatusNote(request);
 

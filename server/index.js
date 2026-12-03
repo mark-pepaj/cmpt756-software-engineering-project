@@ -185,7 +185,7 @@ async function handleRequests(request, response, url, auth, requests, access) { 
     if (!suffix && method === "POST" && !review) {
         return json(response, 201, { rid: await requests.submit(user.userId, await readJson(request)) });
     }
-    const match = /^\/([a-zA-Z0-9_-]+)(?:\/(decision|close|token|can-close))?$/.exec(suffix);
+    const match = /^\/([a-zA-Z0-9_-]+)(?:\/(decision|close|token|can-close|revoke))?$/.exec(suffix);
     if (!match) throw httpError(404, "Not found.");
     const [, rid, action] = match;
     if (!action && method === "GET") {
@@ -195,6 +195,9 @@ async function handleRequests(request, response, url, auth, requests, access) { 
     }
     if (review && action === "decision" && method === "POST") {
         return json(response, 200, await requests.decide(user.userId, rid, await readJson(request), access));
+    }
+    if (review && action === "revoke" && method === "POST") {
+        return json(response, 200, await requests.close(user.userId, rid, await readJson(request), true));
     }
     if (!review && action === "can-close" && method === "GET") {
         return json(response, 200, await requests.canCloseRequest(user.userId, rid));

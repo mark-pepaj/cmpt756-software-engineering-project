@@ -72,6 +72,10 @@
                                 <dd id="requester"></dd>
                             </div>
                             <div>
+                                <dt>Requester email</dt>
+                                <dd id="requester-email"></dd>
+                            </div>
+                            <div>
                                 <dt>Department</dt>
                                 <dd id="requester-department"></dd>
                             </div>
@@ -93,6 +97,20 @@
                     <section id="decision-summary" class="card form-card request-form review-card" aria-labelledby="decision-summary-heading" hidden>
                         <h2 id="decision-summary-heading">Recorded Decision</h2>
                         <dl id="decision-facts" class="request-facts"></dl>
+                        <div id="revoke-controls" hidden>
+                            <button type="button" id="open-revoke" class="btn btn--danger" aria-controls="revoke-confirmation" aria-expanded="false">Revoke access</button>
+                            <div id="revoke-confirmation" class="request-form" hidden>
+                                <p>Revoking access disables the API token and marks the request as Completed.</p>
+                                <div class="field">
+                                    <label class="field__label" for="revoke-reason">Reason for revoking access</label>
+                                    <textarea class="input input--textarea" id="revoke-reason"></textarea>
+                                </div>
+                                <div class="button-group">
+                                    <button type="button" id="cancel-revoke" class="btn btn--secondary">Cancel</button>
+                                    <button type="button" id="confirm-revoke" class="btn btn--danger">Confirm revocation</button>
+                                </div>
+                            </div>
+                        </div>
                     </section>
 
                     <section id="decision-controls" class="card form-card request-form review-card" aria-labelledby="decision-heading" hidden>
@@ -114,6 +132,20 @@
                             <fieldset id="approved-fields" class="approved-fields">
                                 <legend class="field__label">Permitted fields <span class="field__required" aria-hidden="true">*</span></legend>
                                 <div id="field-choices"></div>
+                            </fieldset>
+                            <fieldset class="approved-fields" aria-describedby="data-month-help">
+                                <legend class="field__label">Data month range</legend>
+                                <p id="data-month-help">Enter both months as YYYY-MM to limit which records can be queried. Leave both blank to allow all months.</p>
+                                <div class="approved-duration-row">
+                                    <div class="field">
+                                        <label class="field__label" for="approved-start-month">First data month</label>
+                                        <input class="input" id="approved-start-month" type="text" placeholder="YYYY-MM">
+                                    </div>
+                                    <div class="field">
+                                        <label class="field__label" for="approved-end-month">Last data month</label>
+                                        <input class="input" id="approved-end-month" type="text" placeholder="YYYY-MM">
+                                    </div>
+                                </div>
                             </fieldset>
                             <div class="approved-duration-row">
                                 <div class="field">

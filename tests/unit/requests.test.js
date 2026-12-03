@@ -297,6 +297,10 @@ test("request routes use session identities and restrict access to adjudication"
             calls.push({ uid, rid });
             return { rid, status: input.status };
         },
+        async close(uid, rid, input, review) {
+            calls.push({ uid, rid, input, review });
+            return { rid, status: "Completed" };
+        },
         async submit(uid) {
             calls.push({ uid });
             return "REQ-0001";
@@ -328,9 +332,17 @@ test("request routes use session identities and restrict access to adjudication"
     const decision = await send(decisionPath, "approver", { status: "Declined", uid: "spoofed" });
     assert.equal(decision.status, 200);
     assert.deepEqual(await decision.json(), { rid: "REQ-0001", status: "Declined" });
+    const revokePath = reviewPath + "/REQ-0001/revoke";
+    const reason = { reason: "Access is no longer needed." };
+    assert.equal((await send(revokePath, "requester", reason)).status, 403);
+    assert.equal((await send("/api/requests/REQ-0001/revoke", "requester", reason)).status, 404);
+    const revoked = await send(revokePath, "approver", reason);
+    assert.equal(revoked.status, 200);
+    assert.deepEqual(await revoked.json(), { rid: "REQ-0001", status: "Completed" });
     assert.deepEqual(calls, [
         { uid: "requester-id" },
         { uid: "approver-id", review: true },
         { uid: "approver-id", rid: "REQ-0001" },
+        { uid: "approver-id", rid: "REQ-0001", input: reason, review: true },
     ]);
 });

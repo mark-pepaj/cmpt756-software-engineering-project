@@ -20,8 +20,10 @@ CREATE TABLE IF NOT EXISTS public.mta_daily_ridership (
 );
 
 INSERT INTO public.mta_daily_ridership (date, subways_ridership, buses_ridership) VALUES
+    ('2020-02-29', 50, 10),
     ('2020-03-01', 100, 25),
-    ('2020-03-02', 200, 50)
+    ('2020-03-02', 200, 50),
+    ('2020-04-01', 300, 75)
 ON CONFLICT (date) DO NOTHING;
 
 COMMIT;
