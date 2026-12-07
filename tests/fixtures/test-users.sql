@@ -1,5 +1,5 @@
 -- Test accounts for the browser tests. Load this only into a throwaway test database,
--- after running the migrations (run migrate -- up). Never load it into the team database.
+-- after running the migrations (npm run migrate -- up). Never load it into the team database.
 --
 -- Passwords (also used in tests/system/auth.setup.js):
 --   requester@idex.test  requester-test-password

@@ -18,8 +18,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: ci
-      - run: test
+      - run: npm ci
+      - run: npm test
 
   system-tests:
     name: Chromium system tests
@@ -46,13 +46,13 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: ci
+      - run: npm ci
       - name: Seed the organization database
         run: docker exec -i "${{ job.services.postgres.id }}" psql -v ON_ERROR_STOP=1 -U postgres -d idex_organization < tests/fixtures/organization-data.sql
       - name: Create the IDeX test database
         run: docker exec -i "${{ job.services.postgres.id }}" psql -v ON_ERROR_STOP=1 -U postgres -c "CREATE DATABASE idex"
       - name: Run the migrations
-        run: run migrate -- up
+        run: npm run migrate -- up
         env:
           DATABASE_URL: postgresql://postgres:idex-ci@127.0.0.1:${{ job.services.postgres.ports[5432] }}/idex
       - name: Add the test accounts
@@ -62,7 +62,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Run system tests
         id: playwright
-        run: run test:system
+        run: npm run test:system
         env:
           DATABASE_URL: postgresql://postgres:idex-ci@127.0.0.1:${{ job.services.postgres.ports[5432] }}/idex
           ORG_DATABASE_URL: postgresql://postgres:idex-ci@127.0.0.1:${{ job.services.postgres.ports[5432] }}/idex_organization
