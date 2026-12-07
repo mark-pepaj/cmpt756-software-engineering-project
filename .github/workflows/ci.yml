@@ -18,8 +18,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm test
+          cache-dependency-path: packages/package-lock.json
+      - run: npm --prefix packages ci
+      - run: npm --prefix packages test
 
   system-tests:
     name: Chromium system tests
@@ -46,23 +47,24 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+          cache-dependency-path: packages/package-lock.json
+      - run: npm --prefix packages ci
       - name: Seed the organization database
         run: docker exec -i "${{ job.services.postgres.id }}" psql -v ON_ERROR_STOP=1 -U postgres -d idex_organization < tests/fixtures/organization-data.sql
       - name: Create the IDeX test database
         run: docker exec -i "${{ job.services.postgres.id }}" psql -v ON_ERROR_STOP=1 -U postgres -c "CREATE DATABASE idex"
       - name: Run the migrations
-        run: npm run migrate -- up
+        run: npm --prefix packages run migrate -- up
         env:
           DATABASE_URL: postgresql://postgres:idex-ci@127.0.0.1:${{ job.services.postgres.ports[5432] }}/idex
       - name: Add the test accounts
         run: docker exec -i "${{ job.services.postgres.id }}" psql -v ON_ERROR_STOP=1 -U postgres -d idex < tests/fixtures/test-users.sql
       - name: Create a throwaway token key
         run: echo "REQUEST_TOKEN_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
-      - run: npx playwright install --with-deps chromium
+      - run: npm --prefix packages exec -- playwright install --with-deps chromium
       - name: Run system tests
         id: playwright
-        run: npm run test:system
+        run: npm --prefix packages run test:system
         env:
           DATABASE_URL: postgresql://postgres:idex-ci@127.0.0.1:${{ job.services.postgres.ports[5432] }}/idex
           ORG_DATABASE_URL: postgresql://postgres:idex-ci@127.0.0.1:${{ job.services.postgres.ports[5432] }}/idex_organization

@@ -1,4 +1,4 @@
-// Sets or resets a user's password: npm run set-password -- user@example.com
+// Sets or resets a user's password: npm --prefix packages run set-password -- user@example.com
 // Prompts for the password without echoing it, or reads it from piped stdin.
 const readline = require("node:readline");
 const { hashPassword, minPasswordLength: minLength } = require("./passwords");
@@ -23,7 +23,7 @@ function promptHidden(question) {
 async function main() {
     const email = process.argv[2];
     if (!email) {
-        throw new Error("Usage: npm run set-password -- <email>");
+        throw new Error("Usage: npm --prefix packages run set-password -- <email>");
     }
     const password = await promptHidden(`New password for ${email}: `);
     if (password.length < minLength) {

@@ -1,4 +1,4 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../../packages/node_modules/@playwright/test");
 const { REQUESTER, APPROVER, openPageAs } = require("./helpers");
 
 // Every signed-in page that shares the header (links, Manage Account and Logout).

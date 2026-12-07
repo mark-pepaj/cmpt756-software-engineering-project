@@ -1,4 +1,4 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../../packages/node_modules/@playwright/test");
 const { REQUESTER, openPageAs, submitRequest, failRequestsApi } = require("./helpers");
 
 test("an empty form highlights every missing section", async ({ browser }) => {

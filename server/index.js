@@ -19,7 +19,8 @@ const mediaTypes = {
     ".png": "image/png",
 };
 const maxBodySize = 16_384;
-const publicPages = new Set(["/", "/index.html", "/create_account.html", "/forgot_password.html"]);
+const loginPage = "/account/index.html";
+const publicPages = new Set([loginPage, "/account/create_account.html", "/account/forgot_password.html"]);
 
 function json(response, status, value) { // Sends a JSON response with the given status.
     response.writeHead(status, {
@@ -67,14 +68,15 @@ async function servePage(request, response, url, auth) { // Serves site files an
     } catch {
         throw httpError(400, "Malformed URL.");
     }
-    const filePath = resolve(siteRoot, "." + (pathname === "/" ? "/index.html" : pathname));
+    if (pathname === "/") pathname = loginPage;
+    const filePath = resolve(siteRoot, "." + pathname);
     const contentType = mediaTypes[extname(filePath)];
     if (!filePath.startsWith(siteRoot + sep) || !contentType) {
         throw httpError(404, "Not found.");
     }
     const info = await stat(filePath).catch(() => null);
     if (!info?.isFile()) throw httpError(404, "Not found.");
-    if (pathname === "/" || pathname === "/index.html") {
+    if (pathname === loginPage) {
         db.wakeUp();
     }
     const signedInPage = extname(filePath) === ".html" && !publicPages.has(pathname);

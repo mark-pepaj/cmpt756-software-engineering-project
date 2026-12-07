@@ -1,4 +1,4 @@
-const { Pool } = require("pg");
+const { Pool } = require("../packages/node_modules/pg");
 
 let pool;
 

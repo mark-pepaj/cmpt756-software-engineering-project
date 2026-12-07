@@ -1,4 +1,4 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../../packages/node_modules/@playwright/test");
 const { REQUESTER, APPROVER, openPageAs, submitRequest } = require("./helpers");
 
 const allowedQuery = "{ mtaDailyRidership { subwaysRidership } }";
@@ -10,7 +10,7 @@ async function submitAndOpenReview(browser, requestedData) {
     const requestId = await submitRequest(requester, requestedData);
 
     const approver = await openPageAs(browser, APPROVER);
-    await approver.goto("/request_approval.html");
+    await approver.goto("/approvals/request_approval.html");
     await approver.getByRole("button", { name: new RegExp(requestId) }).click();
     await expect(approver.locator("#requested-data")).toHaveText(requestedData);
     await expect(approver.locator("#requester")).toHaveText("Test Requester");

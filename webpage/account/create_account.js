@@ -72,7 +72,7 @@
         showError(body?.error || "Account creation isn't available right now. Try again later.");
         return;
       }
-      window.location.assign("home/home.html");
+      window.location.assign("/home/home.html");
     } catch {
       showError("Couldn't reach IDeX. Check your connection and try again.");
     } finally {

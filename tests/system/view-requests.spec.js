@@ -1,4 +1,4 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../../packages/node_modules/@playwright/test");
 const { REQUESTER, openPageAs, submitRequest, failRequestsApi } = require("./helpers");
 
 // Searches the list for one request ID with the given status filter ("" = all requests).

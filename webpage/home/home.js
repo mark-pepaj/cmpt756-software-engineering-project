@@ -4,7 +4,7 @@
     const { requestService, REQUEST_STATUS, requestHelpers, dateUtils, session } = window.idex;
 
     const DETAILS_PAGE_URL = "../requests/view-requests/request-details.html";
-    const APPROVAL_PAGE_URL = "../request_approval.html";
+    const APPROVAL_PAGE_URL = "../approvals/request_approval.html";
     const CHEVRON_ICON_URL = "../requests/shared/icons/chevron-right-icon.svg";
     const RECENT_REQUEST_COUNT = 3;
 

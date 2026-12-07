@@ -1,4 +1,4 @@
-const { Pool } = require("pg");
+const { Pool } = require("../packages/node_modules/pg");
 const { datasets } = require("../webpage/requests/shared/data/access-catalog.json");
 
 const columnsByDataset = new Map(datasets.map(({ id, fields }) =>

@@ -7,13 +7,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@400;600;700&display=optional">
-    <link rel="stylesheet" href="requests/shared/css/common.css">
-    <link rel="stylesheet" href="requests/request-data/request-data.css">
+    <link rel="stylesheet" href="../requests/shared/css/common.css">
+    <link rel="stylesheet" href="../requests/request-data/request-data.css">
     <link rel="stylesheet" href="request_approval_style.css">
-    <script defer src="requests/shared/js/data-request.js"></script>
-    <script defer src="requests/shared/js/access-service.js"></script>
-    <script defer src="requests/shared/js/session.js"></script>
-    <script defer src="requests/shared/js/request-service.js"></script>
+    <script defer src="../requests/shared/js/data-request.js"></script>
+    <script defer src="../requests/shared/js/access-service.js"></script>
+    <script defer src="../requests/shared/js/session.js"></script>
+    <script defer src="../requests/shared/js/request-service.js"></script>
     <script defer src="request_approval.js"></script>
 </head>
 <body>
@@ -21,15 +21,15 @@
         <span class="site-header__logo">IDeX</span>
         <nav class="site-nav" aria-label="Main">
             <ul class="site-nav__list">
-                <li><a class="site-nav__link" href="home/home.html">Home</a></li>
-                <li data-nav-for="requester" hidden><a class="site-nav__link" href="requests/request-data/request-data.html">Request Data</a></li>
-                <li data-nav-for="requester" hidden><a class="site-nav__link" href="requests/view-requests/view-requests.html">View Requests</a></li>
+                <li><a class="site-nav__link" href="../home/home.html">Home</a></li>
+                <li data-nav-for="requester" hidden><a class="site-nav__link" href="../requests/request-data/request-data.html">Request Data</a></li>
+                <li data-nav-for="requester" hidden><a class="site-nav__link" href="../requests/view-requests/view-requests.html">View Requests</a></li>
                 <li data-nav-for="approver" hidden><a class="site-nav__link" href="request_approval.html" aria-current="page">Request Submissions</a></li>
                 <li><a class="site-nav__link" id="manage-account-link" href="#">Manage Account</a></li>
             </ul>
         </nav>
         <button class="site-header__logout" id="logout-button" type="button">
-            <img src="requests/shared/icons/white-logout-icon.svg" alt="" width="28" height="28">
+            <img src="../requests/shared/icons/white-logout-icon.svg" alt="" width="28" height="28">
             Logout
         </button>
     </header>

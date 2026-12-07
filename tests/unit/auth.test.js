@@ -125,9 +125,9 @@ test("signed-in pages send signed-out visitors to the login page before showing 
 
     // The login and sign-up pages, and the files they load, stay open to everyone.
     assert.equal((await open("/")).status, 200);
-    assert.equal((await open("/index.html")).status, 200);
-    assert.equal((await open("/create_account.html")).status, 200);
-    assert.equal((await open("/forgot_password.html")).status, 200);
+    assert.equal((await open("/account/index.html")).status, 200);
+    assert.equal((await open("/account/create_account.html")).status, 200);
+    assert.equal((await open("/account/forgot_password.html")).status, 200);
     assert.equal((await open("/requests/shared/css/common.css")).status, 200);
 
     const login = await fetch(base + "/auth/login", {

@@ -32,7 +32,7 @@
       const body = await response.json().catch(() => null);
       if (response.ok) {
         // when user clicks submit, set the button to "Logging in..." while homepage is loading
-        window.location.assign("home/home.html");
+        window.location.assign("/home/home.html");
         return;
       }
       showError(body?.error || "Sign-in isn't available right now. Try again later.");

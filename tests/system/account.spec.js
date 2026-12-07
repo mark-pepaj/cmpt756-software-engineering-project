@@ -1,4 +1,4 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../../packages/node_modules/@playwright/test");
 
 test("a wrong email or password shows an error and stays on the login page", async ({ page }) => {
     // Hold the login request, so the button can be checked while the server is working.
@@ -40,7 +40,7 @@ test("Login explains when IDeX can't be reached and lets the user try again", as
 
 test("creating an account signs the new user in", async ({ page }) => {
     const email = `new-user-${Date.now()}@idex.test`;
-    await page.goto("/create_account.html");
+    await page.goto("/account/create_account.html");
     await page.getByLabel("First Name").fill("Nora");
     await page.getByLabel("Last Name").fill("Newcomer");
     await page.getByLabel("Date of Birth").fill("1995-05-05");
@@ -58,7 +58,7 @@ test("creating an account signs the new user in", async ({ page }) => {
 
 test("Logout signs the user out and returns to the login page", async ({ page }) => {
     // A new account, so logging out doesn't end the saved sessions the other tests share.
-    await page.goto("/create_account.html");
+    await page.goto("/account/create_account.html");
     await page.getByLabel("First Name").fill("Lola");
     await page.getByLabel("Last Name").fill("Leaving");
     await page.getByLabel("Date of Birth").fill("1995-05-05");
@@ -86,7 +86,7 @@ test("Logout signs the user out and returns to the login page", async ({ page })
 });
 
 test("account creation explains what's wrong before sending anything", async ({ page }) => {
-    await page.goto("/create_account.html");
+    await page.goto("/account/create_account.html");
     await page.getByRole("button", { name: "Create Account" }).click();
     await expect(page.getByRole("alert")).toHaveText("Enter your first name.");
 });
@@ -94,7 +94,7 @@ test("account creation explains what's wrong before sending anything", async ({ 
 test("Manage Account shows the sign-up details and saves changes to them", async ({ page }) => {
     // A new account, so changing it doesn't affect the shared test accounts.
     const email = `manage-user-${Date.now()}@idex.test`;
-    await page.goto("/create_account.html");
+    await page.goto("/account/create_account.html");
     await page.getByLabel("First Name").fill("Mara");
     await page.getByLabel("Last Name").fill("Manager");
     await page.getByLabel("Date of Birth").fill("1994-04-14");
@@ -167,7 +167,7 @@ test("Manage Account shows the sign-up details and saves changes to them", async
 
 test("only external requesters type a company, and they can change it in Manage Account", async ({ page }) => {
     // A new account, so changing it doesn't affect the shared test accounts.
-    await page.goto("/create_account.html");
+    await page.goto("/account/create_account.html");
     await page.getByLabel("First Name").fill("Ezra");
     await page.getByLabel("Last Name").fill("External");
     await page.getByLabel("Date of Birth").fill("1993-03-13");

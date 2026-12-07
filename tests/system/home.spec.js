@@ -1,4 +1,4 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../../packages/node_modules/@playwright/test");
 const { REQUESTER, APPROVER, OTHER, openPageAs, submitRequest, failRequestsApi } = require("./helpers");
 
 test("a new request raises the Submitted count and appears first in Recent Requests", async ({ browser }) => {
@@ -49,7 +49,7 @@ test("an approver's status counts open Data Request Approvals showing that statu
         // The heading changes once the links point to Data Request Approvals.
         await expect(approver.getByRole("heading", { name: "Requests at a Glance" })).toBeVisible();
         await approver.locator(".status-count", { hasText: status }).click();
-        await expect(approver).toHaveURL(`/request_approval.html?status=${status}`);
+        await expect(approver).toHaveURL(`/approvals/request_approval.html?status=${status}`);
         await expect(approver.locator("#status-filter")).toHaveValue(status);
     }
 });
