@@ -1,4 +1,4 @@
-const { test, expect } = require("../../packages/node_modules/@playwright/test");
+const { test, expect } = require("@playwright/test");
 const { REQUESTER, APPROVER, openPageAs, submitRequest } = require("./helpers");
 
 const allowedQuery = "{ mtaDailyRidership { subwaysRidership } }";

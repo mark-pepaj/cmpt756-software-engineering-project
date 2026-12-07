@@ -1,4 +1,4 @@
-const { test, expect } = require("../../packages/node_modules/@playwright/test");
+const { test, expect } = require("@playwright/test");
 
 test("a wrong email or password shows an error and stays on the login page", async ({ page }) => {
     // Hold the login request, so the button can be checked while the server is working.

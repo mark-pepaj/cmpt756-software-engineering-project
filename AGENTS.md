@@ -10,7 +10,7 @@ IDeX (Inter-organization Data Exchange) is a browser prototype for requesting an
 
 ## Local Development
 
-- Set up `.env` as described in `README.md`, run `npm --prefix packages run migrate -- up` for any new migrations, then `npm --prefix packages start`. Open `http://127.0.0.1:8000/` and sign in; the home, request, approval, and manage account pages require sign-in.
+- Set up `.env` as described in `README.md`, run `run migrate -- up` for any new migrations, then `start`. Open `http://127.0.0.1:8000/` and sign in; the home, request, approval, and manage account pages require sign-in.
 - If you change a specification, run `latexmk -pdf main.tex` from `latex_specifications_doc/` or `latexmk -pdf specifications.tex` from `official_specification_document/`, then review the PDF.
 
 ## Coding Style
@@ -19,7 +19,7 @@ Match the indentation of the file you edit. The data request HTML, CSS, and Java
 
 ## Testing
 
-All test files live in `tests/`: unit tests in `tests/unit/` (`npm --prefix packages test`), Playwright browser tests in `tests/system/` (`npm --prefix packages run test:system`), and test data in `tests/fixtures/`. Browser tests need a throwaway test database, never the team database; see `README.md`. Also check changed pages in the browser: the console is clean and local styles, scripts, and icons load. For data request changes, exercise required-field validation, successful submission, and the discard dialog.
+All test files live in `tests/`: unit tests in `tests/unit/` (`test`), Playwright browser tests in `tests/system/` (`run test:system`), and test data in `tests/fixtures/`. Browser tests need a throwaway test database, never the team database; see `README.md`. Also check changed pages in the browser: the console is clean and local styles, scripts, and icons load. For data request changes, exercise required-field validation, successful submission, and the discard dialog.
 
 ## Commits and Pull Requests
 

@@ -1,4 +1,4 @@
-const { buildSchema, execute, GraphQLError, parse, validate, getOperationAST } = require("../packages/node_modules/graphql"); // initalize functions from graphql librarty
+const { buildSchema, execute, GraphQLError, parse, validate, getOperationAST } = require("graphql"); // initalize functions from graphql librarty
 
 const catalog = require("../webpage/requests/shared/data/access-catalog.json"); // loads access catalog which contains list datasets and data fields available in idex
 

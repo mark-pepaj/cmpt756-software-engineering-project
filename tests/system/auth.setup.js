@@ -1,7 +1,7 @@
 // Signs in once as each test account (from tests/fixtures/test-users.sql) and saves the
 // session, so the browser tests can start already signed in. This is Playwright's
 // standard authentication setup: https://playwright.dev/docs/auth
-const { test: setup, expect } = require("../../packages/node_modules/@playwright/test");
+const { test: setup, expect } = require("@playwright/test");
 
 const accounts = [
     { email: "requester@idex.test", password: "requester-test-password", file: "tests/.auth/requester.json" },

@@ -4,8 +4,8 @@ const testPort = "18080";
 const baseURL = `http://127.0.0.1:${testPort}`;
 
 module.exports = defineConfig({
-    testDir: "../tests/system",
-    outputDir: "../tests/results",
+    testDir: "./tests/system",
+    outputDir: "./tests/results",
     forbidOnly: Boolean(process.env.CI),
     use: {
         baseURL,
@@ -20,7 +20,6 @@ module.exports = defineConfig({
     ],
     webServer: {
         command: "npm start",
-        cwd: __dirname,
         env: { PORT: testPort },
         url: baseURL,
         reuseExistingServer: false,

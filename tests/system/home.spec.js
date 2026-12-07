@@ -1,4 +1,4 @@
-const { test, expect } = require("../../packages/node_modules/@playwright/test");
+const { test, expect } = require("@playwright/test");
 const { REQUESTER, APPROVER, OTHER, openPageAs, submitRequest, failRequestsApi } = require("./helpers");
 
 test("a new request raises the Submitted count and appears first in Recent Requests", async ({ browser }) => {

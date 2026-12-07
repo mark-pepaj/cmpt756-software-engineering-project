@@ -1,5 +1,5 @@
 // One requester must never see, check, close or get the token of another requester's request.
-const { test, expect } = require("../../packages/node_modules/@playwright/test");
+const { test, expect } = require("@playwright/test");
 const { REQUESTER, OTHER, openPageAs, submitRequest } = require("./helpers");
 
 test("another requester can't reach someone else's request in any way", async ({ browser }) => {

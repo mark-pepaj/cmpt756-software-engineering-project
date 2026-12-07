@@ -1,5 +1,5 @@
 // Shared steps for the browser tests.
-const { expect } = require("../../packages/node_modules/@playwright/test");
+const { expect } = require("@playwright/test");
 
 const REQUESTER = "tests/.auth/requester.json";
 const APPROVER = "tests/.auth/approver.json";
